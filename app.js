@@ -1,4 +1,4 @@
-{
+(function(){
 'use strict';
 /* =====================================================================
    Klecks – Nachhilfe-Plattform (App-Oberfläche)
@@ -1323,4 +1323,4 @@ document.addEventListener('click', ev => {
 });
 
 boot();
-}
+})();

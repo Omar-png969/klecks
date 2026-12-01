@@ -107,4 +107,3 @@
 
   window.KlecksData = { db, signIn, whoami, signOut, changeOwnPassword, manageUser, uploadFile, fileUrl, reset };
 })();
-
