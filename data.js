@@ -17,6 +17,7 @@
       case 'courses': return (d.studentIds && d.studentIds.length) ? { readers: arr(d.studentIds), public_read: false } : { readers: [], public_read: true };
       case 'settings': return { readers: [], public_read: true };
       case 'groups': return { readers: arr(d.memberIds), public_read: false };
+      case 'chats': return { readers: arr(d.members), public_read: false };
       case 'msgs': return { readers: [], public_read: false }; // Server setzt die Leser
       default: return { readers: [], public_read: false }; // groups u. a.: nur Lehrkraft
     }
@@ -106,3 +107,4 @@
 
   window.KlecksData = { db, signIn, whoami, signOut, changeOwnPassword, manageUser, uploadFile, fileUrl, reset };
 })();
+
