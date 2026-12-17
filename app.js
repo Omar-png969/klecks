@@ -2336,7 +2336,7 @@ function render(){
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
     '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
-    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt','dateien','dokumente','schueler'].includes(S.route)&&!(S.route==='dokumente'&&S.ui.doc)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
+    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt','dateien','dokumente','schueler','kurse'].includes(S.route)&&!(S.route==='dokumente'&&S.ui.doc)&&!(S.route==='kurse'&&S.ui.course)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
     (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
   '</div>';
   if(activeSearch){ const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -3234,6 +3234,26 @@ A.docOwnSet = el => { S.ui.docOwn = el.dataset.v; render(); };
     '<label class="gc-s">'+mi('search','sm')+'<input id="cl-q" placeholder="Schüler suchen" value="'+esc(S.ui.clQ||'')+'" autocomplete="off"></label><div class="gc-ls"><button class="gc-i'+(!S.ui.user?' on':'')+'" data-a="userBack"><span class="gc-sys">'+mi('group','sm')+'</span><span class="gc-t"><span class="gc-n"><b>Alle Benutzer</b></span><span class="gc-p">'+studs.length+' Schüler · '+groups().length+' Lerngruppen</span></span></button>'+list+'</div></aside>';
   return '<div class="chat gc gcl">'+left+'<section class="gc-m"><div class="gx-b gcl-b">'+_vs()+'</div></section></div>'; }; }
 document.addEventListener('input', e => { if(e.target.id==='cl-q'){ S.ui.clQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('cl-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
+
+
+/* ---------- Kurse im Google-Aufbau, Titelbilder wie Google Classroom ---------- */
+const COV_PAL = ['#1A73E8','#1E8E3E','#E37400','#D93025','#9334E6','#12A4C4','#C5221F','#F29900'];
+function cCover(c, big){ const pool = Object.keys(window.NX_ILL||{}).filter(k=>/^p\d+$/.test(k)); let h = 0; for(const ch of String(c.id||c.title)) h = (h*31 + ch.charCodeAt(0))>>>0; const k = pool.length ? pool[h % pool.length] : '_';
+  const fc = {Mathe:'#1A73E8', Deutsch:'#D93025', Englisch:'#9334E6', Biologie:'#1E8E3E'}[c.fach] || COV_PAL[h % COV_PAL.length];
+  return '<div class="ncc-img ill-cov gcov'+(big?' big':'')+'" style="--cc:'+fc+'"><span class="gcov-s a"></span><span class="gcov-s b"></span>'+ill(k)+'</div>'; }
+{ const _vk = vKurse; vKurse = function(){ if(S.ui.course) return _vk();
+  const t = isTeacher(); const cat = S.ui.cat; const all = myCourses(); const fs = FAECHER.filter(f=>all.some(c=>c.fach===f));
+  const ks = [...new Set(all.map(c=>c.klasse).filter(k=>k&&k!=='alle'))].sort((a,b)=>a-b);
+  const cnt = f => all.filter(c=>f==='Alle'||c.fach===f).length;
+  const FI = {Alle:'school', Mathe:'calculate', Deutsch:'menu_book', Englisch:'language', Biologie:'eco'};
+  const nav = ['Alle',...fs].map(f=>'<button class="gc-i gdv-n'+(cat.fach===f?' on':'')+'" data-a="catFach" data-f="'+esc(f)+'">'+mi(FI[f] in MS ? FI[f] : 'school')+'<span class="gc-t"><span class="gc-n"><b>'+(f==='Alle'?'Alle Fächer':esc(f))+'</b><small>'+cnt(f)+'</small></span></span></button>').join('');
+  const chip = (k,v,l,cur) => '<button class="'+(cur===v?'on':'')+'" data-a="catPick" data-k="'+k+'" data-v="'+esc(v)+'">'+esc(l)+'</button>';
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Kurse</h1></div>'+(t?'<div class="gcal-cr"><button class="gcal-new" data-a="newCourse">'+mi('add')+'<span>Kurs erstellen</span></button></div>':'')+
+    '<div class="gc-ls">'+nav+(ks.length?'<div class="gc-sec">Klasse</div><div class="gk-f">'+chip('klasse','alle','Alle',cat.klasse)+ks.map(k=>chip('klasse',k,'Klasse '+k,cat.klasse)).join('')+'</div>':'')+
+    (!t?'<div class="gc-sec">Fortschritt</div><div class="gk-f">'+[['alle','Alle'],['offen','Nicht begonnen'],['laufend','Begonnen'],['fertig','Abgeschlossen']].map(([v,n])=>chip('typ',v,n,cat.typ)).join('')+'</div>':'')+'</div></aside>';
+  let html = _vk().replace(/<aside class="nc-side">[\s\S]*?<\/aside>/, '');
+  return '<div class="chat gc gku">'+left+'<section class="gc-m"><div class="gx-b gku-b">'+html+'</div></section></div>'; }; }
+A.catPick = el => { S.ui.cat[el.dataset.k] = el.dataset.v; render(); };
 
 boot();
 })();
