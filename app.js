@@ -2282,12 +2282,12 @@ function vKursmappe(){
   if(q) rows = rows.filter(x=>((x.e?.thema||'')+' '+(x.e?.inhalt||'')+' '+x.hws.map(h=>h.text).join(' ')).toLowerCase().includes(q));
   const open = S.ui.kmOpenId;
   const list = rows.map(x=>{ const e = x.e; const id = e ? 'e'+e.id : 'h'+x.hws[0].id; const isOpen = open===id; const fach = e ? entryFaecher(e).join(', ') : x.hws[0].fach; const d = parse(x.date);
-    const hw = x.hws.map(h=>{ const n = diffDays(h.due); return '<div class="km-hw km-sec"><span class="km-hwl km-lab">'+mi('assignment','sm')+'Hausaufgabe <em class="'+(n<0&&!isDone(h.id,S.session?.id)?'bad':'')+'">bis '+fmt(h.due)+'</em></span><span class="km-hwt">'+(isOpen?esc(h.text).replace(/\n/g,'<br>'):esc(short(h.text.replace(/\n/g,' · '),120)))+'</span>'+(h.files?.length?'<span class="km-files km-mat"><span class="km-ml">Material</span>'+fileLinks(h.files)+'</span>':'')+'<span class="km-act">'+hwStatusHtml(h)+(isOpen&&!t?'<button class="km-st" data-a="hwNote" data-id="'+esc(h.id)+'">Frage stellen</button>':'')+(t?'<button class="nx-ib sm" data-a="editHw" data-id="'+esc(h.id)+'" aria-label="Hausaufgabe bearbeiten">'+mi('edit')+'</button>':'')+'</span>'+(!t&&isOpen&&stOf(h.id,S.session.id)?.feedback?'<span class="km-fb"><b>Rückmeldung:</b> '+esc(stOf(h.id,S.session.id).feedback)+'</span>':'')+'</div>'; }).join('');
+    const hw = x.hws.map(h=>{ const n = diffDays(h.due); return '<div class="km-hw km-sec"><span class="km-hwl km-lab">'+mi('assignment','sm')+'Hausaufgabe <em class="'+(n<0&&!isDone(h.id,S.session?.id)?'bad':'')+'">bis '+fmt(h.due)+'</em></span><span class="km-hwt">'+esc(h.text).replace(/\n/g,'<br>')+'</span>'+(h.files?.length?'<span class="km-files km-mat"><span class="km-ml">Material</span>'+fileLinks(h.files)+'</span>':'')+'<span class="km-act">'+hwStatusHtml(h)+(isOpen&&!t?'<button class="km-st" data-a="hwNote" data-id="'+esc(h.id)+'">Frage stellen</button>':'')+(t?'<button class="nx-ib sm" data-a="editHw" data-id="'+esc(h.id)+'" aria-label="Hausaufgabe bearbeiten">'+mi('edit')+'</button>':'')+'</span>'+(!t&&isOpen&&stOf(h.id,S.session.id)?.feedback?'<span class="km-fb"><b>Rückmeldung:</b> '+esc(stOf(h.id,S.session.id).feedback)+'</span>':'')+'</div>'; }).join('');
     return '<article class="km-r'+(isOpen?' open':'')+'">'+
       '<button class="km-hit" data-a="kmToggle" data-id="'+id+'" aria-expanded="'+isOpen+'" aria-label="'+esc(e?e.thema:'Aufgabe')+' '+(isOpen?'zuklappen':'aufklappen')+'"></button>'+
       '<div class="km-d"><b>'+d.getDate()+'.'+(d.getMonth()+1)+'.</b><small>'+['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]+'</small></div>'+
       '<div class="km-c"><div class="km-h"><span class="km-f">'+esc(fach||'')+'</span><b>'+esc(e?e.thema:'Hausaufgabe')+'</b>'+(t&&e?'<span class="km-w">'+esc(names(e.studentIds))+'</span>':'')+''+'</div>'+
-        (e?.inhalt||e?.files?.length?'<div class="km-sec km-u"><span class="km-lab">'+mi('school','sm')+'Im Unterricht</span>'+(e.inhalt?'<div class="km-in">'+(isOpen?esc(e.inhalt).replace(/\n/g,'<br>'):esc(short(e.inhalt.replace(/\n/g,' · '),160)))+'</div>':'')+(e.files?.length?'<div class="km-files km-mat"><span class="km-ml">Material</span>'+fileLinks(e.files)+'</div>':'')+'</div>':'')+hw+
+        (e?.inhalt||e?.files?.length?'<div class="km-sec km-u"><span class="km-lab">'+mi('school','sm')+'Im Unterricht</span>'+(e.inhalt?'<div class="km-in">'+esc(e.inhalt).replace(/\n/g,'<br>')+'</div>':'')+(e.files?.length?'<div class="km-files km-mat"><span class="km-ml">Material</span>'+fileLinks(e.files)+'</div>':'')+'</div>':'')+hw+
         (isOpen&&t&&e?'<div class="km-tools"><button class="nx-btn outlined sm" data-a="editEntry" data-id="'+esc(e.id)+'">'+mi('edit','sm')+'Stunde bearbeiten</button></div>':'')+
       '</div>'+mi(isOpen?'expand_less' in MS?'expand_less':'chevron_right':'chevron_right','km-chev')+'</article>'; }).join('');
   return '<div class="u-page">'+UI.head('kursmappe','Mein Unterricht', t?'Alle Stunden mit Inhalt, Material und Hausaufgabe – neueste zuerst.':'Was im Unterricht gemacht wurde und deine Hausaufgaben – neueste zuerst.', t?'<button class="nx-btn filled" data-a="newEntry">'+mi('add')+'Stunde eintragen</button>':'')+
@@ -2642,6 +2642,87 @@ const LI = {
 };
 LI.aufgaben = LI.klausuren;
 function appIcon(k){ return '<svg class="ai app-ic lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(LI[k]||LI.start)+'</svg>'; }
+
+
+/* ---------- Neue Apps: Forum, Abstimmungen, Glossar (nach dem Vorbild der LernSys-Aktivitäten) ---------- */
+['board','reacts'].forEach(c=>{ if(!COLS.includes(c)) COLS.push(c); if(!S.d[c]) S.d[c] = []; });
+{ const i = APPS.findIndex(a=>a.id==='nachrichten');
+  APPS.splice(i+1, 0, {id:'forum', name:'Forum', d:'Themen und Antworten', g:'Kommunikation'}, {id:'umfragen', name:'Umfragen', d:'Umfragen der Lehrkraft', g:'Kommunikation'}, {id:'glossar', name:'Glossar', d:'Begriffe nachschlagen', g:'Lernen'}); }
+const posts = type => (data('board')||[]).filter(b=>b.type===type && (isTeacher() || (b.studentIds||[]).includes(S.session.id))).sort(by('at',-1));
+const reactsOf = id => (data('reacts')||[]).filter(r=>r.post===id).sort(by('at'));
+const whoName = id => id==='teacher' ? (set().teacherName||'Lehrkraft') : (byId('students',id)?.name||'Schüler');
+const forWhom = b => { const ids = b.studentIds||[]; const g = groups().find(g=>(g.memberIds||[]).length && (g.memberIds||[]).length===ids.length && g.memberIds.every(x=>ids.includes(x))); return g ? esc(g.name) : esc(names(ids)); };
+const agoD = at => { const d = Math.floor((Date.now()-at)/864e5); return d<1 ? ago(at) : fmt(new Date(at).toISOString().slice(0,10)); };
+async function addReact(post, body){ const b = byId('board', post); if(!b) return false; return save('reacts', uid(), {post, from:myId(), readers:b.studentIds||[], at:Date.now(), ...body}); }
+A.boardNew = el => openM('board', {type:el.dataset.t, title:'', text:'', opts:['',''], studentIds:preIds(), anon:false, fach:''});
+A.boardEdit = el => { const b = byId('board', el.dataset.id); openM('board', {...b, opts:b.opts||['','']}); };
+A.optAdd = () => { S.m.d.opts = [...(S.m.d.opts||[]), '']; rerenderM(); };
+M.board = d => { const T = {forum:'Thema', poll:'Abstimmung', glossar:'Begriff'}[d.type];
+  return { title:(d.id?T+' bearbeiten':'Neue'+(d.type==='forum'?'s':'')+' '+T),
+  body: fld(d.type==='glossar'?'Begriff':'Titel', inp('title', d.title, 'autofocus placeholder="'+(d.type==='glossar'?'z. B. Nominalisierung':d.type==='poll'?'z. B. Wann passt der nächste Termin?':'z. B. Fragen zur Mathe-Hausaufgabe')+'"'))+
+    (d.type==='glossar'?fld('Fach', inp('fach', d.fach, 'placeholder="z. B. Deutsch"')):'')+
+    fld(d.type==='glossar'?'Erklärung':d.type==='poll'?'Beschreibung (optional)':'Beitrag', ta('text', d.text, 'rows="5"'))+
+    (d.type==='poll'?'<div class="fld"><span>Antwortmöglichkeiten</span>'+(d.opts||[]).map((o,i)=>inp('opts.'+i, o, 'placeholder="Möglichkeit '+(i+1)+'"')).join('')+'<button class="nx-btn outlined" data-a="optAdd" style="align-self:flex-start">'+mi('add','sm')+'Möglichkeit hinzufügen</button></div><label class="toggle"><input type="checkbox" data-k="anon" '+(d.anon?'checked':'')+'> Anonym (Namen werden nicht angezeigt)</label>':'')+
+    fld('Für wen?', studPick('studentIds', d.studentIds), 'Klasse oder Namen eintippen'),
+  foot:(d.id?'<button class="btn ghost" data-a="boardDel">Löschen</button><span class="sp"></span>':'')+'<button class="btn ghost" data-a="closeM">Abbrechen</button><button class="btn primary" data-a="boardSave">'+(d.id?'Speichern':'Veröffentlichen')+'</button>' }; };
+A.boardSave = async () => { const d = S.m.d; if(!String(d.title||'').trim()) return toast('Bitte einen Titel eingeben.'); if(!(d.studentIds||[]).length) return toast('Bitte mindestens eine Klasse oder einen Schüler eintragen.');
+  const opts = (d.opts||[]).map(o=>String(o).trim()).filter(Boolean); if(d.type==='poll' && opts.length<2) return toast('Bitte mindestens zwei Antwortmöglichkeiten eintragen.');
+  const id = d.id || uid(); const body = {type:d.type, title:d.title.trim(), text:String(d.text||'').trim(), studentIds:d.studentIds, at:d.at||Date.now(), anon:!!d.anon, fach:String(d.fach||'').trim(), ...(d.type==='poll'?{opts}:{}), closed:!!d.closed};
+  if(await save('board', id, body)){ closeM(); toast(d.id?'Gespeichert':'Veröffentlicht'); if(!d.id && d.type!=='glossar') notifyMany(d.studentIds, (d.type==='poll'?'Neue Abstimmung: ':'Neues Thema im Forum: ')+body.title, d.type==='poll'?'umfragen':'forum'); } };
+A.boardDel = () => { const d = S.m.d; const id = d.id; openM('confirm', {title:'Löschen?', text:'„'+d.title+'“ wirklich löschen? Alle Antworten werden ebenfalls entfernt.', yes:'Löschen', onYes: async () => { for(const r of reactsOf(id)) await del('reacts', r.id); if(await del('board', id)){ S.ui.post = null; toast('Gelöscht'); } }}); };
+A.boardClose = async el => { const b = byId('board', el.dataset.id); await save('board', b.id, {...strip(b), closed:!b.closed}); };
+A.postOpen = el => { S.ui.post = el.dataset.id; render(); };
+A.postBack = () => { S.ui.post = null; render(); };
+
+/* Forum */
+function vForum(){
+  const t = isTeacher(); const b = S.ui.post && byId('board', S.ui.post);
+  if(b && b.type==='forum'){ const rs = reactsOf(b.id).filter(r=>r.kind==='reply');
+    return '<div class="u-page"><nav class="u-bc"><button data-a="postBack">Forum</button>'+mi('chevron_right','sm')+'<span>'+esc(short(b.title,60))+'</span></nav>'+
+      '<article class="fp"><header class="fp-h"><span class="pr-av">'+ava({name:whoName('teacher')})+'</span><div><b>'+esc(whoName('teacher'))+'</b><small>'+agoD(b.at)+' · für '+forWhom(b)+'</small></div>'+(t?'<button class="nx-btn outlined" data-a="boardEdit" data-id="'+esc(b.id)+'">Bearbeiten</button>':'')+'</header><h1>'+esc(b.title)+'</h1>'+(b.text?'<div class="fp-t">'+esc(b.text).replace(/\n/g,'<br>')+'</div>':'')+'</article>'+
+      '<div class="fr-l">'+(rs.length?rs.map(r=>'<div class="fr"><span class="pr-av">'+ava({name:whoName(r.from)})+'</span><div class="fr-b"><div class="fr-m"><b>'+esc(whoName(r.from))+'</b><small>'+agoD(r.at)+'</small>'+((t||r.from===myId())?'<button class="fr-x" data-a="replyDel" data-id="'+esc(r.id)+'" aria-label="Antwort löschen">'+mi('delete','sm')+'</button>':'')+'</div><div>'+esc(r.text).replace(/\n/g,'<br>')+'</div></div></div>').join(''):'<div class="dt-e">Noch keine Antworten.</div>')+'</div>'+
+      (b.closed?'<div class="dt-e">Dieses Thema ist geschlossen.</div>':'<div class="fr-new"><textarea id="fr-in" class="inp" rows="3" placeholder="Antwort schreiben"></textarea><button class="nx-btn filled" data-a="replySend" data-id="'+esc(b.id)+'">Antworten</button></div>')+'</div>'; }
+  S.ui.post = null; const list = posts('forum');
+  const rows = list.map(p=>{ const rs = reactsOf(p.id).filter(r=>r.kind==='reply'); const last = rs.length?rs[rs.length-1].at:p.at;
+    return DR([{cls:'dt-n', h:ficon('chat', p.closed?'#80868B':'#1A73E8')+'<b>'+esc(p.title)+'</b>'+(p.closed?'<span class="u-badge">geschlossen</span>':'')}, t?forWhom(p):esc(whoName('teacher')), String(rs.length), agoD(last)], 'data-a="postOpen" data-id="'+esc(p.id)+'"'); });
+  return '<div class="u-page">'+UI.head('forum','Forum', t?'Themen für deine Klassen – Schüler antworten direkt darunter.':'Themen deiner Lehrkraft – stelle Fragen und antworte.', t?'<button class="nx-btn filled" data-a="boardNew" data-t="forum">'+mi('add')+'Neues Thema</button>':'')+
+    DSEC('Themen', DT([{t:'Thema',w:'minmax(0,3fr)'},{t:t?'Für':'Von',w:'minmax(0,1fr)'},{t:'Antworten',w:'100px'},{t:'Letzte Aktivität',w:'140px'}], rows, t?'Noch keine Themen. Lege das erste an.':'Noch keine Themen.'))+'</div>';
+}
+A.replySend = async el => { const v = ($('#fr-in')?.value||'').trim(); if(!v) return; if(await addReact(el.dataset.id, {kind:'reply', text:v})){ if(!isTeacher()) notify('teacher', me().name+' hat im Forum geantwortet: '+byId('board',el.dataset.id).title, 'forum'); } };
+A.replyDel = async el => { await del('reacts', el.dataset.id); };
+
+/* Abstimmungen */
+function vUmfragen(){
+  const t = isTeacher(); const list = posts('poll');
+  const card = p => { const rs = reactsOf(p.id).filter(r=>r.kind==='vote'); const mine = rs.find(r=>r.from===myId()); const total = rs.length; const show = t || mine || p.closed;
+    const opts = (p.opts||[]).map((o,i)=>{ const n = rs.filter(r=>r.opt===i).length; const pct = total?Math.round(n/total*100):0; const voters = (!p.anon && t) ? rs.filter(r=>r.opt===i).map(r=>whoName(r.from)).join(', ') : '';
+      return show ? '<div class="po-r'+(mine&&mine.opt===i?' me':'')+'"><div class="po-l"><span>'+esc(o)+(mine&&mine.opt===i?' <small>(deine Wahl)</small>':'')+'</span><b>'+pct+' %</b></div><div class="po-bar"><i style="width:'+pct+'%"></i></div>'+(voters?'<small class="po-v">'+esc(voters)+'</small>':'')+'</div>'
+        : '<button class="po-o" data-a="vote" data-id="'+esc(p.id)+'" data-i="'+i+'"><span class="po-rad"></span>'+esc(o)+'</button>'; }).join('');
+    return '<section class="ds po"><div class="ds-h"><h2>'+esc(p.title)+'</h2><span class="ds-hint">'+(p.closed?'Beendet · ':'')+total+' Stimme'+(total===1?'':'n')+(p.anon?' · anonym':'')+(t?' · für '+forWhom(p):'')+'</span></div><div class="po-b">'+(p.text?'<p class="po-t">'+esc(p.text)+'</p>':'')+opts+
+      '<div class="po-a">'+(mine&&!p.closed?'<button class="nx-btn outlined" data-a="unvote" data-id="'+esc(mine.id)+'">Stimme ändern</button>':'')+(t?'<button class="nx-btn outlined" data-a="boardClose" data-id="'+esc(p.id)+'">'+(p.closed?'Wieder öffnen':'Beenden')+'</button><button class="nx-btn outlined" data-a="boardEdit" data-id="'+esc(p.id)+'">Bearbeiten</button>':'')+'</div></div></section>'; };
+  return '<div class="u-page">'+UI.head('umfragen','Abstimmungen', t?'Frage deine Schüler – Ergebnisse siehst du sofort.':'Stimme ab – das Ergebnis siehst du nach deiner Stimme.', t?'<button class="nx-btn filled" data-a="boardNew" data-t="poll">'+mi('add')+'Neue Abstimmung</button>':'')+
+    (list.length?list.map(card).join(''):'<section class="ds"><div class="dt-e">'+(t?'Noch keine Abstimmungen. Lege die erste an.':'Gerade gibt es keine Abstimmung.')+'</div></section>')+'</div>';
+}
+A.vote = async el => { const p = byId('board', el.dataset.id); if(p.closed) return; if(reactsOf(p.id).some(r=>r.kind==='vote'&&r.from===myId())) return; await addReact(p.id, {kind:'vote', opt:Number(el.dataset.i)}); };
+A.unvote = async el => { await del('reacts', el.dataset.id); };
+
+/* Glossar */
+function vGlossar(){
+  const t = isTeacher(); const q = (S.ui.glQ||'').toLowerCase(); const L = S.ui.glL||'';
+  let list = posts('glossar').sort((a,b)=>a.title.localeCompare(b.title,'de'));
+  const letters = [...new Set(list.map(x=>x.title[0].toUpperCase()))];
+  if(q) list = list.filter(x=>(x.title+' '+x.text+' '+x.fach).toLowerCase().includes(q)); if(L) list = list.filter(x=>x.title[0].toUpperCase()===L);
+  let last = '', body = '';
+  list.forEach(x=>{ const l = x.title[0].toUpperCase(); if(l!==last){ body += '<div class="gl-l">'+esc(l)+'</div>'; last = l; }
+    body += '<div class="gl-r"><div class="gl-k"><b>'+esc(x.title)+'</b>'+(x.fach?'<small>'+esc(x.fach)+'</small>':'')+'</div><div class="gl-v">'+esc(x.text).replace(/\n/g,'<br>')+'</div>'+(t?'<button class="nx-ib" data-a="boardEdit" data-id="'+esc(x.id)+'" aria-label="Bearbeiten">'+mi('edit')+'</button>':'<span></span>')+'</div>'; });
+  return '<div class="u-page">'+UI.head('glossar','Glossar', 'Wichtige Begriffe aus dem Unterricht – kurz erklärt.', t?'<button class="nx-btn filled" data-a="boardNew" data-t="glossar">'+mi('add')+'Begriff hinzufügen</button>':'')+
+    '<div class="gl-bar"><div class="u-tbsearch">'+mi('search','sm')+'<input id="gl-q" value="'+esc(S.ui.glQ||'')+'" placeholder="Begriff suchen"></div><div class="gl-az"><button class="'+(L?'':'on')+'" data-a="glL" data-l="">Alle</button>'+'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('').map(c=>'<button class="'+(L===c?'on':'')+'" data-a="glL" data-l="'+c+'"'+(letters.includes(c)?'':' disabled')+'>'+c+'</button>').join('')+'</div></div>'+
+    '<section class="ds">'+(body||'<div class="dt-e">'+(q||L?'Kein Begriff gefunden.':t?'Noch keine Begriffe. Lege den ersten an.':'Noch keine Begriffe.')+'</div>')+'</section></div>';
+}
+A.glL = el => { S.ui.glL = el.dataset.l; render(); };
+document.addEventListener('input', e => { if(e.target.id==='gl-q'){ S.ui.glQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('gl-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
+
+{ const _view = view; view = function(){ if(S.route==='forum') return vForum(); if(S.route==='umfragen') return vUmfragen(); if(S.route==='glossar') return vGlossar(); return _view(); }; }
 
 boot();
 })();
