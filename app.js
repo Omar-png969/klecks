@@ -2336,7 +2336,7 @@ function render(){
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
     '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
-    '<main class="mn'+(['nachrichten','kalender'].includes(S.route)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
+    '<main class="mn'+(['nachrichten','kalender','klausuren'].includes(S.route)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
     (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
   '</div>';
   if(activeSearch){ const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -3081,6 +3081,59 @@ function vKalender(){
     '<div class="gcal-b"><div id="fc" data-gc="1"></div></div></section>';
   return '<div class="chat gc gcal">'+left+main+'</div>';
 }
+
+
+/* ---------- Klausuren im Google-Aufbau (wie Nachrichten und Kalender) ---------- */
+A.exSel = el => { S.ui.exSel = el.dataset.id; render(); };
+A.exBack = () => { S.ui.exSel = null; render(); };
+A.exSave = async el => { const ex = byId('exams', el.dataset.id); const v = (document.getElementById('ex-note')?.value||'').trim(); if(v && gradeNum(v)==null) return toast('Bitte eine Note von 1 bis 6 eingeben, z. B. 2+ oder 3-.');
+  if(await save('exams', ex.id, {...strip(ex), note:v})){ toast('Gespeichert'); if(v && v!==ex.note) notify(ex.studentId, 'Neue Note: '+examName(ex)+' – '+v, 'klausuren'); } };
+function vKlausurenG(){
+  const t = isTeacher(); const q = (S.ui.exQ||'').toLowerCase();
+  const all = (t?data('exams').filter(e=>byId('students',e.studentId)):examsFor(S.session.id)).filter(e=>!t || matchF([e.studentId]));
+  const sN = e => byId('students',e.studentId)?.name||'';
+  const match = e => !q || (examName(e)+' '+sN(e)+' '+(e.fach||'')+' '+(e.themen||'')).toLowerCase().includes(q);
+  const up = all.filter(e=>diffDays(e.date)>=0 && match(e)).sort(by('date'));
+  const open = all.filter(e=>diffDays(e.date)<0 && gradeNum(e.note)==null && match(e)).sort(by('date',-1));
+  const done = all.filter(e=>gradeNum(e.note)!=null && match(e)).sort(by('date',-1));
+  const graded = all.filter(e=>gradeNum(e.note)!=null).sort(by('date'));
+  const it = e => { const g = gradeNum(e.note); return '<button class="gc-i'+(S.ui.exSel===e.id?' on':'')+'" data-a="exSel" data-id="'+esc(e.id)+'"><span class="gcal-dt"><small>'+parse(e.date).toLocaleDateString('de-DE',{month:'short'})+'</small><b>'+parse(e.date).getDate()+'</b></span><span class="gc-t"><span class="gc-n"><b>'+esc(examName(e))+'</b></span><span class="gc-p">'+esc([t?sN(e):'', e.fach&&realF(e.fach)?'':e.fach, diffDays(e.date)>=0?evWhen(e):''].filter(Boolean).join(' · ')||fmt(e.date))+'</span></span>'+(g!=null?'<span class="u-grade g'+Math.round(g)+'">'+esc(e.note)+'</span>':'')+'</button>'; };
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Klausuren</h1></div>'+(t?'<div class="gcal-cr"><button class="gcal-new" data-a="newExam">'+mi('add')+'<span>Klausur eintragen</span></button></div>':'')+
+    '<label class="gc-s">'+mi('search','sm')+'<input id="ex-q" placeholder="Klausuren suchen" value="'+esc(S.ui.exQ||'')+'" autocomplete="off"></label>'+(t?'<div class="gx-f">'+filterSel()+'</div>':'')+
+    '<div class="gc-ls"><button class="gc-i'+(!S.ui.exSel?' on':'')+'" data-a="exBack"><span class="gc-sys">'+mi('monitoring','sm')+'</span><span class="gc-t"><span class="gc-n"><b>Auswertung</b></span><span class="gc-p">'+graded.length+' Noten · Ø '+fmtN(graded.length?graded.reduce((a,e)=>a+gradeNum(e.note),0)/graded.length:null)+'</span></span></button>'+
+    (t&&open.length?'<div class="gc-sec">Note fehlt · '+open.length+'</div>'+open.map(it).join(''):'')+
+    '<div class="gc-sec">Anstehend · '+up.length+'</div>'+(up.length?up.map(it).join(''):'<p class="gc-hint">Keine Klausur geplant.</p>')+
+    '<div class="gc-sec">'+(t?'Benotet':'Meine Noten')+' · '+done.length+'</div>'+(done.length?done.map(it).join(''):'<p class="gc-hint">Noch keine Noten.</p>')+'</div></aside>';
+  let main; const ex = S.ui.exSel && byId('exams', S.ui.exSel);
+  if(ex){ const s = byId('students', ex.studentId); const g = gradeNum(ex.note); const row = (k,v) => '<div class="pr-r"><span class="pr-k">'+k+'</span><span class="pr-v">'+v+'</span><span></span></div>';
+    main = '<section class="gc-m"><header class="gc-h"><button class="nx-ib" data-a="exBack" aria-label="Zurück">'+mi('arrow_back')+'</button><div class="gc-ht"><b>'+esc(examName(ex))+'</b><small>'+parse(ex.date).toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long', year:'numeric'})+' · '+evWhen(ex)+'</small></div>'+(t?'<div class="gc-ha"><button class="nx-btn outlined" data-a="examOpen" data-id="'+esc(ex.id)+'">'+mi('edit','sm')+'Bearbeiten</button></div>':'')+'</header>'+
+      '<div class="gx-b"><div class="gx-hero">'+cCover({id:'ex'+ex.id})+'<div class="gx-hb"><span class="gx-k">'+mi('quiz','sm')+(ex.fach||'Klausur')+'</span><h2>'+esc(examName(ex))+'</h2>'+(t&&s?'<span class="gx-who">'+ava(s)+esc(s.name)+'</span>':'')+
+        '<div class="gx-grade">'+(g!=null?'<span class="u-grade big g'+Math.round(g)+'">'+esc(ex.note)+'</span><span>Note</span>':'<span class="gx-ng">'+(diffDays(ex.date)>=0?'Noch nicht geschrieben':'Noch keine Note')+'</span>')+'</div></div></div>'+
+        (t?'<section class="ds"><div class="ds-h"><h2>Note eintragen</h2></div><div class="gx-ne"><input id="ex-note" class="dt-in" value="'+esc(ex.note||'')+'" placeholder="z. B. 2+" maxlength="3"><button class="nx-btn filled" data-a="exSave" data-id="'+esc(ex.id)+'">Speichern</button><span class="ds-hint">Der Schüler wird benachrichtigt.</span></div></section>':'')+
+        DSEC('Details', row('Datum', fmt(ex.date))+(t&&s?row('Schüler', esc(s.name)):'')+row('Fach', esc(ex.fach||'–'))+row('Lernthemen', ex.themen?esc(ex.themen).replace(/\n/g,'<br>'):'–'))+'</div></section>';
+  } else {
+    main = '<section class="gc-m"><header class="gc-h"><div class="gc-ht"><b>Auswertung</b><small>'+(t?'Alle ausgewählten Schüler':'Deine Noten')+'</small></div></header><div class="gx-b">'+
+      (graded.length ? '<div class="gx-aw"></div>' : '<div class="gc-empty">'+ill('test')+'<b>Noch keine Noten</b><span>'+(t?'Trag Klausuren ein – nach der Benotung erscheinen hier Verlauf, Schnitt je Fach und Verteilung.':'Sobald Noten eingetragen sind, siehst du hier deine Entwicklung.')+'</span></div>')+'</div></section>';
+  }
+  let html = '<div class="chat gc gex">'+left+main+'</div>';
+  if(!ex && graded.length){ // Auswertung aus dem bisherigen Aufbau übernehmen
+    const by_ = t && students().filter(s=>matchF([s.id])).length>1 ? 'student' : 'fach';
+    const avg = graded.reduce((a,e)=>a+gradeNum(e.note),0)/graded.length; const l3 = graded.slice(-3), f3 = graded.slice(0,3);
+    const trend = graded.length>=4 ? (l3.reduce((a,e)=>a+gradeNum(e.note),0)/l3.length)-(f3.reduce((a,e)=>a+gradeNum(e.note),0)/f3.length) : 0;
+    const best = graded.reduce((a,e)=>gradeNum(e.note)<gradeNum(a.note)?e:a, graded[0]);
+    MOUNTS.push(() => examCharts(graded, by_));
+    let mat = '';
+    if(t){ const studs = students().filter(s=>matchF([s.id])); const fs = FAECHER.filter(f=>graded.some(e=>e.fach===f));
+      mat = DSEC('Notenübersicht', DT([{t:'Schüler',w:'minmax(160px,1.4fr)'}, ...fs.map(f=>({t:esc(f),w:'1fr'})), {t:'Schnitt',w:'90px'}], studs.map(s=>{ const mine = graded.filter(e=>e.studentId===s.id); const cell = f => { const gs = mine.filter(e=>e.fach===f).map(e=>gradeNum(e.note)); return gs.length?'<span class="u-grade g'+Math.round(gs.reduce((a,b)=>a+b,0)/gs.length)+'">'+fmtN(gs.reduce((a,b)=>a+b,0)/gs.length)+'</span>':'<span class="muted">–</span>'; }; const a = mine.length?mine.reduce((x,e)=>x+gradeNum(e.note),0)/mine.length:null; return DR([{cls:'dt-n',h:ava(s)+'<b>'+esc(s.name)+'</b>'}, ...fs.map(cell), '<b>'+fmtN(a)+'</b>'], 'data-a="goUser" data-id="'+esc(s.id)+'"'); }))); }
+    const aw = '<div class="exa-k"><div><span>Gesamtschnitt</span><b>'+fmtN(avg)+'</b></div><div><span>Entwicklung</span><b class="'+(trend<-0.15?'up':trend>0.15?'down':'')+'">'+(graded.length<4?'–':trend<-0.15?'besser':trend>0.15?'schlechter':'stabil')+'</b><small>'+(graded.length<4?'ab 4 Noten':(trend<=0?'':'+')+fmtN(trend)+' seit Beginn')+'</small></div><div><span>Beste Note</span><b>'+esc(best.note)+'</b><small>'+esc(examName(best))+'</small></div><div><span>Noten</span><b>'+graded.length+'</b></div></div>'+
+      '<div class="exa-g"><div class="exa-c wide"><h3>Notenverlauf'+(by_==='student'?' je Schüler':'')+'</h3><div class="exa-cv"><canvas id="ex-line"></canvas></div></div><div class="exa-c"><h3>Schnitt je Fach</h3><div class="exa-cv"><canvas id="ex-bar"></canvas></div></div><div class="exa-c"><h3>Notenverteilung</h3><div class="exa-cv"><canvas id="ex-pie"></canvas></div></div></div>'+mat;
+    html = html.replace('<div class="gx-aw"></div>', aw);
+  }
+  return html;
+}
+vKlausuren = vKlausurenG;
+document.addEventListener('input', e => { if(e.target.id==='ex-q'){ S.ui.exQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('ex-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
+document.addEventListener('keydown', e => { if(e.target.id==='ex-note' && e.key==='Enter'){ const b = document.querySelector('[data-a=exSave]'); b && A.exSave(b); } });
 
 boot();
 })();
