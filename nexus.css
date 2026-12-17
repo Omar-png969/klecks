@@ -572,3 +572,12 @@ svg.i{stroke:none}
 .gb-v{position:absolute;top:-17px;left:0;right:0;text-align:center}
 .gb-l{bottom:-20px}
 .gb-c i{font-style:normal}
+/* Handy-Layout muss nach den Desktop-Regeln stehen */
+@media (max-width:900px){
+  .nx,.nx.navc{grid-template-columns:minmax(0,1fr)}
+  .nx.navc .nx-nav{align-items:stretch}
+  .nx.navc .nx-ni{flex-direction:row;height:40px;width:auto;margin:0 10px 0 0;padding:0 12px 0 14px;font-size:14px;border-radius:0 20px 20px 0;gap:14px}
+  .nx.navc .nx-gh,.nx.navc .nx-new span:not(.mi){display:block}
+  .nx.navc .nx-nic{width:28px;height:28px;background:none}
+  .nx.navc .nx-new{width:auto;height:48px;padding:0 18px 0 14px;justify-content:flex-start}
+}
