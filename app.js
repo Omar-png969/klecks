@@ -2078,7 +2078,7 @@ function vKalender(){
 function mountCal(){
   const el = document.getElementById('fc'); if(!el || !window.FullCalendar) return; const hide = S.ui.calHide || {};
   const evs = events().filter(e=>!hide[e.kind]).map((e,i)=>{ const time = e.kind==='termin' && /(\d{1,2}):(\d{2})/.exec(e.title); return { id:String(i), title:e.title.replace(/^Nachhilfe /,'').replace(/^Abgabe: /,'').replace(/^Stunde: /,''), start: time ? e.date+'T'+time[1].padStart(2,'0')+':'+time[2] : e.date, allDay:!time, backgroundColor:EV_COL[e.kind], borderColor:EV_COL[e.kind], extendedProps:e, classNames:[e.done?'done':''] }; });
-  const cal = new FullCalendar.Calendar(el, { locale:'de', firstDay:1, height:'auto', initialView: S.ui.calView || (innerWidth<700?'listMonth':'dayGridMonth'), initialDate: S.ui.calDate || undefined, nowIndicator:true, dayMaxEvents:3, navLinks:true,
+  const cal = new FullCalendar.Calendar(el, { locale:'de', firstDay:1, height:'auto', initialView: S.ui.calView || (innerWidth<700?'listMonth':'dayGridMonth'), initialDate: S.ui.calDate || undefined, nowIndicator:true, dayMaxEvents:3, navLinks:true, editable:isTeacher(), eventDurationEditable:false, eventAllow:(d,ev)=>['exam','termin'].includes(ev.extendedProps.kind), eventDrop: info => calMove(info),
     headerToolbar: innerWidth<700 ? {left:'prev,next', center:'title', right:'today'} : {left:'today prev,next title', center:'', right:'dayGridMonth,timeGridWeek,listMonth'},
     buttonText:{today:'Heute', month:'Monat', week:'Woche', list:'Liste'}, allDayText:'ganztägig', noEventsText:'Keine Einträge', moreLinkText:n=>'+ '+n+' weitere',
     events:evs, eventClick: info => { const e = info.event.extendedProps; A.calEv({dataset:{k:e.kind, id:e.id||'', l:e.link}}); },
@@ -2395,8 +2395,6 @@ function loginView(){
 
 
 /* ---------- Startseite 2.0: ruhige Kennzahlen, Ringe, Linien statt Balken ---------- */
-const ring = (pct, size=40, w=5, col='var(--md-primary)', label) => { const r = (size-w)/2, c = 2*Math.PI*r, p = Math.max(0,Math.min(100,pct||0));
-  return '<svg class="ring" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+(label||Math.round(p)+' Prozent')+'"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--md-sc-high)" stroke-width="'+w+'"/><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+(c*p/100)+' '+c+'" transform="rotate(-90 '+size/2+' '+size/2+')"/>'+(size>=56?'<text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" class="ring-t">'+Math.round(p)+'%</text>':'')+'</svg>'; };
 function spark(vals, w=96, h=28){ if(!vals.length) return ''; const mx = Math.max(1,...vals); const pts = vals.map((v,i)=>[i*(w/(vals.length-1||1)), h-3-(v/mx)*(h-6)]);
   const d = pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   return '<svg class="spark" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><path d="'+d+' L'+w+' '+h+' L0 '+h+' Z" fill="color-mix(in srgb,var(--md-primary) 12%,transparent)"/><path d="'+d+'" fill="none" stroke="var(--md-primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
@@ -2825,11 +2823,12 @@ function vKalender(){
       '<h2 class="nc-h2">'+mi('filter_list')+'Ansicht</h2><fieldset class="nc-fs">'+rad('dayGridMonth','Monat')+rad('timeGridWeek','Woche')+rad('listMonth','Liste')+'</fieldset>'+
     '</aside>'+
     '<div class="nc-main">'+
-      '<div class="nc-top"><h2 class="nc-sec">Als Nächstes</h2>'+(t?'<button class="nx-btn filled" data-a="newTermin">'+mi('add')+'Termin eintragen</button>':'')+'</div>'+
+      '<div class="nc-top"><h2 class="nc-sec">Übersicht</h2>'+(t?'<button class="nx-btn filled" data-a="newTermin">'+mi('add')+'Termin eintragen</button>':'')+'</div>'+
+      '<div class="cal-box">'+'<div id="fc"></div></div>'+
+      '<div class="nr-h cal-nh"><h3>Als Nächstes</h3><span class="nr-sep"></span></div>'+
       (next?'<div class="nc-feat"><button class="ncc-hit" data-a="calEv" data-k="'+next.kind+'" data-id="'+esc(next.id||'')+'" data-l="'+esc(next.link||'')+'" aria-label="'+esc(evTitle(next))+'"></button>'+cCover({id:next.kind+next.title+next.date})+'<div class="nf-b"><div class="ncc-type">'+mi(EV_IC[next.kind]||'event','sm')+'<span>'+EV_T[next.kind]+' · '+evWhen(next)+'</span></div><b class="nf-t">'+esc(evTitle(next))+'</b><p class="ncc-d">'+parse(next.date).toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'})+(next.sub?' · '+esc(next.sub):'')+'</p><span class="nf-more">Öffnen'+mi('chevron_right','sm')+'</span></div></div>'
-        :'<div class="nx-empty big">'+mi('event')+'<b>Nichts geplant</b><span>In den nächsten Wochen steht nichts an.</span></div>')+
+        :'<div class="dt-e cal-none">In den nächsten Wochen steht nichts an.</div>')+
       (soon.length>1?'<section class="nc-row"><div class="nr-h"><h3>Die nächsten zwei Wochen</h3><span class="nr-sep"></span><span class="nr-all muted">'+soon.length+' Einträge</span></div><div class="nr-track">'+soon.slice(1).map(evCard).join('')+'</div></section>':'')+
-      '<section class="nc-row"><div class="nr-h"><h3>Übersicht</h3><span class="nr-sep"></span></div><div class="cal-box"><div id="fc"></div></div></section>'+
     '</div></div>';
 }
 document.addEventListener('change', e => { if(e.target.dataset?.a==='calV'){ S.ui.calV = e.target.value; S.ui.calView = e.target.value; render(); } });
@@ -2874,6 +2873,86 @@ const GT = {
 GT.aufgaben = GT.klausuren;
 function appIcon(k){ const [l,m,d] = HUE[k] || HUE.start;
   return '<svg class="ai app-ic ms365" viewBox="0 0 48 48" style="--l:'+l+';--m:'+m+';--d:'+d+'" aria-hidden="true">'+(GT[k]||GT.start)+'</svg>'; }
+
+
+/* ---------- Rechtsklick-Menüs und Ziehen & Ablegen ---------- */
+function ctxItems(el){ const t = isTeacher(); const it = []; const add = (icon, label, a, data={}, cls='') => it.push({icon, label, a, data, cls});
+  const km = el.closest('.km-r'); if(km){ const hit = km.querySelector('.km-hit'); const id = hit?.dataset.id||''; const isE = id[0]==='e', raw = id.slice(1);
+    add(km.classList.contains('open')?'expand_less':'expand_more', km.classList.contains('open')?'Zuklappen':'Aufklappen', 'kmToggle', {id});
+    if(t && isE){ add('edit','Stunde bearbeiten','editEntry',{id:raw}); }
+    const hwIds = [...km.querySelectorAll('[data-a=editHw],[data-a=hwCheck],[data-a=hwAbgabe]')].map(x=>x.dataset.id).filter((v,i,a)=>v&&a.indexOf(v)===i);
+    hwIds.forEach(h=>{ if(t) add('assignment','Hausaufgabe bearbeiten','editHw',{id:h}); else { add(isDone(h,S.session.id)?'close':'check', isDone(h,S.session.id)?'Als offen markieren':'Als erledigt markieren','toggleHw',{id:h}); if(byId('homework',h)?.abgabe) add('upload_file','Abgeben','hwAbgabe',{id:h}); } });
+    return it; }
+  const dr = el.closest('.dt-r[data-a]'); if(dr){ const a = dr.dataset.a, id = dr.dataset.id;
+    if(a==='examOpen'){ add('open_in_new','Öffnen','examOpen',{id}); }
+    else if(a==='hwReview'){ add('open_in_new','Abgabe ansehen','hwReview',{id, s:dr.dataset.s}); if(t) add('edit','Hausaufgabe bearbeiten','editHw',{id}); }
+    else if(a==='goUser'){ add('person','Profil öffnen','goUser',{id}); add('chat','Nachricht schreiben','newMsgTo',{id}); add('assignment','Hausaufgabe zuweisen','newHwFor',{id}); }
+    else if(a==='postOpen'){ add('open_in_new','Öffnen','postOpen',{id}); }
+    return it; }
+  const tr = el.closest('.tabulator-row'); if(tr && t && S.route==='schueler'){ const id = tr.querySelector('[data-uid]')?.dataset.uid || tr.dataset.uid; return it; }
+  const cc = el.closest('.ncc,.nc-feat'); if(cc){ const h = cc.querySelector('.ncc-hit'); if(!h) return it;
+    if(h.dataset.a==='openCourse'){ add('play_arrow','Kurs öffnen','openCourse',{id:h.dataset.id}); if(t) add('edit','Kurs bearbeiten','editCourse',{id:h.dataset.id}); }
+    else add('open_in_new','Öffnen', h.dataset.a, {...h.dataset});
+    return it; }
+  const bub = el.closest('.bub'); if(bub){ const txt = bub.querySelector('.b-text')?.innerText; const del = bub.querySelector('[data-a=delMsg]');
+    if(txt) add('content_copy','Text kopieren','ctxCopy',{t:txt}); if(del) add('delete','Löschen','delMsg',{id:del.dataset.id},'bad'); return it; }
+  const ci = el.closest('.c-item[data-a=openChat]'); if(ci){ add('chat','Chat öffnen','openChat',{id:ci.dataset.id}); return it; }
+  const ap = el.closest('.st-app,.rl-i'); if(ap){ const h = ap.getAttribute('href'); add('open_in_new','Öffnen','ctxGo',{h}); add('tab','In neuem Tab öffnen','ctxTab',{h}); return it; }
+  return it; }
+A.ctxCopy = el => { navigator.clipboard?.writeText(el.dataset.t||''); toast('Kopiert'); };
+A.ctxGo = el => { location.hash = (el.dataset.h||'#start').replace(/^#/,''); };
+A.ctxTab = el => { window.open(location.pathname+(el.dataset.h||''), '_blank'); };
+const ctxClose = () => { document.getElementById('nx-cm')?.remove(); };
+document.addEventListener('contextmenu', ev => {
+  if(ev.target.closest('input,textarea,[contenteditable=true],.dv [data-a=dvSel],.fc')) return;
+  const items = ctxItems(ev.target); if(!items.length) return;
+  ev.preventDefault(); ctxClose();
+  const m = document.createElement('div'); m.id = 'nx-cm'; m.className = 'nx-cm'; m.setAttribute('role','menu');
+  m.innerHTML = items.map((x,i)=>'<button role="menuitem" class="'+x.cls+'" data-i="'+i+'">'+mi(x.icon in MS ? x.icon : 'chevron_right')+'<span>'+esc(x.label)+'</span></button>').join('');
+  document.body.appendChild(m); const r = m.getBoundingClientRect();
+  m.style.left = Math.min(ev.clientX, innerWidth - r.width - 8)+'px'; m.style.top = Math.min(ev.clientY, innerHeight - r.height - 8)+'px';
+  m.onclick = e => { const b = e.target.closest('button'); if(!b) return; const x = items[+b.dataset.i]; ctxClose(); const fake = {dataset:{...x.data}, closest:()=>null, preventDefault(){}}; if(A[x.a]) A[x.a](fake, {preventDefault(){}}); };
+  m.querySelector('button')?.focus();
+});
+['click','scroll','resize','hashchange'].forEach(t => window.addEventListener(t, e => { if(t==='click' && e.target.closest?.('#nx-cm')) return; ctxClose(); }, true));
+document.addEventListener('keydown', e => { const m = document.getElementById('nx-cm'); if(!m) return; if(e.key==='Escape'){ ctxClose(); return; }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const bs = [...m.querySelectorAll('button')]; const i = bs.indexOf(document.activeElement); bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus(); } });
+
+async function calMove(info){ const p = info.event.extendedProps; const nd = ymd(info.event.start); const col = p.kind==='exam'?'exams':'termine'; const x = byId(col, p.id); if(!x){ info.revert(); return; }
+  if(await save(col, x.id, {...strip(x), date:nd})){ toast((p.kind==='exam'?'Klausur':'Termin')+' auf '+fmt(nd)+' verschoben'); (p.kind==='exam'?[x.studentId]:(x.studentIds||[])).forEach(sid=>notify(sid, (p.kind==='exam'?'Klausur verschoben: '+examName(x):'Termin verschoben')+' – neu am '+fmt(nd), p.kind==='exam'?'klausuren':'kalender')); } else info.revert(); }
+/* Ziehen & Ablegen: Dateien in Formulare, Chats und in Mein Unterricht */
+let dragDepth = 0;
+const dropTarget = () => S.m && document.querySelector('.pv [data-a=upload]') ? 'form' : (S.route==='nachrichten' && S.ui.chat && S.ui.chat!=='news') ? 'chat' : (S.route==='kursmappe' && isTeacher()) ? 'entry' : null;
+document.addEventListener('dragenter', e => { if(!e.dataTransfer?.types?.includes('Files') || e.target.closest?.('.dv[data-drop="1"]')) return; const t = dropTarget(); if(!t) return; dragDepth++; document.body.classList.add('drop-on'); document.body.dataset.drop = {form:'Dateien hier ablegen, um sie anzuhängen', chat:'Dateien hier ablegen, um sie zu senden', entry:'Dateien ablegen – neue Stunde mit diesen Dateien'}[t]; });
+document.addEventListener('dragleave', e => { if(!document.body.classList.contains('drop-on')) return; if(--dragDepth<=0){ dragDepth = 0; document.body.classList.remove('drop-on'); } });
+document.addEventListener('dragover', e => { if(document.body.classList.contains('drop-on')) e.preventDefault(); });
+document.addEventListener('drop', async e => { if(!document.body.classList.contains('drop-on')) return; e.preventDefault(); dragDepth = 0; document.body.classList.remove('drop-on');
+  const files = [...(e.dataTransfer?.files||[])]; if(!files.length) return; const t = dropTarget();
+  if(t==='form') return upload(files);
+  if(t==='chat') return chatUpload(files);
+  if(t==='entry'){ A.newEntry({dataset:{}}); await upload(files); } });
+
+/* Kalender: Klausuren und Termine per Ziehen verschieben */
+
+
+
+/* ---------- Diagramme: rund, ruhig, hochwertig ---------- */
+ring.n = 0;
+function ring(pct, size=40, w=5, col, label){ const r = (size-w)/2, c = 2*Math.PI*r, p = Math.max(0,Math.min(100,pct||0)); const n = ++ring.n;
+  return '<svg class="ring" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+(label||Math.round(p)+' Prozent')+'"><defs><linearGradient id="rg'+n+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7BAAF7"/><stop offset="1" stop-color="#1A5FD6"/></linearGradient></defs>'+
+    '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--md-sc-high)" stroke-width="'+w+'"/>'+(p>0?'<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+(col&&col!=='var(--md-primary)'?col:'url(#rg'+n+')')+'" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+Math.max(.01,c*p/100)+' '+c+'" transform="rotate(-90 '+size/2+' '+size/2+')"/>':'')+
+    (size>=56?'<text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" class="ring-t">'+Math.round(p)+'%</text>':'')+'</svg>'; }
+spark.n = 0;
+function spark(vals, w=110, h=30){ if(!vals.length) return ''; const n = ++spark.n; const mx = Math.max(1,...vals); const pts = vals.map((v,i)=>[i*(w/(vals.length-1||1)), h-4-(v/mx)*(h-8)]);
+  let d = 'M'+pts[0][0]+' '+pts[0][1]; for(let i=1;i<pts.length;i++){ const [x0,y0] = pts[i-1], [x1,y1] = pts[i]; const cx = (x0+x1)/2; d += ' C'+cx+' '+y0+' '+cx+' '+y1+' '+x1+' '+y1; }
+  return '<svg class="spark" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><defs><linearGradient id="sg'+n+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A8DF8" stop-opacity=".22"/><stop offset="1" stop-color="#4A8DF8" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+w+' '+h+' L0 '+h+' Z" fill="url(#sg'+n+')"/><path d="'+d+'" fill="none" stroke="#1A5FD6" stroke-width="1.8" stroke-linecap="round"/></svg>'; }
+function gradeChart2(list){ const el = document.getElementById('gchart2'); if(!el || !window.Chart) return; const ctx = el.getContext('2d'); const ink = cssVar('--md-on-var')||'#5F6368';
+  const g = ctx.createLinearGradient(0,0,0,el.clientHeight||220); g.addColorStop(0,'rgba(74,141,248,.20)'); g.addColorStop(1,'rgba(74,141,248,0)');
+  new Chart(el, { type:'line', data:{ labels:list.map(e=>parse(e.date).toLocaleDateString('de-DE',{day:'numeric',month:'short'})), datasets:[{ data:list.map(e=>gradeNum(e.note)), fachs:list.map(e=>e.fach), notes:list.map(e=>e.note), borderColor:'#1A5FD6', backgroundColor:g, fill:true, cubicInterpolationMode:'monotone', borderWidth:2.2, pointRadius:0, pointHoverRadius:5, pointBackgroundColor:'#1A5FD6', pointBorderColor:'#fff', pointBorderWidth:2 }] },
+    options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:6,right:8}}, interaction:{mode:'index', intersect:false},
+      plugins:{legend:{display:false}, tooltip:{backgroundColor:'#fff', titleColor:'#202124', bodyColor:'#3C4043', borderColor:'#DADCE0', borderWidth:1, padding:10, cornerRadius:8, displayColors:false, titleFont:{family:'Google Sans Flex', weight:'500'}, bodyFont:{family:'Google Sans Flex'}, callbacks:{ title:i=>list[i[0].dataIndex].fach+' · '+i[0].label, label:i=>'Note '+list[i.dataIndex].note }}},
+      scales:{ y:{ reverse:true, min:1, max:6, ticks:{stepSize:1, color:ink, font:{family:'Google Sans Flex', size:11}, padding:8}, grid:{color:'rgba(60,64,67,.08)', drawTicks:false}, border:{display:false} },
+               x:{ ticks:{color:ink, font:{family:'Google Sans Flex', size:11}, maxRotation:0, autoSkip:true, padding:6}, grid:{display:false}, border:{display:false} } } } }); }
 
 boot();
 })();

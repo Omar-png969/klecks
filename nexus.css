@@ -1549,3 +1549,18 @@ html{font-size:14px}
 .u-hic .ai.ms365{width:34px!important;height:34px!important}
 .np-ic .ai.ms365{width:22px!important;height:22px!important}
 .mn-i .ai.ms365{width:22px!important;height:22px!important}
+/* App-Flächen: rund und ruhig */
+.st-tile{width:60px!important;height:60px!important;border-radius:50%!important;background:var(--md-surface)!important;border:1px solid var(--md-outline-var)!important;box-shadow:0 1px 2px rgba(60,64,67,.08)}
+.st-tile .ai.ms365{width:30px!important;height:30px!important}
+.st-app:hover .st-tile{background:var(--md-surface)!important;border-color:transparent!important;box-shadow:0 1px 3px rgba(60,64,67,.2),0 4px 10px rgba(60,64,67,.1)}
+.st-app{width:96px!important}
+.u-hic{width:44px!important;height:44px!important;border-radius:50%!important;background:var(--md-surface)!important;border:1px solid var(--md-outline-var)!important}
+.u-hic .ai.ms365{width:24px!important;height:24px!important}
+.rl-i.on .rl-ic{border-radius:16px!important}
+/* Diagramme */
+.ring-t{font:500 20px var(--nx-font);fill:var(--md-on)}
+.so-hw b{font-weight:400}
+.hwring b{font-weight:400!important;font-size:20px!important}
+.u-grade{border-radius:12px!important;font-weight:500}
+.ch2{padding:8px 16px 16px!important}
+.cal-nh{margin:20px 0 10px}.cal-none{border:1px solid var(--md-outline-var);border-radius:8px;background:var(--md-surface)}
