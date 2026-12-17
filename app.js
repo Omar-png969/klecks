@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 /* =====================================================================
-   Nexus – Lernplattform (App-Oberfläche)
+   teachIO – Lernplattform (App-Oberfläche)
    Daten: Supabase über data.js (collection/doc), Rechte serverseitig (RLS)
    ===================================================================== */
 const KD = window.KlecksData;
@@ -232,7 +232,7 @@ function startData(who){
     const pending = new Set(COLS);
     const done = () => { if(S.ready) return; S.ready = true; clearTimeout(timer); S.session = who.role==='teacher' ? {role:'teacher'} : {role:'student', id:who.uid}; if(who.role==='teacher'){ prune(); setTimeout(seedCourses, 1500); setTimeout(syncGroups, 2500); setTimeout(migrateChats, 3500); } render(); resolve(); };
     const timer = setTimeout(()=>{ S.slow = true; done(); }, 10000);
-    $('#app').innerHTML = '<div class="boot">'+logo(64)+'<p>Nexus wird geladen …</p></div>';
+    $('#app').innerHTML = '<div class="boot">'+logo(64)+'<p>teachIO wird geladen …</p></div>';
     COLS.forEach(c => {
       S.db.collection(c).onSnapshot(snap => { S.d[c] = snap.docs.map(d => ({...d.data(), id:d.id})); if(c==='courses') S.d[c] = S.d[c].map(cleanCourse); if(c==='courses'||c==='settings') mergeBuiltin(); pending.delete(c); if(!pending.size){ S.slow = false; done(); } schedule(); },
         () => { pending.delete(c); if(!pending.size) done(); schedule(); });
@@ -247,7 +247,7 @@ function schedule(){ if(rq) return; rq = requestAnimationFrame(()=>{ rq = 0; if(
 /* ---------- Login ---------- */
 function loginView(){
   const prev = ['kursmappe','aufgaben','kurse','kalender','klausuren','fortschritt'].map(k=>'<div class="app"><div class="tile">'+appIcon(k)+'</div><span>'+esc(APPS.find(a=>a.id===k).name)+'</span></div>').join('');
-  return '<div class="login"><div class="login-card"><div class="login-form"><div class="login-brand">'+logo(36)+'Nexus</div>'+
+  return '<div class="login"><div class="login-card"><div class="login-form"><div class="login-brand">'+logo(36)+'teachIO</div>'+
     '<h1>Willkommen zurück</h1><p class="muted">Melde dich mit deinem Benutzernamen und Passwort an.</p>'+
     '<form id="loginForm" class="auth" autocomplete="on">'+
     fld('Benutzername', '<input class="inp" id="lg-user" name="username" autocomplete="username" autocapitalize="off" placeholder="z. B. amira" required>')+
@@ -306,8 +306,8 @@ function render(){
   app.innerHTML =
     '<div class="shell"><nav class="rail" aria-label="Apps"><a class="rail-logo" href="#start" aria-label="Start" style="padding:0;width:auto">'+logo(36)+'</a>'+rail+
       '<div class="rail-foot"><button class="btn flat icon" data-a="settings" aria-label="Einstellungen">'+ic('gear')+'</button><button class="btn flat icon" data-a="logout" aria-label="Abmelden">'+ic('out')+'</button></div></nav>'+
-    '<div><header class="topbar"><div class="crumb">'+(cur?appIcon(cur.id)+esc(cur.name):logo(26)+'Nexus')+'</div>'+
-      '<div class="search">'+ic('search')+'<input id="q" placeholder="In Nexus suchen" value="'+esc(S.ui.q)+'" autocomplete="off" aria-label="Suchen">'+searchResults()+'</div>'+
+    '<div><header class="topbar"><div class="crumb">'+(cur?appIcon(cur.id)+esc(cur.name):logo(26)+'teachIO')+'</div>'+
+      '<div class="search">'+ic('search')+'<input id="q" placeholder="In teachIO suchen" value="'+esc(S.ui.q)+'" autocomplete="off" aria-label="Suchen">'+searchResults()+'</div>'+
       '<div class="tb-right"><button class="btn flat icon" data-a="theme" aria-label="'+(isDark()?'Heller Modus':'Dunkler Modus')+'">'+ic(isDark()?'sun':'moon')+'</button>'+
       '<button class="btn flat icon ib" data-a="notifs" aria-label="Benachrichtigungen">'+ic('bell')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button>'+
       '<button class="btn flat icon" data-a="menu" aria-label="Konto" style="padding:0">'+ava(who,'sm')+'</button></div><nav class="mobile-nav" aria-label="Apps">'+mnav+'</nav></header>'+
@@ -610,12 +610,12 @@ function chatAva(c){ return '<span class="ava" style="background:'+esc(c.color)+
 function vNachrichten(){
   const list = chatList(); const cur = S.ui.chat;
   const listHtml = '<div class="c-list"><div class="c-lhead"><b>Chats</b>'+(isTeacher()?'<button class="btn primary sm" data-a="newChat">'+ic('plus')+'Neuer Chat</button>':'')+'</div><div class="c-search">'+ic('search')+'<input id="chat-q" placeholder="Chat suchen" value="'+esc(S.ui.chatQ||'')+'" autocomplete="off"></div>'+
-    '<div class="c-item news '+(cur==='news'?'on':'')+'" data-a="openChat" data-id="news"><span class="ava" style="background:#9ca3af">'+ic('bell')+'</span><div class="grow"><b>Nexus-Mitteilungen</b><span class="tiny muted">'+esc(preview(myNotifs()[0]?{text:myNotifs()[0].text}:null))+'</span></div>'+(unread()?'<span class="c-badge">'+unread()+'</span>':'')+'</div>'+
+    '<div class="c-item news '+(cur==='news'?'on':'')+'" data-a="openChat" data-id="news"><span class="ava" style="background:#9ca3af">'+ic('bell')+'</span><div class="grow"><b>teachIO-Mitteilungen</b><span class="tiny muted">'+esc(preview(myNotifs()[0]?{text:myNotifs()[0].text}:null))+'</span></div>'+(unread()?'<span class="c-badge">'+unread()+'</span>':'')+'</div>'+
     (list.length ? list.map(c=>'<div class="c-item '+(cur===c.id?'on':'')+'" data-a="openChat" data-id="'+esc(c.id)+'">'+chatAva(c)+'<div class="grow"><div class="c-top"><b>'+esc(c.name)+'</b><span class="tiny muted">'+(c.lastMsg?(diffDays(ymd(new Date(c.lastMsg.at)))===0?timeOf(c.lastMsg.at):fmt(ymd(new Date(c.lastMsg.at)))):'')+'</span></div><span class="tiny muted c-prev">'+esc(c.lastMsg?((c.lastMsg.from===myId()?'Du: ':(c.group&&c.lastMsg.from!==myId()?(c.lastMsg.from==='teacher'?(set().teacherName||'Lehrkraft'):(c.lastMsg.fromName||'')).split(' ')[0]+': ':''))+preview(c.lastMsg)):c.sub)+'</span></div>'+(c.unread?'<span class="c-badge">'+c.unread+'</span>':'')+'</div>').join('') : '<p class="muted small" style="padding:16px">'+(isTeacher()?'Noch keine Chats. Tippe auf „Neuer Chat“ – für ein Kind allein oder eine eigene Gruppe.':'Noch keine Chats.')+'</p>')+'</div>';
   let conv;
   if(cur==='news'){
     const ns = myNotifs(); const ra = readAt();
-    conv = '<div class="c-conv"><div class="c-head"><button class="btn flat icon c-back" data-a="closeChat" aria-label="Zurück">'+ic('back')+'</button><span class="ava" style="background:#9ca3af">'+ic('bell')+'</span><div class="grow"><b>Nexus-Mitteilungen</b><span class="tiny muted">Hausaufgaben, Stunden, Erinnerungen</span></div></div><div class="c-msgs">'+
+    conv = '<div class="c-conv"><div class="c-head"><button class="btn flat icon c-back" data-a="closeChat" aria-label="Zurück">'+ic('back')+'</button><span class="ava" style="background:#9ca3af">'+ic('bell')+'</span><div class="grow"><b>teachIO-Mitteilungen</b><span class="tiny muted">Hausaufgaben, Stunden, Erinnerungen</span></div></div><div class="c-msgs">'+
       (ns.length?ns.slice().reverse().map(n=>'<div class="bub them sys'+(n.at>ra?' new':'')+'"><div style="white-space:pre-wrap">'+esc(n.text)+'</div><div class="b-meta">'+(n.link&&n.kind!=='msg'?'<a href="#'+esc(n.link)+'">öffnen</a> · ':'')+dayLabel(n.at)+', '+timeOf(n.at)+'</div></div>').join(''):'<div class="c-empty">Noch keine Neuigkeiten.</div>')+'</div></div>';
   } else if(cur){
     const c = list.find(x=>x.id===cur);
@@ -1255,7 +1255,7 @@ A.saveStud = async () => { const d = S.m.d;
   if(!await save('students', id, {name, username:u, klasse:d.klasse, schule:d.schule.trim(), groupId:d.groupId||'', faecher:d.faecher, color:d.color, createdAt:d.createdAt||Date.now()})) return;
   await syncGroups();
   if(d.pw) openM('creds', {name, username:u, pw:d.pw}); else { closeM(); toast('Gespeichert'); } };
-A.copyCreds = async () => { const d = S.m.d; try{ await navigator.clipboard.writeText('Nexus – Zugang für '+d.name+'\nAdresse: '+location.href.split('#')[0]+'\nBenutzername: '+d.username+'\nPasswort: '+d.pw); toast('Kopiert'); }catch(e){ toast('Kopieren nicht möglich – bitte abschreiben.'); } };
+A.copyCreds = async () => { const d = S.m.d; try{ await navigator.clipboard.writeText('teachIO – Zugang für '+d.name+'\nAdresse: '+location.href.split('#')[0]+'\nBenutzername: '+d.username+'\nPasswort: '+d.pw); toast('Kopiert'); }catch(e){ toast('Kopieren nicht möglich – bitte abschreiben.'); } };
 A.delStud = () => { const d = S.m.d; ask(d.name+' löschen?', 'Profil, Zugang, Lernfortschritt und Klausuren werden gelöscht. Einträge in der Kursmappe bleiben.', async()=>{ const r = await KD.manageUser({action:'delete', uid:d.id}); if(r.error) return toast(r.error); await del('students', d.id); await del('progress', d.id); for(const e of examsFor(d.id)) await del('exams', e.id); toast('Gelöscht'); }); };
 A.studDetail = el => { S.ui.q=''; openM('studDetail', {id:el.dataset.id}); };
 A.newGroup = () => openM('group', {name:'', note:'', color:COLORS[groups().length % COLORS.length], members:[]});
@@ -1435,8 +1435,8 @@ function render(){
   '<div class="nx'+(S.ui.drawer?' drawer':'')+(pref('navc')==='1'?' navc':'')+'">'+
     '<header class="nx-top">'+
       '<button class="nx-ib nx-burger" data-a="drawer" aria-label="Menü">'+mi('menu')+'</button>'+
-      '<a class="nx-brand" href="#start">'+logo(36)+'<span>Nexus</span></a>'+
-      '<div class="nx-search search">'+mi('search','s-ic')+'<input id="q" placeholder="In Nexus suchen" value="'+esc(S.ui.q)+'" autocomplete="off" aria-label="Suchen">'+(S.ui.q?'<button class="nx-ib s-x" data-a="clearSearch" aria-label="Suche löschen">'+mi('close')+'</button>':'')+mi('tune','s-tune')+searchResults()+'</div>'+
+      '<a class="nx-brand" href="#start">'+logo(36)+'<span class="wm">teach<b>IO</b></span></a>'+
+      '<div class="nx-search search">'+mi('search','s-ic')+'<input id="q" placeholder="In teachIO suchen" value="'+esc(S.ui.q)+'" autocomplete="off" aria-label="Suchen">'+(S.ui.q?'<button class="nx-ib s-x" data-a="clearSearch" aria-label="Suche löschen">'+mi('close')+'</button>':'')+mi('tune','s-tune')+searchResults()+'</div>'+
       '<div class="nx-tr">'+
         
         '<a class="nx-ib" href="#einstellungen" aria-label="Einstellungen">'+mi('settings')+'</a>'+
@@ -1799,8 +1799,8 @@ function vProfil(){
   const grp = t ? [] : groups().filter(g=>(g.memberIds||[]).includes(s.id));
   const hs = t ? null : hwStats(s.id); const p = t ? null : prog(s.id);
   return '<div class="pg">'+
-    '<div class="pf-hero">'+ava(who,'xxl')+'<h1>'+esc(who.name)+'</h1><p>'+(t?'Lehrkraft · Administrator von Nexus':'Schüler · Klasse '+esc(s.klasse))+'</p></div>'+
-    '<section class="pg-card"><h2>Persönliche Daten</h2><p class="pg-sub">Diese Angaben sehen deine Lehrkraft'+(t?' und deine Schüler':'')+' in Nexus.</p>'+
+    '<div class="pf-hero">'+ava(who,'xxl')+'<h1>'+esc(who.name)+'</h1><p>'+(t?'Lehrkraft · Administrator von teachIO':'Schüler · Klasse '+esc(s.klasse))+'</p></div>'+
+    '<section class="pg-card"><h2>Persönliche Daten</h2><p class="pg-sub">Diese Angaben sehen deine Lehrkraft'+(t?' und deine Schüler':'')+' in teachIO.</p>'+
       row('Name', esc(who.name), t?'<button class="nx-ib" data-a="pfEditName" aria-label="Name bearbeiten">'+mi('edit')+'</button>':'')+
       row('Benutzername', t?'Lehrkraft-Zugang':esc(s.username||'–'))+
       row('Rolle', t?'Lehrkraft (alle Rechte)':'Schüler')+
@@ -1855,7 +1855,7 @@ function vRechtliches(){
     '<section class="pg-card" id="datenschutz"><h2>Datenschutz</h2><div class="pg-txt">'+
       '<p><b>Welche Daten?</b> Name, Benutzername, Klasse, Lernstand (Punkte, Sterne, Ergebnisse), Hausaufgaben-Status, Nachrichten sowie hochgeladene Dateien und Dokumente.</p>'+
       '<p><b>Wozu?</b> Ausschließlich zur Organisation des Unterrichts und der Nachhilfe. Keine Werbung, kein Tracking, keine Weitergabe an Dritte zu eigenen Zwecken.</p>'+
-      '<p><b>Wo?</b> Gespeichert bei Supabase in einem Rechenzentrum in Frankfurt am Main (EU). Schriften und Symbole sind in Nexus eingebettet; beim Öffnen werden keine Google-Server kontaktiert.</p>'+
+      '<p><b>Wo?</b> Gespeichert bei Supabase in einem Rechenzentrum in Frankfurt am Main (EU). Schriften und Symbole sind in teachIO eingebettet; beim Öffnen werden keine Google-Server kontaktiert.</p>'+
       '<p><b>Wer sieht was?</b> Schüler sehen nur ihre eigenen Daten und das, was mit ihnen geteilt wurde. Die Lehrkraft verwaltet alle Zugänge.</p>'+
       '<p><b>Deine Rechte:</b> Auskunft, Berichtigung, Löschung und Datenübertragbarkeit. Unter <a href="#profil">Profil → Meine Daten</a> kannst du deine Daten jederzeit herunterladen.</p>'+
       '<p class="muted small">Hinweis für den Betreiber: Diese Übersicht ersetzt keine rechtlich geprüfte Datenschutzerklärung.</p></div></section>'+
@@ -1905,15 +1905,15 @@ function appIcon(k){
     '<svg x="10" y="10" width="28" height="28" viewBox="0 -960 960 960"><path fill="#fff" d="'+(MSR[g]||'')+'"/></svg></svg>';
 }
 /* Logo: Knotenpunkt – drei verbundene Punkte in einer Squircle-Kachel */
-const NX_LOGO = (sz) => '<svg viewBox="0 0 48 48" width="'+sz+'" height="'+sz+'" role="img" aria-label="Nexus"><defs><linearGradient id="nxl'+sz+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs>'+
-  '<path d="M24 0C40.4 0 48 7.6 48 24S40.4 48 24 48 0 40.4 0 24 7.6 0 24 0z" fill="url(#nxl'+sz+')"/>'+
-  '<circle cx="19" cy="24" r="9.2" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="29" cy="24" r="9.2" fill="none" stroke="#A5F3FC" stroke-width="3.4"/><path d="M24 16.1a9.2 9.2 0 0 1 0 15.8" fill="none" stroke="#fff" stroke-width="3.4"/></svg>';
+const NX_LOGO = (sz) => '<svg viewBox="0 0 48 48" width="'+sz+'" height="'+sz+'" role="img" aria-label="teachIO">'+
+  '<rect x="4" y="14" width="26" height="9" rx="4.5" fill="#EA4335"/><rect x="12.5" y="5" width="9" height="38" rx="4.5" fill="#4285F4"/><path d="M12.5 33.5v5a4.5 4.5 0 0 0 4.5 4.5h4.5v-9z" fill="#1A73E8"/>'+
+  '<circle cx="36" cy="33" r="7" fill="none" stroke="#34A853" stroke-width="5"/><circle cx="36" cy="12.5" r="4.6" fill="#FBBC04"/></svg>';
 
 /* ---------- Anmeldung (Aufbau wie Google-Anmeldung, Material 3) ---------- */
 function loginView(){
   const icons = ['kurse','aufgaben','klausuren','kalender','nachrichten','dateien','dokumente','fortschritt'].map(k=>'<span class="lg-ic" title="'+esc(APPS.find(a=>a.id===k)?.name||'')+'">'+appIcon(k)+'</span>').join('');
   return '<div class="lg"><main class="lg-card">'+
-    '<div class="lg-l">'+NX_LOGO(48)+'<h1>Anmelden</h1><p>Weiter zu Nexus – Unterricht, Aufgaben, Kurse und Dateien an einem Ort.</p><div class="lg-icons" aria-hidden="true">'+icons+'</div></div>'+
+    '<div class="lg-l">'+NX_LOGO(48)+'<h1>Anmelden</h1><p>Weiter zu teachIO – Unterricht, Aufgaben, Kurse und Dateien an einem Ort.</p><div class="lg-icons" aria-hidden="true">'+icons+'</div></div>'+
     '<form id="loginForm" class="lg-r" autocomplete="on" novalidate>'+
       '<div class="of"><input id="lg-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder=" " required><label for="lg-user">Benutzername</label></div>'+
       '<div class="of"><input id="lg-pw" name="password" type="password" autocomplete="current-password" placeholder=" " required><label for="lg-pw">Passwort</label></div>'+
@@ -1922,7 +1922,7 @@ function loginView(){
       '<p class="lg-hint">Passwort vergessen? Deine Lehrkraft kann es in der Benutzerverwaltung zurücksetzen.</p>'+
       '<div class="lg-act"><button class="nx-btn filled" type="submit" id="lg-btn">Anmelden</button></div>'+
     '</form></main>'+
-    '<footer class="lg-foot"><span>Deutsch</span><span>Nexus</span></footer></div>';
+    '<footer class="lg-foot"><span>Deutsch</span><span class="wm">teach<b>IO</b></span></footer></div>';
 }
 document.addEventListener('change', e => { if(e.target.dataset?.a==='pwToggle'){ const p = $('#lg-pw'); if(p) p.type = e.target.checked ? 'text' : 'password'; } });
 
@@ -1971,7 +1971,7 @@ function hwBlock(h){
       (h.abgabe?'<button class="nx-btn '+(st.abgabe?'outlined':'abg')+' sm" data-a="hwAbgabe" data-id="'+esc(h.id)+'">'+mi('upload','sm')+(st.abgabe?'Abgabe ansehen':'Abgabe')+'</button>':'')+
       '<button class="nx-ib sm" data-a="hwNote" data-id="'+esc(h.id)+'" aria-label="Frage zur Hausaufgabe">'+mi('chat')+'</button></div>'+
       (st.feedback?'<div class="hw-fb">'+mi('reply' in MS?'reply':'chat','sm')+'<span><b>Rückmeldung:</b> '+esc(st.feedback)+'</span></div>':''); }
-  return '<div class="hw-box"><div class="hw-h">'+mi('assignment','sm')+'<b>Hausaufgabe</b><span class="hw-due '+(n<0?'bad':n<=1?'warn':'')+'">bis '+fmt(h.due)+(h.abgabe?' · Abgabe über Nexus':'')+'</span></div><div class="hw-t">'+esc(h.text).replace(/\n/g,'<br>')+'</div>'+filesHtml(h.files)+foot+'</div>';
+  return '<div class="hw-box"><div class="hw-h">'+mi('assignment','sm')+'<b>Hausaufgabe</b><span class="hw-due '+(n<0?'bad':n<=1?'warn':'')+'">bis '+fmt(h.due)+(h.abgabe?' · Abgabe über teachIO':'')+'</span></div><div class="hw-t">'+esc(h.text).replace(/\n/g,'<br>')+'</div>'+filesHtml(h.files)+foot+'</div>';
 }
 function vKursmappe(){
   const t = isTeacher(); const fs = kmFaecher();
@@ -2053,8 +2053,8 @@ A.reviewSave = async () => { const d = S.m.d; const h = byId('homework', d.id); 
     if(await save('hwstatus', h.id+'__'+id, {...strip(st), hwId:h.id, studentId:id, feedback:v, fbAt:Date.now()})){ n++; if(v) await notify(id, 'Rückmeldung zu deiner Hausaufgabe in '+h.fach, 'kursmappe', 'hw'); } }
   closeM(); toast(n?'Rückmeldungen gespeichert':'Keine Änderungen'); };
 /* Abgabe-Option in den Formularen */
-{ const mh = M.hw; M.hw = d => { const r = mh(d); r.body += '<label class="toggle u-tg"><input type="checkbox" data-k="abgabe" '+(d.abgabe?'checked':'')+'> Abgabe über Nexus (Schüler laden Dateien oder Text hoch)</label>'; return r; };
-  const me2 = M.entry; M.entry = d => { const r = me2(d); if(d.hwOn) r.body += '<label class="toggle u-tg"><input type="checkbox" data-k="hwAbgabe" '+(d.hwAbgabe?'checked':'')+'> Abgabe der Hausaufgabe über Nexus</label>'; return r; }; }
+{ const mh = M.hw; M.hw = d => { const r = mh(d); r.body += '<label class="toggle u-tg"><input type="checkbox" data-k="abgabe" '+(d.abgabe?'checked':'')+'> Abgabe über teachIO (Schüler laden Dateien oder Text hoch)</label>'; return r; };
+  const me2 = M.entry; M.entry = d => { const r = me2(d); if(d.hwOn) r.body += '<label class="toggle u-tg"><input type="checkbox" data-k="hwAbgabe" '+(d.hwAbgabe?'checked':'')+'> Abgabe der Hausaufgabe über teachIO</label>'; return r; }; }
 
 /* ---------- Bibliotheken nach dem Zeichnen einhängen ---------- */
 const MOUNTS = [];
@@ -2077,7 +2077,7 @@ function vKalender(){
 }
 function mountCal(){
   const el = document.getElementById('fc'); if(!el || !window.FullCalendar) return; const hide = S.ui.calHide || {};
-  const evs = events().filter(e=>!hide[e.kind]).map((e,i)=>{ const time = e.kind==='termin' && /(\d{1,2}):(\d{2})/.exec(e.title); return { id:String(i), title:e.title.replace(/^Nachhilfe /,'').replace(/^Abgabe: /,'').replace(/^Stunde: /,''), start: time ? e.date+'T'+time[1].padStart(2,'0')+':'+time[2] : e.date, allDay:!time, backgroundColor:EV_COL[e.kind], borderColor:EV_COL[e.kind], extendedProps:e, classNames:[e.done?'done':''] }; });
+  const evs = events().filter(e=>!hide[e.kind]).map((e,i)=>{ const time = e.kind==='termin' && /(\d{1,2}):(\d{2})/.exec(e.title); return { id:String(i), title:e.title.replace(/^Nachhilfe /,'').replace(/^Abgabe: /,'').replace(/^Stunde: /,''), start: time ? e.date+'T'+time[1].padStart(2,'0')+':'+time[2] : e.date, allDay:!time, backgroundColor:EV_COL[e.kind], borderColor:EV_COL[e.kind], extendedProps:e, classNames:[e.done?'done':'', 'k-'+e.kind] }; });
   const cal = new FullCalendar.Calendar(el, { locale:'de', firstDay:1, height:'auto', initialView: S.ui.calView || (innerWidth<700?'listMonth':'dayGridMonth'), initialDate: S.ui.calDate || undefined, nowIndicator:true, dayMaxEvents:3, navLinks:true, editable:isTeacher(), eventDurationEditable:false, eventAllow:(d,ev)=>['exam','termin'].includes(ev.extendedProps.kind), eventDrop: info => calMove(info),
     headerToolbar: innerWidth<700 ? {left:'prev,next', center:'title', right:'today'} : {left:'today prev,next title', center:'', right:'dayGridMonth,timeGridWeek,listMonth'},
     buttonText:{today:'Heute', month:'Monat', week:'Woche', list:'Liste'}, allDayText:'ganztägig', noEventsText:'Keine Einträge', moreLinkText:n=>'+ '+n+' weitere',
@@ -2319,8 +2319,8 @@ function render(){
   const rail = [{id:'start', name:'Start'}, ...appsFor()].map(a=>'<a href="#'+a.id+'" class="rl-i'+(S.route===a.id?' on':'')+'" '+(S.route===a.id?'aria-current="page"':'')+' title="'+esc(a.name)+'"><span class="rl-ic" style="--tile:'+(ACC[a.id]||'#1A73E8')+'">'+appIcon(a.id)+(b[a.id]?'<span class="rl-b">'+b[a.id]+'</span>':'')+'</span><span class="rl-l">'+esc(a.id==='kursmappe'?'Unterricht':a.id==='schueler'?'Klassen':a.name)+'</span></a>').join('');
   app.innerHTML =
   '<div class="nx2'+(S.ui.drawer?' drawer':'')+'">'+
-    '<header class="tb"><button class="nx-ib tb-burger" data-a="drawer" aria-label="Menü">'+mi('menu')+'</button><a class="tb-brand" href="#start">'+logo(34)+'<span>Nexus</span></a>'+
-      '<div class="nx-search search tb-search">'+mi('search','s-ic')+'<input id="q" placeholder="In Nexus suchen" value="'+esc(S.ui.q)+'" autocomplete="off" aria-label="Suchen">'+(S.ui.q?'<button class="nx-ib s-x" data-a="clearSearch" aria-label="Suche löschen">'+mi('close')+'</button>':'')+searchResults()+'</div>'+
+    '<header class="tb"><button class="nx-ib tb-burger" data-a="drawer" aria-label="Menü">'+mi('menu')+'</button><a class="tb-brand" href="#start">'+logo(34)+'<span class="wm">teach<b>IO</b></span></a>'+
+      '<div class="nx-search search tb-search">'+mi('search','s-ic')+'<input id="q" placeholder="In teachIO suchen" value="'+esc(S.ui.q)+'" autocomplete="off" aria-label="Suchen">'+(S.ui.q?'<button class="nx-ib s-x" data-a="clearSearch" aria-label="Suche löschen">'+mi('close')+'</button>':'')+searchResults()+'</div>'+
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
     '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
@@ -2381,9 +2381,9 @@ Object.assign(APP_ICON, {
 function loginView(){
   const pics = ['p0','p4','p1','p7','p2','p5'].map((k,i)=>'<div class="lg2-pic p'+i+'">'+((window.NX_ILL||{})[k]||'')+'</div>').join('');
   return '<div class="lg2">'+
-    '<section class="lg2-art" aria-hidden="true"><div class="lg2-brand">'+logo(44)+'<span>Nexus</span></div><div class="lg2-pics">'+pics+'</div><div class="lg2-claim"><h2>Lernen. Organisieren. Verbinden.</h2><p>Kurse, Unterricht, Hausaufgaben, Klausuren und Nachrichten – an einem Ort.</p></div></section>'+
+    '<section class="lg2-art" aria-hidden="true"><div class="lg2-brand">'+logo(44)+'<span class="wm">teach<b>IO</b></span></div><div class="lg2-pics">'+pics+'</div><div class="lg2-claim"><h2>Lernen. Organisieren. Verbinden.</h2><p>Kurse, Unterricht, Hausaufgaben, Klausuren und Nachrichten – an einem Ort.</p></div></section>'+
     '<main class="lg2-form"><form id="loginForm" class="lg2-card" autocomplete="on" novalidate>'+
-      '<div class="lg2-logo">'+logo(52)+'</div><h1>Willkommen zurück</h1><p class="lg2-sub">Melde dich mit deinem Nexus-Zugang an.</p>'+
+      '<div class="lg2-logo">'+logo(52)+'</div><h1>Willkommen zurück</h1><p class="lg2-sub">Melde dich mit deinem teachIO-Zugang an.</p>'+
       '<div class="of"><input id="lg-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder=" " required><label for="lg-user">Benutzername</label></div>'+
       '<div class="of"><input id="lg-pw" name="password" type="password" autocomplete="current-password" placeholder=" " required><label for="lg-pw">Passwort</label></div>'+
       '<label class="lg-show"><input type="checkbox" data-a="pwToggle"> Passwort anzeigen</label>'+
@@ -2621,7 +2621,7 @@ document.addEventListener('keydown', async e => { const el = e.target; if(!el.da
   if(await save('exams', ex.id, {...strip(ex), note:v})){ toast('Note gespeichert'); notify(ex.studentId, 'Neue Note: '+examName(ex)+' – '+v, 'klausuren'); } else el.disabled = false; });
 
 
-/* ---------- Eigenes Symbol-Set: feine Linien, ein Akzent in Nexus-Blau ---------- */
+/* ---------- Eigenes Symbol-Set: feine Linien, ein Akzent in teachIO-Blau ---------- */
 const LI = {
   start:'<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/><path class="a" d="M9.5 20v-5.5h5V20"/>',
   kurse:'<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3V11"/><path class="a" d="M21.5 9v5"/>',
@@ -3009,7 +3009,7 @@ function vNachrichten(){
   let mid, panel = '';
   if(cur==='news'){ const ns = myNotifs(); const ra = readAt();
     mid = '<section class="gc-m"><header class="gc-h"><button class="nx-ib gc-back" data-a="closeChat" aria-label="Zurück">'+mi('arrow_back')+'</button><span class="gc-sys">'+mi('notifications','sm')+'</span><div class="gc-ht"><b>Mitteilungen</b><small>Hausaufgaben, Stunden, Erinnerungen</small></div></header>'+
-      '<div class="gc-msgs" id="c-msgs">'+(ns.length?ns.slice().reverse().map(n=>'<div class="gm sys'+(n.at>ra?' new':'')+'"><span class="gc-sys sm">'+mi('notifications','sm')+'</span><div class="gm-b"><div class="gm-h"><b>Nexus</b><small>'+dayLabel(n.at)+', '+timeOf(n.at)+'</small></div><div class="gm-t">'+esc(n.text)+(n.link&&n.kind!=='msg'?' <a href="#'+esc(n.link==='aufgaben'?'kursmappe':n.link)+'">Öffnen</a>':'')+'</div></div></div>').join(''):'<div class="gc-empty">'+ill('empty')+'<b>Alles erledigt</b><span>Neue Mitteilungen erscheinen hier.</span></div>')+'</div></section>';
+      '<div class="gc-msgs" id="c-msgs">'+(ns.length?ns.slice().reverse().map(n=>'<div class="gm sys'+(n.at>ra?' new':'')+'"><span class="gc-sys sm">'+mi('notifications','sm')+'</span><div class="gm-b"><div class="gm-h"><b>teachIO</b><small>'+dayLabel(n.at)+', '+timeOf(n.at)+'</small></div><div class="gm-t">'+esc(n.text)+(n.link&&n.kind!=='msg'?' <a href="#'+esc(n.link==='aufgaben'?'kursmappe':n.link)+'">Öffnen</a>':'')+'</div></div></div>').join(''):'<div class="gc-empty">'+ill('empty')+'<b>Alles erledigt</b><span>Neue Mitteilungen erscheinen hier.</span></div>')+'</div></section>';
   } else if(cur){
     const c = list.find(x=>x.id===cur); if(!c){ S.ui.chat = null; return vNachrichten(); }
     const ms = chatMsgs(cur); let lastDay = '', lastFrom = '', lastAt = 0;

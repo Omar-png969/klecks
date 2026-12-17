@@ -1650,3 +1650,23 @@ html{font-size:14px}
 .gc-c textarea,.chat.gc textarea{background:none!important;border:0!important;box-shadow:none!important;min-height:36px!important;border-radius:0!important}
 .gm-bub:has(> .cp:only-child){background:none!important;padding:0!important}
 .gc-c .nx-ib{width:36px!important;height:36px!important;border-radius:50%!important}
+/* Wortmarke teachIO */
+.wm{font:400 20px var(--nx-font);letter-spacing:-.01em;color:light-dark(#5F6368,#C4C7C5)}.wm b{font-weight:500;color:var(--md-primary)}
+.tb-brand .wm{font-size:20px}
+.lg2-brand .wm{color:#fff}.lg2-brand .wm b{color:#fff}
+/* Kalender-Einträge dezent wie Google Kalender */
+.fc .fc-daygrid-event,.fc .fc-timegrid-event,.fc .fc-list-event{border:0!important;box-shadow:none!important}
+.fc .fc-daygrid-event{background:color-mix(in srgb,var(--fc-event-bg-color,#1A73E8) 13%,var(--md-surface))!important;border-radius:4px!important;margin:1px 4px!important;padding:1px 6px 1px 8px!important;position:relative}
+.fc .fc-daygrid-event::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--fc-event-bg-color,#1A73E8)}
+.fc .fc-daygrid-event .fc-event-title,.fc .fc-daygrid-event .fc-event-time,.fc .fc-daygrid-event .fc-event-main{color:var(--md-on)!important;font:400 12px/18px var(--nx-font)!important}
+.fc .fc-daygrid-dot-event .fc-daygrid-event-dot{border-color:var(--fc-event-bg-color)}
+.fc .fc-daygrid-more-link{font:500 11.5px var(--nx-font);color:var(--md-on-var);margin-left:6px}
+.fc .fc-timegrid-event{background:color-mix(in srgb,var(--fc-event-bg-color,#1A73E8) 16%,var(--md-surface))!important;border-left:3px solid var(--fc-event-bg-color)!important;border-radius:4px!important}
+.fc .fc-timegrid-event .fc-event-main{color:var(--md-on)!important;font-size:12px}
+.fc .fc-daygrid-day-number{font:400 12px var(--nx-font)!important;color:var(--md-on)!important;padding:6px 8px!important}
+.fc .fc-col-header-cell-cushion{font:500 11px var(--nx-font)!important;color:var(--md-on-var)!important;letter-spacing:.5px}
+.fc .fc-day-today{background:transparent!important}
+.fc .fc-day-today .fc-daygrid-day-number{background:var(--md-primary);color:#fff!important;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;padding:0!important;margin:4px 6px}
+.fc-theme-standard td,.fc-theme-standard th,.fc-theme-standard .fc-scrollgrid{border-color:var(--md-div)!important}
+.fc .k-hw{--fc-event-bg-color:#1E8E3E}.fc .k-exam{--fc-event-bg-color:#D93025}.fc .k-termin{--fc-event-bg-color:#1A73E8}.fc .k-stunde{--fc-event-bg-color:#E8710A}
+.fc .fc-event.done{opacity:.55}.fc .fc-event.done .fc-event-title{text-decoration:line-through}
