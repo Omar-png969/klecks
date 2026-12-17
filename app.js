@@ -2494,5 +2494,40 @@ A.msgTo = el => { const id = el.dataset.id; const c = (data('chats')||[]).find(c
     return [s.name, all?Math.round(dn/all*100):'', h.done, h.total, g.length?fmtN(g.reduce((a,b)=>a+b,0)/g.length):'', p.xp||0, streak(p), la?new Date(la).toLocaleString('de-DE'):'']; }));
   const csv = '\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'fortschritt-'+today()+'.csv'; a.click(); }; }
 
+
+/* ---------- Benachrichtigungen als Panel (wie Gmail/Drive), Profil schlicht ---------- */
+const NAPP = n => n.kind==='msg' ? 'nachrichten' : ({aufgaben:'kursmappe', kursmappe:'kursmappe', klausuren:'klausuren', kalender:'kalender', kurse:'kurse', dateien:'dateien', fortschritt:'fortschritt'})[n.link] || (/hausaufgabe|abgabe/i.test(n.text)?'kursmappe':/klausur|note/i.test(n.text)?'klausuren':/termin|stunde/i.test(n.text)?'kalender':'kursmappe');
+A.notifs = async () => { S.ui.pop = S.ui.pop==='notif' ? null : 'notif'; S.ui.notifRa = readAt(); render(); const ra = readAt(); if(myNotifs().some(n=>n.at>ra)){ try{ await S.db.collection('notifread').doc(myKey()).set({...(byId('notifread',myKey())||{}), at:Date.now()}); }catch(e){} } };
+A.notifF = el => { S.ui.notifF = el.dataset.f; render(); };
+{ const _pop = popover; popover = function(){ if(S.ui.pop!=='notif') return _pop();
+  const ra = S.ui.notifRa||0, f = S.ui.notifF||'alle'; let list = myNotifs(); if(f==='neu') list = list.filter(n=>n.at>ra);
+  const rem = reminders();
+  const day = at => { const d = Math.floor((Date.now()-at)/864e5); return d<1?'Heute':d<2?'Gestern':d<7?'Diese Woche':'Früher'; };
+  let last = '', body = '';
+  list.forEach(n=>{ const g = day(n.at); if(g!==last){ body += '<div class="np-g">'+g+'</div>'; last = g; }
+    body += '<a class="np-i'+(n.at>ra?' new':'')+'" href="#'+esc(n.kind==='msg'?'nachrichten':(n.link==='aufgaben'?'kursmappe':(n.link||'start')))+'" data-a="popClose"><span class="np-ic">'+appIcon(NAPP(n))+'</span><span class="np-t"><span>'+esc(n.text)+'</span><small>'+ago(n.at)+'</small></span>'+(n.at>ra?'<i class="np-dot"></i>':'')+'</a>'; });
+  return '<div class="nx-pop np" role="dialog" aria-label="Benachrichtigungen"><div class="np-h"><b>Benachrichtigungen</b><div class="np-f"><button class="'+(f==='alle'?'on':'')+'" data-a="notifF" data-f="alle">Alle</button><button class="'+(f==='neu'?'on':'')+'" data-a="notifF" data-f="neu">Ungelesen</button></div></div>'+
+    (rem.length?'<div class="np-rem">'+rem.slice(0,3).map(r=>'<a href="#'+esc(r.link==='aufgaben'?'kursmappe':r.link)+'" data-a="popClose" class="'+(r.kind==='bad'?'bad':r.kind==='warn'?'warn':'')+'">'+mi(r.kind==='bad'?'error':r.kind==='warn'?'warning':'info','sm')+'<span>'+esc(r.text)+'</span></a>').join('')+'</div>':'')+
+    '<div class="np-l">'+(body||'<div class="np-e">'+mi('notifications')+'<span>Keine Benachrichtigungen</span></div>')+'</div></div>'; }; }
+
+function vProfil(){
+  const t = isTeacher(); const s = t ? null : me(); const who = t ? {name:set().teacherName||'Lehrkraft', color:'#0b57d0'} : s;
+  const grp = t ? [] : groups().filter(g=>(g.memberIds||[]).includes(s.id));
+  const row = (k, v, act='') => '<div class="pr-r"><span class="pr-k">'+k+'</span><span class="pr-v">'+v+'</span><span class="pr-a">'+act+'</span></div>';
+  const sec = (title, rows) => '<section class="pr-s"><h2>'+title+'</h2>'+rows+'</section>';
+  const hs = t ? null : hwStats(s.id), p = t ? null : prog(s.id);
+  return '<div class="u-page pr">'+
+    '<header class="pr-top"><span class="pr-av">'+ava(who)+'</span><div><h1>'+esc(who.name)+'</h1><span>'+(t?'Lehrkraft · Administrator':'Schüler'+(s.klasse?' · Klasse '+esc(s.klasse):''))+'</span></div></header>'+
+    sec('Persönliche Daten',
+      row('Name', esc(who.name), t?'<button class="nx-btn outlined" data-a="pfEditName">Bearbeiten</button>':'')+
+      row('Benutzername', t?'Lehrkraft-Zugang':esc(s.username||'–'))+
+      row('Rolle', t?'Lehrkraft (alle Rechte)':'Schüler')+
+      (t?'':row('Klasse', esc(s.klasse||'–'))+row('Schule', esc(s.schule||'–'))+row('Klassen / Gruppen', grp.length?grp.map(g=>esc(g.name)).join(', '):'–')))+
+    sec('Anmeldung und Sicherheit', row('Passwort', 'Zuletzt geändert: unbekannt', '<button class="nx-btn outlined" data-a="pfPw">Ändern</button>')+row('Anmeldeverfahren', 'Benutzername und Passwort'))+
+    (t?'':sec('Lernstand', row('Hausaufgaben', hs.done+' von '+hs.total+' erledigt', '<a class="nx-btn outlined" href="#fortschritt">Details</a>')+row('Punkte', String(p.xp||0)+' (Level '+level(p.xp).lv+')')+row('Lernserie', streak(p)+' Tage')))+
+    sec('Daten und Datenschutz', row('Meine Daten', 'Alle über dich gespeicherten Daten als JSON-Datei', '<button class="nx-btn outlined" data-a="pfExport">Herunterladen</button>'))+
+  '</div>';
+}
+
 boot();
 })();
