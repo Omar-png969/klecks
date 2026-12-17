@@ -293,7 +293,7 @@ function render(){
   syncFaecher();
   const app = $('#app');
   if(!S.ready) return;
-  if(!S.session){ if($('#app .lg')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
+  if(!S.session){ if($('#app .lg2')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
   if(S.session.role==='student' && !me()){ logout(); return; }
   if(S.route!=='start' && !appsFor().some(a=>a.id===S.route)) S.route = 'start';
   const b = badges(); const nb = unread(), rem = reminders().length;
@@ -1422,7 +1422,7 @@ function render(){
   syncFaecher();
   const app = $('#app');
   if(!S.ready) return;
-  if(!S.session){ if($('#app .lg')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
+  if(!S.session){ if($('#app .lg2')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
   if(S.session.role==='student' && !me()){ logout(); return; }
   if(S.route!=='start' && !PAGES.includes(S.route) && !appsFor().some(a=>a.id===S.route)) S.route = 'start';
   const b = badges(); const nb = unread(), rem = reminders().length;
@@ -1904,10 +1904,9 @@ function appIcon(k){
     '<svg x="10" y="10" width="28" height="28" viewBox="0 -960 960 960"><path fill="#fff" d="'+(MSR[g]||'')+'"/></svg></svg>';
 }
 /* Logo: Knotenpunkt – drei verbundene Punkte in einer Squircle-Kachel */
-const NX_LOGO = (sz) => '<svg viewBox="0 0 48 48" width="'+sz+'" height="'+sz+'" role="img" aria-label="Nexus"><defs><linearGradient id="nxl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d8bfd"/><stop offset="1" stop-color="#0b57d0"/></linearGradient></defs>'+
-  '<path d="M24 0C40.4 0 48 7.6 48 24S40.4 48 24 48 0 40.4 0 24 7.6 0 24 0z" fill="url(#nxl)"/>'+
-  '<g stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M15 33V15l18 18V15"/></g>'+
-  '<circle cx="15" cy="15" r="3.6" fill="#fff"/><circle cx="33" cy="33" r="3.6" fill="#fff"/><circle cx="33" cy="15" r="3.6" fill="#a8c7fa"/><circle cx="15" cy="33" r="3.6" fill="#a8c7fa"/></svg>';
+const NX_LOGO = (sz) => '<svg viewBox="0 0 48 48" width="'+sz+'" height="'+sz+'" role="img" aria-label="Nexus"><defs><linearGradient id="nxl'+sz+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs>'+
+  '<path d="M24 0C40.4 0 48 7.6 48 24S40.4 48 24 48 0 40.4 0 24 7.6 0 24 0z" fill="url(#nxl'+sz+')"/>'+
+  '<circle cx="19" cy="24" r="9.2" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="29" cy="24" r="9.2" fill="none" stroke="#A5F3FC" stroke-width="3.4"/><path d="M24 16.1a9.2 9.2 0 0 1 0 15.8" fill="none" stroke="#fff" stroke-width="3.4"/></svg>';
 
 /* ---------- Anmeldung (Aufbau wie Google-Anmeldung, Material 3) ---------- */
 function loginView(){
@@ -2299,6 +2298,154 @@ function vKursmappe(){
 A.kmToggle = el => { S.ui.kmOpenId = S.ui.kmOpenId===el.dataset.id ? null : el.dataset.id; render(); };
 A.kmF = el => { S.ui.kmF = el.dataset.f; render(); };
 document.addEventListener('input', e => { if(e.target.id==='km-q'){ S.ui.kmQ = e.target.value; clearTimeout(S.ui._kmt); S.ui._kmt = setTimeout(()=>{ render(); const q = $('#km-q'); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } }, 200); } });
+
+
+/* =====================================================================
+   DESIGN 2.0 – schwebende Navigationsschiene, schwebende Kopfzeile, Glas,
+   Formulare in Vollansicht, Schüler per Eingabe auswählen
+   ===================================================================== */
+function render(){
+  syncFaecher();
+  const app = $('#app');
+  if(!S.ready) return;
+  if(!S.session){ if($('#app .lg2')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
+  if(S.session.role==='student' && !me()){ logout(); return; }
+  if(S.route!=='start' && !PAGES.includes(S.route) && !appsFor().some(a=>a.id===S.route)) S.route = 'start';
+  const b = badges(); b.kursmappe = (b.kursmappe||0) + (b.aufgaben||0);
+  const nb = unread(), rem = reminders().length;
+  const who = isTeacher() ? {name:set().teacherName||'Lehrkraft', color:'#1D4ED8'} : me();
+  const activeSearch = document.activeElement?.id==='q';
+  S.chat.focus = document.activeElement?.id==='chat-in';
+  const rail = [{id:'start', name:'Start'}, ...appsFor()].map(a=>'<a href="#'+a.id+'" class="rl-i'+(S.route===a.id?' on':'')+'" '+(S.route===a.id?'aria-current="page"':'')+' title="'+esc(a.name)+'"><span class="rl-ic">'+appIcon(a.id)+(b[a.id]?'<span class="rl-b">'+b[a.id]+'</span>':'')+'</span><span class="rl-l">'+esc(a.id==='kursmappe'?'Unterricht':a.id==='schueler'?'Klassen':a.name)+'</span></a>').join('');
+  app.innerHTML =
+  '<div class="nx2'+(S.ui.drawer?' drawer':'')+'">'+
+    '<header class="tb"><button class="nx-ib tb-burger" data-a="drawer" aria-label="Menü">'+mi('menu')+'</button><a class="tb-brand" href="#start">'+logo(34)+'<span>Nexus</span></a>'+
+      '<div class="nx-search search tb-search">'+mi('search','s-ic')+'<input id="q" placeholder="In Nexus suchen" value="'+esc(S.ui.q)+'" autocomplete="off" aria-label="Suchen">'+(S.ui.q?'<button class="nx-ib s-x" data-a="clearSearch" aria-label="Suche löschen">'+mi('close')+'</button>':'')+searchResults()+'</div>'+
+      '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
+    '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
+    '<div class="nx-scrim" data-a="drawer"></div>'+
+    '<main class="mn'+(S.route==='nachrichten'?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
+    (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
+  '</div>';
+  if(activeSearch){ const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  afterChatRender();
+}
+/* Formulare: immer Vollansicht (nur Rückfragen bleiben klein) */
+const SMALL_M = new Set(['confirm']);
+function renderM(){
+  const m = S.m; const host = $('#modal'); if(!m){ host.innerHTML=''; document.body.classList.remove('pv-open'); return; }
+  const fn = M[m.type]; if(!fn) return; const r = fn(m.d); const title = String(r.title).replace(/<[^>]+>/g,'').trim();
+  if(SMALL_M.has(m.type)){ host.innerHTML = '<div class="ov" data-a="ovClose"><div class="dlg" role="alertdialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="dlg-h"><h2>'+r.title+'</h2></div><div class="dlg-b">'+r.body+'</div>'+(r.foot?'<div class="dlg-f">'+r.foot+'</div>':'')+'</div></div>'; }
+  else { document.body.classList.add('pv-open');
+    host.innerHTML = '<div class="pv" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><header class="pv-h"><button class="nx-ib" data-a="closeM" aria-label="Zurück">'+mi('arrow_back')+'</button><h1>'+r.title+'</h1><div class="pv-act">'+(r.foot||'')+'</div></header><div class="pv-b"><div class="pv-in">'+r.body+'</div></div></div>'; }
+  const f = $('#modal [autofocus]'); if(f && !renderM._noFocus) f.focus();
+}
+{ const cm = closeM; closeM = function(){ cm(); document.body.classList.remove('pv-open'); }; }
+document.addEventListener('keydown', e => { if(e.key==='Escape' && S.m && !e.target.closest('.tok')) closeM(); });
+
+/* Schüler & Klassen per Eingabe wählen (Token-Feld mit Vorschlägen) */
+function studPick(k, sel){
+  if(!students().length) return '<p class="muted small">Lege zuerst Schüler an.</p>';
+  sel = sel || [];
+  const chips = sel.map(id=>byId('students',id)).filter(Boolean).map(s=>'<span class="tok-c">'+ava(s,'xs')+esc(s.name)+'<button type="button" data-a="tokRm" data-k="'+esc(k)+'" data-v="'+esc(s.id)+'" aria-label="'+esc(s.name)+' entfernen">'+mi('close')+'</button></span>').join('');
+  return '<div class="tok" data-k="'+esc(k)+'">'+chips+'<input class="tok-in" data-tok="'+esc(k)+'" placeholder="'+(sel.length?'Weitere hinzufügen …':'Klasse oder Namen eintippen …')+'" autocomplete="off" aria-label="Schüler oder Klasse eintippen"><div class="tok-s" role="listbox"></div></div>'+
+    (sel.length?'<small class="tok-n">'+sel.length+' ausgewählt · <button type="button" class="lnk" data-a="tokClear" data-k="'+esc(k)+'">alle entfernen</button></small>':'');
+}
+function tokSuggest(input){ const k = input.dataset.tok, q = input.value.trim().toLowerCase(), box = input.parentElement.querySelector('.tok-s'); const sel = getPath(S.m.d,k)||[];
+  const gs = groups().filter(g=>!q || g.name.toLowerCase().includes(q)).map(g=>({t:'g', id:g.id, name:g.name, sub:(g.memberIds||[]).filter(id=>byId('students',id)).length+' Schüler', ids:(g.memberIds||[]).filter(id=>byId('students',id))})).filter(g=>g.ids.length);
+  const ss = students().filter(s=>!sel.includes(s.id) && (!q || s.name.toLowerCase().includes(q) || (s.username||'').toLowerCase().includes(q))).map(s=>({t:'s', id:s.id, name:s.name, sub:'Klasse '+(s.klasse||'–'), s}));
+  const items = [...gs, ...ss].slice(0,8);
+  box.innerHTML = items.length ? items.map((x,i)=>'<button type="button" role="option" class="tok-o'+(i===0?' hi':'')+'" data-a="tokAdd" data-k="'+esc(k)+'" data-ids="'+esc(x.t==='g'?x.ids.join(','):x.id)+'">'+(x.t==='g'?'<span class="tok-gi">'+mi('groups' in MS?'groups':'group')+'</span>':ava(x.s,'xs'))+'<span><b>'+esc(x.name)+'</b><small>'+(x.t==='g'?'Klasse/Gruppe · '+x.sub:esc(x.sub))+'</small></span></button>').join('') : '<div class="tok-none">Keine Treffer</div>';
+  box.classList.toggle('on', document.activeElement===input); }
+document.addEventListener('focusin', e => { if(e.target.classList?.contains('tok-in')) tokSuggest(e.target); });
+document.addEventListener('input', e => { if(e.target.classList?.contains('tok-in')) tokSuggest(e.target); });
+document.addEventListener('focusout', e => { if(e.target.classList?.contains('tok-in')) setTimeout(()=>{ const b = e.target.parentElement?.querySelector('.tok-s'); if(b && !b.contains(document.activeElement)) b.classList.remove('on'); }, 150); });
+document.addEventListener('keydown', e => { const t = e.target; if(!t.classList?.contains('tok-in')) return; const box = t.parentElement.querySelector('.tok-s'); const os = [...box.querySelectorAll('.tok-o')]; let i = os.findIndex(o=>o.classList.contains('hi'));
+  if(e.key==='ArrowDown' || e.key==='ArrowUp'){ e.preventDefault(); if(!os.length) return; os[i]?.classList.remove('hi'); i = (i + (e.key==='ArrowDown'?1:-1) + os.length) % os.length; os[i].classList.add('hi'); }
+  else if(e.key==='Enter'){ e.preventDefault(); if(os[i]) A.tokAdd(os[i]); }
+  else if(e.key==='Backspace' && !t.value){ const k = t.dataset.tok; const arr = getPath(S.m.d,k)||[]; if(arr.length){ setPath(S.m.d,k,arr.slice(0,-1)); tokRefocus(k); } }
+  else if(e.key==='Escape'){ box.classList.remove('on'); } });
+function tokRefocus(k){ rerenderM(); const i = document.querySelector('.tok-in[data-tok="'+k+'"]'); if(i){ i.focus(); } }
+A.tokAdd = el => { const k = el.dataset.k; const ids = el.dataset.ids.split(',').filter(Boolean); const arr = getPath(S.m.d,k)||[]; setPath(S.m.d, k, [...new Set([...arr, ...ids])]); tokRefocus(k); };
+A.tokRm = el => { const k = el.dataset.k; setPath(S.m.d, k, (getPath(S.m.d,k)||[]).filter(x=>x!==el.dataset.v)); tokRefocus(k); };
+A.tokClear = el => { setPath(S.m.d, el.dataset.k, []); tokRefocus(el.dataset.k); };
+
+/* App-Farben moderner und kräftiger */
+Object.assign(APP_ICON, {
+  start:['#64748B','#334155','home'], kurse:['#6366F1','#4338CA','school'], kursmappe:['#FB923C','#EA580C','menu_book'], klausuren:['#F43F5E','#BE123C','quiz'],
+  fortschritt:['#A855F7','#7E22CE','monitoring'], kalender:['#22D3EE','#0891B2','calendar_month'], nachrichten:['#34D399','#059669','forum'],
+  dateien:['#FBBF24','#D97706','folder'], dokumente:['#60A5FA','#2563EB','description'], schueler:['#94A3B8','#475569','group']
+});
+
+/* Anmeldung: Vollbild mit Illustrationen */
+function loginView(){
+  const pics = ['p0','p4','p1','p7','p2','p5'].map((k,i)=>'<div class="lg2-pic p'+i+'">'+((window.NX_ILL||{})[k]||'')+'</div>').join('');
+  return '<div class="lg2">'+
+    '<section class="lg2-art" aria-hidden="true"><div class="lg2-brand">'+logo(44)+'<span>Nexus</span></div><div class="lg2-pics">'+pics+'</div><div class="lg2-claim"><h2>Lernen. Organisieren. Verbinden.</h2><p>Kurse, Unterricht, Hausaufgaben, Klausuren und Nachrichten – an einem Ort.</p></div></section>'+
+    '<main class="lg2-form"><form id="loginForm" class="lg2-card" autocomplete="on" novalidate>'+
+      '<div class="lg2-logo">'+logo(52)+'</div><h1>Willkommen zurück</h1><p class="lg2-sub">Melde dich mit deinem Nexus-Zugang an.</p>'+
+      '<div class="of"><input id="lg-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder=" " required><label for="lg-user">Benutzername</label></div>'+
+      '<div class="of"><input id="lg-pw" name="password" type="password" autocomplete="current-password" placeholder=" " required><label for="lg-pw">Passwort</label></div>'+
+      '<label class="lg-show"><input type="checkbox" data-a="pwToggle"> Passwort anzeigen</label>'+
+      '<div class="auth-err" id="auth-err" role="alert"></div>'+
+      '<button class="nx-btn filled lg2-btn" type="submit" id="lg-btn">Anmelden</button>'+
+      '<p class="lg-hint">Passwort vergessen? Deine Lehrkraft setzt es in der Benutzerverwaltung zurück.</p>'+
+    '</form></main></div>';
+}
+
+
+/* ---------- Startseite 2.0: ruhige Kennzahlen, Ringe, Linien statt Balken ---------- */
+const ring = (pct, size=40, w=5, col='var(--md-primary)', label) => { const r = (size-w)/2, c = 2*Math.PI*r, p = Math.max(0,Math.min(100,pct||0));
+  return '<svg class="ring" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+(label||Math.round(p)+' Prozent')+'"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--md-sc-high)" stroke-width="'+w+'"/><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+(c*p/100)+' '+c+'" transform="rotate(-90 '+size/2+' '+size/2+')"/>'+(size>=56?'<text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" class="ring-t">'+Math.round(p)+'%</text>':'')+'</svg>'; };
+function spark(vals, w=96, h=28){ if(!vals.length) return ''; const mx = Math.max(1,...vals); const pts = vals.map((v,i)=>[i*(w/(vals.length-1||1)), h-3-(v/mx)*(h-6)]);
+  const d = pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  return '<svg class="spark" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><path d="'+d+' L'+w+' '+h+' L0 '+h+' Z" fill="color-mix(in srgb,var(--md-primary) 12%,transparent)"/><path d="'+d+'" fill="none" stroke="var(--md-primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
+const daysSeries = (days, n=14) => { const set = new Set(days||[]); return Array.from({length:n},(_,i)=>set.has(addDays(today(), i-n+1))?1:0).reduce((acc,v,i)=>{ acc.push(((acc[i-1]||0)*0.55)+v); return acc; },[]); };
+function heat2(days){ const set = new Set(days||[]); const d0 = parse(today()); const weeks = 12; const start = addDays(today(), -(weeks*7-1) - ((d0.getDay()+6)%7) + 6); let cells = '', months = '', lastM = -1;
+  for(let w=0; w<weeks; w++){ const first = parse(addDays(start, w*7)); if(first.getMonth()!==lastM){ months += '<span style="grid-column:'+(w+1)+'">'+['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][first.getMonth()]+'</span>'; lastM = first.getMonth(); } }
+  for(let i=0;i<weeks*7;i++){ const k = addDays(start,i); cells += '<i class="'+(set.has(k)?'on':'')+(k===today()?' now':'')+(k>today()?' fut':'')+'" title="'+fmt(k)+(set.has(k)?' · gelernt':'')+'"></i>'; }
+  return '<div class="hm2"><div class="hm2-m">'+months+'</div><div class="hm2-g">'+cells+'</div><div class="hm2-l"><span>weniger</span><i></i><i class="on"></i><span>gelernt</span></div></div>'; }
+function vStart(){
+  const t = isTeacher(); const b = badges(); b.kursmappe = (b.kursmappe||0)+(b.aufgaben||0);
+  const who = t ? (set().teacherName||'') : me().name.split(' ')[0];
+  const rem = reminders();
+  const ev = events().filter(e=>{ const n = diffDays(e.date); return n>=0 && n<=21 && !e.done; }).sort((a,c)=>String(a.date).localeCompare(String(c.date))).slice(0,5);
+  const KIND = {hw:'Abgabe', exam:'Klausur', termin:'Termin', stunde:'Stunde'};
+  const anst = ev.length ? ev.map(e=>UI.row({href:e.link==='termin'?'kalender':e.link==='aufgaben'?'kursmappe':e.link, lead:UI.date(e.date), title:esc(e.title.replace(/^Abgabe: /,'')), sub:KIND[e.kind]||'', trail:(diffDays(e.date)<=1?UI.badge(rel(e.date),'bad'):'')+mi('chevron_right','u-chev')})).join('') : UI.empty('event','Nichts in den nächsten drei Wochen');
+  const apps = '<section class="st-panel"><div class="st-apps">'+appsFor().map(a=>'<a class="st-app" href="#'+a.id+'"><span class="st-tile">'+appIcon(a.id)+(b[a.id]?'<span class="st-cnt">'+b[a.id]+'</span>':'')+'</span><span class="st-an">'+esc(a.name)+'</span></a>').join('')+'</div></section>';
+  const metric = (label, value, extra='') => '<div class="ov2-m"><span class="ov2-l">'+label+'</span><span class="ov2-v">'+value+'</span>'+extra+'</div>';
+  let body = '';
+  if(t){
+    const studs = students(); const open = data('homework').filter(h=>(h.studentIds||[]).some(id=>byId('students',id)&&!isDone(h.id,id))).length;
+    const all = studs.map(s=>{ const h = hwStats(s.id), p = prog(s.id); const g = examsFor(s.id).map(e=>gradeNum(e.note)).filter(x=>x!=null); return {s, hw:h.total?h.done/h.total*100:null, g:g.length?g.reduce((a,b)=>a+b,0)/g.length:null, days:(p.days||[]).filter(d=>diffDays(d)>-14).length, p}; });
+    const avgHw = all.filter(x=>x.hw!=null); const avgG = all.filter(x=>x.g!=null);
+    body = '<div class="w-kpis ov2">'+metric('Schüler', studs.length)+metric('Offene Hausaufgaben', open)+metric('Erledigt im Schnitt', avgHw.length?Math.round(avgHw.reduce((a,x)=>a+x.hw,0)/avgHw.length)+' %':'–')+metric('Notenschnitt', fmtN(avgG.length?avgG.reduce((a,x)=>a+x.g,0)/avgG.length:null))+'</div>'+
+      '<div class="w-grid2">'+UI.card('Schüler im Überblick', all.length ? '<div class="so-h"><span>Schüler</span><span>Hausaufgaben</span><span>Schnitt</span><span>Aktivität (14 Tage)</span><span></span></div>'+all.map(x=>'<a class="so-r" href="#schueler" data-a="goUser" data-id="'+esc(x.s.id)+'"><span class="so-n">'+ava(x.s,'sm')+'<b>'+esc(x.s.name)+'</b></span><span class="so-hw">'+(x.hw==null?'<span class="muted">–</span>':ring(x.hw,30,4)+'<b>'+Math.round(x.hw)+' %</b>')+'</span><span>'+(x.g==null?'<span class="muted">–</span>':'<span class="u-grade g'+Math.round(x.g)+'">'+fmtN(x.g)+'</span>')+'</span><span class="so-sp">'+spark(daysSeries(x.p.days))+'<small>'+x.days+' Tage</small></span>'+mi('chevron_right','u-chev')+'</a>').join('') : UI.empty('group','Noch keine Schüler'), {cls:'span2'})+
+      UI.card('Anstehend', anst)+'</div>';
+  } else {
+    const s = me(), p = prog(s.id), hs = hwStats(s.id), cs = coursesFor(s);
+    const ex = examsFor(s.id).filter(e=>gradeNum(e.note)!=null).sort(by('date'));
+    const avg = ex.length ? ex.reduce((a,e)=>a+gradeNum(e.note),0)/ex.length : null;
+    MOUNTS.push(() => gradeChart2(ex));
+    body = '<div class="w-kpis ov2">'+metric('Notenschnitt', fmtN(avg))+metric('Hausaufgaben erledigt', hs.total?Math.round(hs.done/hs.total*100)+' %':'–')+metric('Punkte', (p.xp||0), '<span class="ov2-s">Level '+level(p.xp).lv+'</span>')+metric('Lernserie', streak(p)+' Tage')+'</div>'+
+      '<div class="w-grid2">'+
+        UI.card('Meine Noten', ex.length?'<div class="ch2"><canvas id="gchart2" aria-label="Notenverlauf"></canvas></div>':UI.empty('monitoring','Noch keine Noten'), {cls:'span2'})+
+        UI.card('Hausaufgaben', '<div class="hwring">'+ring(hs.total?hs.done/hs.total*100:0, 120, 12, 'var(--md-primary)')+'<div><b>'+hs.done+' von '+hs.total+'</b><span>erledigt</span>'+(hs.open?'<span class="u-badge warn">'+hs.open+' offen</span>':'')+'</div></div>')+
+        UI.card('Meine Kurse', cs.length?'<div class="crings">'+cs.slice(0,6).map(c=>{ const pr = courseProg(c); return '<a class="cring" href="#kurse" data-a="openCourse" data-id="'+esc(c.id)+'">'+ring(pr.total?pr.done/pr.total*100:0, 56, 6, fColor(c.fach))+'<span>'+esc(c.title)+'</span></a>'; }).join('')+'</div>':UI.empty('school','Noch keine Kurse'), {cls:'span2'})+
+        UI.card('Lernaktivität', heat2(p.days)+'<p class="u-note">'+(p.days||[]).filter(d=>diffDays(d)>-84).length+' Lerntage in den letzten 12 Wochen</p>')+
+        UI.card('Anstehend', anst)+
+      '</div>';
+  }
+  return '<div class="st">'+'<div class="st-top"><h1 class="st-h">'+gruss()+(who?', '+esc(who):'')+'</h1><span class="st-date">'+new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'})+'</span></div>'+
+    (rem.length?'<div class="st-alerts">'+rem.slice(0,3).map(r=>'<a class="nx-alert '+(r.kind==='bad'?'bad':r.kind==='warn'?'warn':'info')+'" href="#'+(r.link==='aufgaben'?'kursmappe':r.link)+'">'+mi(r.kind==='bad'?'error':r.kind==='warn'?'warning':'info')+'<span>'+esc(r.text)+'</span>'+mi('chevron_right')+'</a>').join('')+'</div>':'')+
+    apps+body+'</div>';
+}
+A.goUser = (el, ev) => { ev?.preventDefault?.(); S.ui.user = el.dataset.id; location.hash = 'schueler'; if(S.route==='schueler') render(); };
+function gradeChart2(list){ const el = document.getElementById('gchart2'); if(!el || !window.Chart) return; const ctx = el.getContext('2d'); const ink = cssVar('--md-on-var')||'#526077', grid = 'rgba(100,116,139,.12)';
+  const g = ctx.createLinearGradient(0,0,0,220); g.addColorStop(0,'rgba(59,130,246,.28)'); g.addColorStop(1,'rgba(59,130,246,0)');
+  new Chart(el, { type:'line', data:{ labels:list.map(e=>(e.fach||'').slice(0,3)+' · '+parse(e.date).toLocaleDateString('de-DE',{day:'numeric',month:'short'})), datasets:[{ data:list.map(e=>gradeNum(e.note)), borderColor:'#2563EB', backgroundColor:g, fill:true, tension:.4, borderWidth:3, pointRadius:5, pointBackgroundColor:'#fff', pointBorderColor:'#2563EB', pointBorderWidth:2.5, pointHoverRadius:7 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{backgroundColor:'rgba(15,23,42,.9)', padding:10, cornerRadius:10, displayColors:false, callbacks:{label:i=>'Note '+fmtN(i.parsed.y)}}},
+      scales:{ y:{ reverse:true, min:1, max:6, ticks:{stepSize:1, color:ink}, grid:{color:grid}, border:{display:false} }, x:{ ticks:{color:ink, maxRotation:0, autoSkip:true}, grid:{display:false}, border:{display:false} } } } }); }
 
 boot();
 })();
