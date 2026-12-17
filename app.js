@@ -2538,5 +2538,57 @@ Object.assign(APP_ICON, {
   schueler:['#7E868C','#5F6368','group'], aufgaben:['#46B866','#1E8E3E','task_alt']
 });
 
+
+/* ---------- Drive-Tabellen: ein Muster für alle Listen ---------- */
+const DT = (cols, rows, empty) => rows.length
+  ? '<div class="dt" style="--dt:'+cols.map(c=>c.w||'1fr').join(' ')+'"><div class="dt-h">'+cols.map(c=>'<span class="'+(c.cls||'')+'">'+c.t+'</span>').join('')+'</div>'+rows.join('')+'</div>'
+  : '<div class="dt-e">'+(empty||'Keine Einträge')+'</div>';
+const DR = (cells, attrs='') => '<div class="dt-r" '+attrs+'>'+cells.map(c=>typeof c==='string'?'<span>'+c+'</span>':'<span class="'+(c.cls||'')+'">'+c.h+'</span>').join('')+'</div>';
+const DSEC = (title, body, act='') => '<section class="ds"><div class="ds-h"><h2>'+title+'</h2>'+act+'</div>'+body+'</section>';
+const ficon = (name, col) => '<span class="dt-ic" style="color:'+col+'">'+mi(name)+'</span>';
+
+function vUser(s){
+  const h = hwStats(s.id), p = prog(s.id), cs = coursesFor(s); const ex = examsFor(s.id).sort(by('date',-1)); const g = groups().find(x=>(x.memberIds||[]).includes(s.id));
+  const gr = ex.map(e=>gradeNum(e.note)).filter(x=>x!=null);
+  const row = (k, v, act='') => '<div class="pr-r"><span class="pr-k">'+k+'</span><span class="pr-v">'+v+'</span><span class="pr-a">'+act+'</span></div>';
+  const hwRows = hwFor(s.id).sort(by('due',-1)).map(x=>{ const [l,k] = subStatus(x,s.id); return DR([{cls:'dt-n', h:ficon('assignment','#F29900')+'<b>'+esc(short(x.text.split('\n')[0],80))+'</b>'}, esc(x.fach||'–'), fmt(x.due), UI.badge(l,k)], 'data-a="hwReview" data-id="'+esc(x.id)+'" data-s="'+esc(s.id)+'"'); });
+  const exRows = ex.map(e=>{ const gg = gradeNum(e.note); return DR([{cls:'dt-n', h:ficon('quiz','#D93025')+'<b>'+esc(examName(e))+'</b>'}, esc(e.fach||'–'), fmt(e.date), gg!=null?'<span class="u-grade g'+Math.round(gg)+'">'+esc(e.note)+'</span>':'<span class="muted">'+(diffDays(e.date)>=0?rel(e.date):'ohne Note')+'</span>'], 'data-a="examOpen" data-id="'+esc(e.id)+'"'); });
+  const cRows = cs.map(c=>{ const ls = c.lessons||[]; const dn = ls.filter(l=>(p.stars?.[lessonKey(c,l)]||0)>0).length; const pct = ls.length?Math.round(dn/ls.length*100):0;
+    return DR([{cls:'dt-n', h:ficon(fIcon(c.fach)||'school', fColor(c.fach))+'<b>'+esc(c.title)+'</b>'}, esc(c.fach||'–'), dn+' von '+ls.length, '<span class="dt-bar"><i style="width:'+pct+'%"></i></span><span class="dt-pc">'+pct+' %</span>']); });
+  const la = lastActive(s.id);
+  return '<div class="u-page">'+
+    '<nav class="u-bc"><button data-a="userBack">Benutzer</button>'+mi('chevron_right','sm')+'<span>'+esc(s.name)+'</span></nav>'+
+    '<header class="pr-top"><span class="pr-av">'+ava(s)+'</span><div><h1>'+esc(s.name)+'</h1><span>Schüler'+(s.klasse?' · Klasse '+esc(s.klasse):'')+(g?' · '+esc(g.name):'')+' · zuletzt aktiv '+agoSafe(la)+'</span></div>'+
+      '<div class="pr-acts"><button class="nx-btn outlined" data-a="newMsgTo" data-id="'+esc(s.id)+'">'+mi('chat','sm')+'Nachricht</button><button class="nx-btn outlined" data-a="newHwFor" data-id="'+esc(s.id)+'">'+mi('assignment','sm')+'Hausaufgabe</button><button class="nx-btn outlined" data-a="newExam" data-sid="'+esc(s.id)+'">'+mi('quiz','sm')+'Klausur</button></div></header>'+
+    '<div class="dsum"><div><span>Notenschnitt</span><b>'+fmtN(gr.length?gr.reduce((a,b)=>a+b,0)/gr.length:null)+'</b></div><div><span>Hausaufgaben erledigt</span><b>'+h.done+' von '+h.total+'</b></div><div><span>Punkte</span><b>'+(p.xp||0)+'</b></div><div><span>Lerntage (14 Tage)</span><b>'+(p.days||[]).filter(d=>diffDays(d)>-14).length+'</b></div></div>'+
+    DSEC('Konto', row('Name', esc(s.name), '<button class="nx-btn outlined" data-a="editStud" data-id="'+esc(s.id)+'">Bearbeiten</button>')+row('Benutzername', s.username?esc(s.username):'<span class="u-badge bad">kein Zugang</span>')+row('Passwort', '••••••••', '<button class="nx-btn outlined" data-a="editStud" data-id="'+esc(s.id)+'">Zurücksetzen</button>')+row('Klasse', esc(s.klasse||'–'))+row('Schule', esc(s.schule||'–'))+row('Lerngruppe', g?esc(g.name):'–')+row('Fächer', esc((s.faecher||[]).join(', ')||'–')))+
+    DSEC('Hausaufgaben und Abgaben', DT([{t:'Aufgabe',w:'minmax(0,3fr)'},{t:'Fach',w:'120px'},{t:'Fällig',w:'110px'},{t:'Status',w:'140px'}], hwRows, 'Keine Hausaufgaben'))+
+    DSEC('Klausuren und Noten', DT([{t:'Klausur',w:'minmax(0,3fr)'},{t:'Fach',w:'120px'},{t:'Datum',w:'110px'},{t:'Note',w:'140px'}], exRows, 'Keine Klausuren'))+
+    DSEC('Kurse', DT([{t:'Kurs',w:'minmax(0,3fr)'},{t:'Fach',w:'120px'},{t:'Blätter',w:'110px'},{t:'Fortschritt',w:'200px'}], cRows, 'Keine Kurse'))+
+    '<div class="ds-del"><button class="nx-btn outlined danger" data-a="editStud" data-id="'+esc(s.id)+'">'+mi('delete','sm')+'Benutzer löschen</button><span>Konto, Fortschritt und Klausuren werden entfernt.</span></div>'+
+  '</div>';
+}
+
+
+/* ---------- App-Symbole im Google-Produktstil: flach, mehrfarbig, eigene Motive ---------- */
+const GI = {
+  start:'<path d="M24 6 5 21.5V42a2 2 0 0 0 2 2h12V31h10v13h12a2 2 0 0 0 2-2V21.5z" fill="#4285F4"/><path d="M24 6 5 21.5l3.2 3.9L24 12.6l15.8 12.8 3.2-3.9z" fill="#EA4335"/><rect x="19" y="31" width="10" height="13" fill="#FBBC04"/>',
+  kurse:'<path d="M24 9 2 20l22 11 22-11z" fill="#4285F4"/><path d="M11 25.5V35c0 3.9 5.8 7 13 7s13-3.1 13-7v-9.5L24 32z" fill="#1A56C4"/><path d="M41 21.5v13" stroke="#FBBC04" stroke-width="2.6" stroke-linecap="round"/><circle cx="41" cy="37" r="3" fill="#FBBC04"/><path d="M24 9 2 20l4 2L24 13l18 9 4-2z" fill="#8AB4F8" opacity=".55"/>',
+  kursmappe:'<path d="M4 11c7-2.5 13.5-2 20 2v30c-6.5-4-13-4.5-20-2z" fill="#34A853"/><path d="M44 11c-7-2.5-13.5-2-20 2v30c6.5-4 13-4.5 20-2z" fill="#4285F4"/><path d="M24 13v30" stroke="#fff" stroke-width="1.5"/><path d="M33 9.5h6V24l-3-2.4-3 2.4z" fill="#EA4335"/>',
+  klausuren:'<rect x="8" y="7" width="32" height="38" rx="3" fill="#E8EAED"/><rect x="8" y="7" width="32" height="38" rx="3" fill="none" stroke="#DADCE0"/><rect x="16" y="3" width="16" height="8" rx="2" fill="#EA4335"/><path d="m14 26 6 6 13-13" fill="none" stroke="#34A853" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="37" width="20" height="3" rx="1.5" fill="#BDC1C6"/>',
+  fortschritt:'<rect x="6" y="28" width="8" height="15" rx="2" fill="#FBBC04"/><rect x="18" y="20" width="8" height="23" rx="2" fill="#EA4335"/><rect x="30" y="12" width="8" height="31" rx="2" fill="#4285F4"/><path d="M6 21 18 12l9 5L42 5" fill="none" stroke="#34A853" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  kalender:'<rect x="5" y="8" width="38" height="36" rx="4" fill="#fff" stroke="#DADCE0" stroke-width="1.5"/><path d="M9 8h30a4 4 0 0 1 4 4v6H5v-6a4 4 0 0 1 4-4z" fill="#4285F4"/><rect x="13" y="4" width="3.5" height="9" rx="1.75" fill="#1A56C4"/><rect x="31.5" y="4" width="3.5" height="9" rx="1.75" fill="#1A56C4"/><rect x="11" y="23" width="6" height="6" rx="1.5" fill="#EA4335"/><rect x="21" y="23" width="6" height="6" rx="1.5" fill="#BDC1C6"/><rect x="31" y="23" width="6" height="6" rx="1.5" fill="#BDC1C6"/><rect x="11" y="33" width="6" height="6" rx="1.5" fill="#BDC1C6"/><rect x="21" y="33" width="6" height="6" rx="1.5" fill="#FBBC04"/><rect x="31" y="33" width="6" height="6" rx="1.5" fill="#34A853"/>',
+  nachrichten:'<path d="M6 8h24a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H15l-7 6v-6H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#34A853"/><path d="M42 18H20a4 4 0 0 0-4 4v12a4 4 0 0 0 4 4h13l7 6v-6h2a4 4 0 0 0 4-4V22a4 4 0 0 0-4-4z" fill="#4285F4"/><circle cx="25" cy="28" r="2" fill="#fff"/><circle cx="31" cy="28" r="2" fill="#fff"/><circle cx="37" cy="28" r="2" fill="#fff"/>',
+  dateien:'<path d="M4 12a3 3 0 0 1 3-3h12l4 5h18a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#F29900"/><path d="M4 19a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#FBBC04"/><rect x="10" y="24" width="14" height="3" rx="1.5" fill="#fff" opacity=".7"/>',
+  dokumente:'<path d="M11 3h18l11 11v29a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="#4285F4"/><path d="M29 3v9a2 2 0 0 0 2 2h9z" fill="#A1C2FA"/><rect x="15" y="22" width="18" height="2.8" rx="1.4" fill="#fff"/><rect x="15" y="28" width="18" height="2.8" rx="1.4" fill="#fff"/><rect x="15" y="34" width="12" height="2.8" rx="1.4" fill="#fff"/>',
+  schueler:'<circle cx="17" cy="16" r="7" fill="#4285F4"/><path d="M3 40c0-8 6.3-13 14-13s14 5 14 13z" fill="#4285F4"/><circle cx="33" cy="18" r="6" fill="#34A853"/><path d="M27.5 28.7c1.7-.5 3.5-.7 5.5-.7 6.6 0 12 4.4 12 11v1H33c0-4.9-2.1-8.8-5.5-11.3z" fill="#34A853"/>',
+  forum:'<rect x="4" y="6" width="40" height="28" rx="4" fill="#A142F4"/><rect x="10" y="13" width="22" height="3" rx="1.5" fill="#fff"/><rect x="10" y="20" width="28" height="3" rx="1.5" fill="#fff" opacity=".8"/><path d="M12 34h12l-8 8z" fill="#A142F4"/>',
+  umfragen:'<rect x="6" y="8" width="36" height="9" rx="4.5" fill="#E8EAED"/><rect x="6" y="8" width="26" height="9" rx="4.5" fill="#4285F4"/><rect x="6" y="20" width="36" height="9" rx="4.5" fill="#E8EAED"/><rect x="6" y="20" width="14" height="9" rx="4.5" fill="#EA4335"/><rect x="6" y="32" width="36" height="9" rx="4.5" fill="#E8EAED"/><rect x="6" y="32" width="20" height="9" rx="4.5" fill="#FBBC04"/>',
+  glossar:'<path d="M10 5h26a3 3 0 0 1 3 3v35H13a4 4 0 0 1-4-4V6z" fill="#00897B"/><path d="M13 39h26v4H13a2 2 0 0 1 0-4z" fill="#B2DFDB"/><text x="24" y="28" text-anchor="middle" font-family="Google Sans Flex,Arial" font-weight="700" font-size="15" fill="#fff">Aa</text>',
+  einstellungen:'<path d="M24 4l4 5 6-1 1 6 5 4-3 6 3 6-5 4-1 6-6-1-4 5-4-5-6 1-1-6-5-4 3-6-3-6 5-4 1-6 6 1z" fill="#5F6368"/><circle cx="24" cy="24" r="7" fill="#fff"/>'
+};
+GI.aufgaben = GI.klausuren;
+function appIcon(k){ const g = GI[k] || GI.start; return '<svg class="ai app-ic gi" viewBox="0 0 48 48" aria-hidden="true">'+g+'</svg>'; }
+
 boot();
 })();

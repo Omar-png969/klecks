@@ -1343,3 +1343,32 @@ html{font-size:14px}
 .pv{left:84px!important}
 @media (max-height:700px){ .rl-i{padding:4px 0 3px!important} .rl-ic{height:26px!important} .rl-ic .ai{width:23px!important;height:23px!important} }
 .w-grid2 > .span2 + .u-card:last-child{grid-column:1/-1}
+/* Drive-Tabellen + Abschnitte (einheitlich) */
+.ds{border:1px solid var(--md-outline-var);border-radius:8px;background:var(--md-surface);margin-bottom:12px;overflow:hidden}
+.ds-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 16px;border-bottom:1px solid var(--md-div)}
+.ds-h h2{font:500 14px var(--nx-font);color:var(--md-on)}
+.dt{display:flex;flex-direction:column}
+.dt-h,.dt-r{display:grid;grid-template-columns:var(--dt);align-items:center;gap:16px;padding:0 16px}
+.dt-h{height:40px;font:500 12.5px var(--nx-font);color:var(--md-on-var);border-bottom:1px solid var(--md-div)}
+.dt-r{min-height:48px;border-bottom:1px solid var(--md-div);font-size:13.5px;color:var(--md-on)}
+.dt-r:last-child{border-bottom:0}
+.dt-r[data-a]{cursor:pointer}.dt-r[data-a]:hover{background:var(--md-hover)}
+.dt-r > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.dt-n b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.dt-ic{display:inline-grid;place-items:center;flex:none}.dt-ic .mi{width:20px;height:20px}
+.dt-bar{flex:1;max-width:140px;height:4px;border-radius:2px;background:var(--md-sc-high);overflow:hidden}.dt-bar i{display:block;height:100%;background:var(--md-primary)}
+.dt-pc{font-variant-numeric:tabular-nums;color:var(--md-on-var);font-size:12.5px;width:40px}
+.dt-e{padding:20px 16px;color:var(--md-on-var);font-size:13px}
+.dsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--md-outline-var);border-radius:8px;background:var(--md-surface);margin-bottom:12px}
+.dsum > div{display:flex;flex-direction:column;gap:2px;padding:10px 16px;border-left:1px solid var(--md-div)}.dsum > div:first-child{border-left:0}
+.dsum span{font-size:12px;color:var(--md-on-var)}.dsum b{font:400 20px var(--nx-font);font-variant-numeric:tabular-nums}
+.pr-acts{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.pr-top > div:not(.pr-acts){flex:none}
+.ds-del{display:flex;align-items:center;gap:12px;padding:8px 0 4px;font-size:12.5px;color:var(--md-on-var)}
+.nx-btn.danger{color:#D93025!important;border-color:var(--md-outline-var)!important}.nx-btn.danger:hover{background:#FCE8E6!important}
+.u-bc{margin-bottom:8px!important}
+@media (max-width:800px){ .dt-h{display:none} .dt-r{grid-template-columns:1fr auto;padding:8px 16px} .dt-r > span:nth-child(2),.dt-r > span:nth-child(3){display:none} .dsum{grid-template-columns:repeat(2,1fr)} }
+/* Google-Produktsymbole: ohne Kachel */
+.ai.gi{border-radius:0!important;overflow:visible}
+.rl-i.on .rl-ic{background:var(--md-sec-c)!important}
+.st-tile .ai.gi{width:40px!important;height:40px!important}
