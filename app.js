@@ -2336,7 +2336,7 @@ function render(){
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
     '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
-    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt','dateien','dokumente','schueler','kurse'].includes(S.route)&&!(S.route==='dokumente'&&S.ui.doc)&&!(S.route==='kurse'&&S.ui.course)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
+    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt','dateien','dokumente','schueler','kurse','start'].includes(S.route)&&!(S.route==='dokumente'&&S.ui.doc)&&!(S.route==='kurse'&&S.ui.course)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
     (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
   '</div>';
   if(activeSearch){ const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -3254,6 +3254,23 @@ function cCover(c, big){ const pool = Object.keys(window.NX_ILL||{}).filter(k=>/
   let html = _vk().replace(/<aside class="nc-side">[\s\S]*?<\/aside>/, '');
   return '<div class="chat gc gku">'+left+'<section class="gc-m"><div class="gx-b gku-b">'+html+'</div></section></div>'; }; }
 A.catPick = el => { S.ui.cat[el.dataset.k] = el.dataset.v; render(); };
+
+
+/* ---------- Startseite im Google-Aufbau, Apps wie das Google-App-Menü ---------- */
+{ const _vst = vStart; vStart = function(){ const t = isTeacher();
+  let html = _vst();
+  const up = events().filter(e=>diffDays(e.date)>=0 && !e.done).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const today0 = up.filter(e=>diffDays(e.date)===0), next = up.filter(e=>diffDays(e.date)>0).slice(0,6);
+  const chats = chatList().filter(c=>c.unread).slice(0,4);
+  const evIt = e => '<button class="gc-i" data-a="calEv" data-k="'+e.kind+'" data-id="'+esc(e.id||'')+'" data-l="'+esc(e.link||'')+'"><span class="gcal-dt"><small>'+parse(e.date).toLocaleDateString('de-DE',{weekday:'short'})+'</small><b>'+parse(e.date).getDate()+'</b></span><span class="gc-t"><span class="gc-n"><b>'+esc(evTitle(e))+'</b></span><span class="gc-p"><i class="cal-dot" style="background:'+EV_COL[e.kind]+'"></i>'+EV_T[e.kind]+' · '+evWhen(e)+'</span></span></button>';
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Start</h1></div><div class="gst-d">'+new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'})+'</div><div class="gc-ls">'+
+    '<div class="gc-sec">Heute</div>'+(today0.length?today0.map(evIt).join(''):'<p class="gc-hint">Heute steht nichts an.</p>')+
+    '<div class="gc-sec">Demnächst</div>'+(next.length?next.map(evIt).join(''):'<p class="gc-hint">Keine weiteren Einträge.</p>')+
+    (chats.length?'<div class="gc-sec">Ungelesene Nachrichten</div>'+chats.map(c=>'<button class="gc-i un" data-a="openChatGo" data-id="'+esc(c.id)+'">'+chatAva(c)+'<span class="gc-t"><span class="gc-n"><b>'+esc(c.name)+'</b></span><span class="gc-p">'+esc(c.lastMsg?preview(c.lastMsg):'')+'</span></span><span class="gc-b">'+c.unread+'</span></button>').join(''):'')+
+    '</div></aside>';
+  html = html.replace('<section class="st-panel">','<section class="st-panel gwaf">');
+  return '<div class="chat gc gst">'+left+'<section class="gc-m"><div class="gx-b gst-b">'+html+'</div></section></div>'; }; }
+A.openChatGo = el => { S.ui.chat = el.dataset.id; location.hash = 'nachrichten'; };
 
 boot();
 })();

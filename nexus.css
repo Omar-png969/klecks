@@ -1820,3 +1820,19 @@ html{font-size:14px}
 [data-theme=dark] .ill-cov.gcov,.dark .ill-cov.gcov{background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 22%,#1b1d23),color-mix(in srgb,var(--cc) 36%,#1b1d23))!important}
 @media (max-width:900px){ .chat.gku{grid-template-columns:1fr!important} .gku .gc-l{display:none} }
 .gku-b .nc-top .nx-btn{display:none}
+/* Startseite im Google-Aufbau */
+.mn.full .gst{height:calc(100vh - 48px)!important}
+.chat.gst{grid-template-columns:300px minmax(0,1fr)!important}
+.gst-d{padding:0 16px 6px;font-size:13px;color:var(--md-on-var)}
+.gst-b .st{max-width:none!important}
+/* App-Raster wie das Google-App-Menü */
+.st-panel.gwaf{background:var(--md-surface)!important;border:1px solid var(--md-outline-var)!important;border-radius:8px!important;padding:12px!important}
+.gwaf .st-apps{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px!important}
+.gwaf .st-app{width:auto!important;padding:14px 6px 10px!important;border-radius:8px!important;gap:8px!important;color:var(--md-on);text-decoration:none}
+.gwaf .st-app:hover{background:light-dark(#E8F0FE,rgba(168,199,250,.1))!important}
+.gwaf .st-tile{width:48px!important;height:48px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+.gwaf .st-app:hover .st-tile{box-shadow:none!important}
+.gwaf .st-tile .ai.ms365{width:44px!important;height:44px!important}
+.gwaf .st-an{font:400 13px var(--nx-font)!important;text-align:center}
+@media (max-width:900px){ .chat.gst{grid-template-columns:1fr!important} .gst .gc-l{display:none} }
+.gst-b .w-grid2 > .u-card:last-child{display:none}
