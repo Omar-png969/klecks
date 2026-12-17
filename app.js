@@ -2969,7 +2969,7 @@ function gradeChart2(list){ const el = document.getElementById('gchart2'); if(!e
 /* ---------- Klausuren: Auswertung mit Linien-, Balken- und Kreisdiagramm ---------- */
 const CH_COL = ['#1A73E8','#E8710A','#1E8E3E','#9334E6','#D93025','#12A4C4','#F9AB00','#5F6368'];
 const chFont = {family:'Google Sans Flex', size:11};
-const chTip = {backgroundColor:'#fff', titleColor:'#202124', bodyColor:'#3C4043', borderColor:'#DADCE0', borderWidth:1, padding:10, cornerRadius:8, boxPadding:4, titleFont:{family:'Google Sans Flex', weight:'500'}, bodyFont:{family:'Google Sans Flex'}};
+const chTip = {get backgroundColor(){ return isDark()?'#2A2D33':'#fff'; }, get titleColor(){ return isDark()?'#E3E3E3':'#202124'; }, get bodyColor(){ return isDark()?'#C4C7C5':'#3C4043'; }, get borderColor(){ return isDark()?'#3C4043':'#DADCE0'; }, borderWidth:1, padding:10, cornerRadius:8, boxPadding:4, titleFont:{family:'Google Sans Flex', weight:'500'}, bodyFont:{family:'Google Sans Flex'}};
 const chLegend = {position:'bottom', labels:{usePointStyle:true, pointStyle:'circle', boxWidth:8, boxHeight:8, padding:14, color:'#5F6368', font:chFont}};
 function examCharts(graded, by){ // by: 'student' (Lehrkraft) | 'fach'
   if(!window.Chart || !graded.length) return;
@@ -2985,7 +2985,7 @@ function examCharts(graded, by){ // by: 'student' (Lehrkraft) | 'fach'
       options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:by==='student'?chLegend:{display:false}, tooltip:{...chTip, callbacks:{label:i=>' '+(by==='student'?i.dataset.label+': ':'')+'Ø '+String(i.raw).replace('.',',')}}},
         scales:{ y:{min:0, max:6, reverse:false, ticks:{stepSize:1, color:ink, font:chFont, padding:8, callback:v=>v}, grid:{color:grid, drawTicks:false}, border:{display:false}, title:{display:true, text:'Ø Note (niedriger = besser)', color:ink, font:chFont}}, x:{ticks:{color:ink, font:chFont}, grid:{display:false}, border:{display:false}} } } }); }
   const el3 = document.getElementById('ex-pie'); if(el3){ const cnt = [1,2,3,4,5,6].map(n=>graded.filter(e=>Math.round(gradeNum(e.note))===n).length);
-    new Chart(el3, { type:'doughnut', data:{ labels:['Note 1','Note 2','Note 3','Note 4','Note 5','Note 6'], datasets:[{ data:cnt, backgroundColor:['#1E8E3E','#34A853','#F9AB00','#E8710A','#D93025','#A50E0E'], borderColor:'#ffffff', borderWidth:3, borderRadius:4, hoverOffset:6 }] },
+    new Chart(el3, { type:'doughnut', data:{ labels:['Note 1','Note 2','Note 3','Note 4','Note 5','Note 6'], datasets:[{ data:cnt, backgroundColor:['#1E8E3E','#34A853','#F9AB00','#E8710A','#D93025','#A50E0E'], borderColor:isDark()?'#1B1D23':'#ffffff', borderWidth:3, borderRadius:4, hoverOffset:6 }] },
       options:{ responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{legend:{...chLegend, position:'right'}, tooltip:{...chTip, callbacks:{label:i=>' '+i.label+': '+i.raw+'×'}}} } }); }
 }
 { const _vk = vKlausuren; vKlausuren = function(){ let html = _vk(); const t = isTeacher();
@@ -3352,6 +3352,25 @@ A.cforSave = async () => { const d = S.m.d; let n = 0; for(const c of myCourses(
 /* Menü mit Trennlinien darstellen */
 { const _ci = ctxItems; ctxItems = function(el){ const r = _ci(el); while(r.length && r[r.length-1].a==='-') r.pop(); return r; }; }
 document.addEventListener('contextmenu', () => { setTimeout(()=>{ const m = document.getElementById('nx-cm'); if(!m) return; }, 0); });
+
+
+/* ---------- App-Symbole im Stil der Google-Apps: flach, Google-Farben, klare Formen ---------- */
+const GB='#4285F4', GR='#EA4335', GY='#FBBC04', GG='#34A853', GBD='#1967D2', GGD='#188038', GYD='#F29900';
+const GS = {
+  start:'<path d="M24 6 6 20v21a2 2 0 0 0 2 2h14V30h4v13h14a2 2 0 0 0 2-2V20z" fill="'+GB+'"/><path d="M24 6v24h-2v13H8a2 2 0 0 1-2-2V20z" fill="'+GB+'"/><path d="M24 6l18 14v21a2 2 0 0 1-2 2H26V30h-2z" fill="'+GG+'"/><path d="M24 4 3 20.4l2.6 3.2L24 9.4z" fill="'+GR+'"/><path d="M24 4l21 16.4-2.6 3.2L24 9.4z" fill="'+GY+'"/>',
+  kurse:'<path d="M24 8 2 19l22 11z" fill="'+GB+'"/><path d="M24 8l22 11-22 11z" fill="'+GG+'"/><path d="M11 25.5V34c0 4 5.8 8 13 8s13-4 13-8v-8.5L24 32z" fill="'+GR+'"/><path d="M40 21v12" stroke="'+GY+'" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="35.5" r="3.2" fill="'+GY+'"/>',
+  kursmappe:'<path d="M4 10.5c7-2.6 13.5-2 20 1.8v31c-6.5-3.8-13-4.4-20-1.8z" fill="'+GB+'"/><path d="M44 10.5c-7-2.6-13.5-2-20 1.8v31c6.5-3.8 13-4.4 20-1.8z" fill="'+GG+'"/><path d="M22.5 12.3h3v31h-3z" fill="'+GY+'"/><path d="M31 9.6h6.5v14.6L34.25 21.6 31 24.2z" fill="'+GR+'"/>',
+  klausuren:'<rect x="8" y="7" width="32" height="38" rx="4" fill="'+GB+'"/><path d="M40 33v8a4 4 0 0 1-4 4h-8z" fill="'+GBD+'"/><rect x="16" y="3.5" width="16" height="8" rx="2.5" fill="'+GY+'"/><path d="m15.5 25.5 6 6L33 20" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  fortschritt:'<rect x="5" y="26" width="9" height="15" rx="2" fill="'+GY+'"/><rect x="19.5" y="17" width="9" height="24" rx="2" fill="'+GR+'"/><rect x="34" y="7" width="9" height="34" rx="2" fill="'+GB+'"/><rect x="3" y="40" width="42" height="4" rx="2" fill="'+GG+'"/>',
+  kalender:'<rect x="5" y="8" width="38" height="36" rx="5" fill="'+GB+'"/><path d="M10 8h28a5 5 0 0 1 5 5v5H5v-5a5 5 0 0 1 5-5z" fill="'+GBD+'"/><rect x="13" y="4" width="4.4" height="9" rx="2.2" fill="'+GY+'"/><rect x="30.6" y="4" width="4.4" height="9" rx="2.2" fill="'+GY+'"/><rect x="11" y="24" width="7.5" height="6.5" rx="1.6" fill="#fff"/><rect x="20.25" y="24" width="7.5" height="6.5" rx="1.6" fill="#fff"/><rect x="29.5" y="24" width="7.5" height="6.5" rx="1.6" fill="'+GR+'"/><rect x="11" y="33" width="7.5" height="6.5" rx="1.6" fill="#fff"/><rect x="20.25" y="33" width="7.5" height="6.5" rx="1.6" fill="'+GG+'"/>',
+  nachrichten:'<path d="M42 16H22a4 4 0 0 0-4 4v12a4 4 0 0 0 4 4h11l7 6v-6h2a4 4 0 0 0 4-4V20a4 4 0 0 0-4-4z" fill="'+GG+'"/><path d="M6 6h24a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H15l-7 6v-6H6a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="'+GB+'"/><circle cx="11" cy="17" r="2.6" fill="#fff"/><circle cx="18" cy="17" r="2.6" fill="#fff"/><circle cx="25" cy="17" r="2.6" fill="'+GY+'"/>',
+  dateien:'<path d="M4 12a3 3 0 0 1 3-3h12l4 5h18a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="'+GYD+'"/><path d="M4 19a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="'+GY+'"/><rect x="10" y="24" width="12" height="3.2" rx="1.6" fill="'+GB+'"/>',
+  dokumente:'<path d="M11 3h18l11 11v29a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="'+GB+'"/><path d="M29 3v9a2 2 0 0 0 2 2h9z" fill="'+GBD+'"/><rect x="15" y="22" width="18" height="2.8" rx="1.4" fill="#fff"/><rect x="15" y="28" width="18" height="2.8" rx="1.4" fill="#fff"/><rect x="15" y="34" width="11" height="2.8" rx="1.4" fill="#fff"/>',
+  schueler:'<circle cx="34" cy="16" r="6" fill="'+GG+'"/><path d="M27.5 27.6c1.9-.6 4-.9 6.5-.9 6.6 0 11 4.4 11 11v1.3H33c0-4.9-2-8.9-5.5-11.4z" fill="'+GG+'"/><circle cx="17" cy="14" r="7.5" fill="'+GB+'"/><path d="M3 40c0-8 6.3-13 14-13s14 5 14 13z" fill="'+GB+'"/><circle cx="25" cy="6.5" r="2.5" fill="'+GY+'"/><circle cx="8" cy="5" r="2" fill="'+GR+'"/>',
+  einstellungen:'<path d="M24 4l4 5 6-1 1 6 5 4-3 6 3 6-5 4-1 6-6-1-4 5-4-5-6 1-1-6-5-4 3-6-3-6 5-4 1-6 6 1z" fill="#5F6368"/><circle cx="24" cy="24" r="7" fill="#fff"/>'
+};
+GS.aufgaben = GS.klausuren;
+function appIcon(k){ return '<svg class="ai app-ic ms365 gg" viewBox="0 0 48 48" aria-hidden="true">'+(GS[k]||GS.start)+'</svg>'; }
 
 boot();
 })();

@@ -1950,3 +1950,20 @@ a.gc-i{text-decoration:none}
 .cf-l{display:flex;flex-direction:column;border:1px solid var(--md-outline-var);border-radius:8px;overflow:hidden}
 .cf-i{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--md-div);cursor:pointer}.cf-i:first-child{border-top:0}.cf-i:hover{background:var(--md-hover)}
 .cf-i input{width:18px;height:18px;accent-color:var(--md-primary)}.cf-i span{display:flex;flex-direction:column}.cf-i b{font-weight:500;font-size:14px}.cf-i small{font-size:12px;color:var(--md-on-var)}
+/* Start: schlichte App-Fläche ohne Wellen */
+.st-panel::before,.st-panel::after{content:none!important;display:none!important}
+.st-panel.gwaf{background:var(--md-surface)!important;background-image:none!important}
+.ai.gg{overflow:visible}
+/* Dunkelmodus-Korrekturen */
+:root[data-theme=dark] .ill-cov.gcov{background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 26%,#1b1d23),color-mix(in srgb,var(--cc) 40%,#1b1d23))!important}
+:root[data-theme=dark] .ill-cov.gcov .gcov-s{background:#fff;opacity:.08}
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]) .ill-cov.gcov{background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 26%,#1b1d23),color-mix(in srgb,var(--cc) 40%,#1b1d23))!important} :root:not([data-theme=light]) .ill-cov.gcov .gcov-s{opacity:.08} }
+:root[data-theme=dark] .ncc,:root[data-theme=dark] .nc-feat{background:#1F2228!important}
+:root[data-theme=dark] .gk-hw,:root[data-theme=dark] .km-hw{background:rgba(253,214,99,.08)!important}
+:root[data-theme=dark] .u-grade{filter:brightness(.9)}
+:root[data-theme=dark] .st-hero{background:linear-gradient(110deg,var(--md-surface) 45%,#1B2740)!important}
+:root[data-theme=dark] .lg3-l{background:#171a20}
+:root[data-theme=dark] .gm-bub{background:#0B3D6E!important;color:#E3E3E3}
+:root[data-theme=dark] .fc .fc-daygrid-event{background:color-mix(in srgb,var(--fc-event-bg-color,#1A73E8) 22%,#1b1d23)!important}
+:root[data-theme=dark] .nx-cm{background:#2A2D33}
+:root[data-theme=dark] .ai.gg [fill="#fff"]{fill:#E8EAED}
