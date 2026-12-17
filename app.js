@@ -84,7 +84,19 @@ const kl = k => (!k||k==='alle') ? 'alle Klassen' : 'Klasse '+esc(k);
 const examName = e => !realF(e.fach) ? short(String(e.themen||'Klausur').split('\n')[0],34) : e.fach+'-Klausur';
 const fchip = f => !realF(f) ? '' : fchip0(f);
 const fchip0 = f => '<span class="chip f" style="background:'+fc(f)+'">'+esc(f)+'</span>';
-const ava = (s,cls='') => '<span class="ava '+cls+'" style="background:'+esc(s?.color||'#6b7280')+'">'+esc(initials(s?.name))+'</span>';
+const AV_BG = ['#D3E3FD','#C4EED0','#FFE7A6','#FAD2CF','#E9D7FD','#C2E7FF','#FDE2C6','#DDE3EA'];
+const AV_SHIRT = ['#1A73E8','#1E8E3E','#E37400','#D93025','#9334E6','#12A4C4','#3C4043','#B06000'];
+const AV_SKIN = ['#F6D3B5','#E9B994','#C98E66','#8D5A3B'];
+const AV_HAIR = ['#2B1B12','#5A3825','#8C5A2B','#D9A441','#1F1F1F','#7A3B1E'];
+const avHash = s => { let h = 7; for(const ch of String(s?.id||s?.name||'x')) h = (h*31 + ch.charCodeAt(0))>>>0; return h; };
+const avSvg = s => { const h = avHash(s), bg = AV_BG[h%8], sh = AV_SHIRT[(h>>>3)%8], sk = AV_SKIN[(h>>>6)%4], hr = AV_HAIR[(h>>>8)%6], st = (h>>>11)%4;
+  const hair = [
+    '<path d="M12.6 17.2c-.4-5.6 3.2-9.6 7.4-9.6s7.9 3.6 7.4 9.6c-1.2-2.6-3.6-4.2-7.4-4.2s-6.2 1.6-7.4 4.2z" fill="'+hr+'"/>',
+    '<path d="M11.8 19c-.9-6.6 3-11.4 8.2-11.4s9.1 4.8 8.2 11.4l-.2 6c-.8-1-1.4-4.4-1.6-7.6-1.6-2-4-3-6.4-3s-4.8 1-6.4 3c-.2 3.2-.8 6.6-1.6 7.6z" fill="'+hr+'"/>',
+    '<path d="M12.4 16.4c0-5 3.4-8.6 7.6-8.6 3 0 5.2 1.4 6.4 3.4 1.2.4 1.8 1.6 1.4 3.6-.2 1-.4 1.6-.6 2-1-2.4-3.8-3.6-7.6-3.2-3.2.4-5.6 1.4-7.2 2.8z" fill="'+hr+'"/>',
+    '<circle cx="20" cy="11.4" r="5" fill="'+hr+'"/><path d="M12.6 17.6c-.2-5 3.2-8.4 7.4-8.4s7.6 3.4 7.4 8.4c-1.4-2.2-3.8-3.4-7.4-3.4s-6 1.2-7.4 3.4z" fill="'+hr+'"/>'][st];
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="'+bg+'"/><path d="M6.5 36.5c1.6-6.2 7-9.6 13.5-9.6s11.9 3.4 13.5 9.6A19.9 19.9 0 0 1 20 40a19.9 19.9 0 0 1-13.5-3.5z" fill="'+sh+'"/><path d="M17.2 24.6h5.6v3.6a2.8 2.8 0 0 1-5.6 0z" fill="'+sk+'" opacity=".9"/><ellipse cx="20" cy="18.4" rx="7.2" ry="7.8" fill="'+sk+'"/>'+hair+'</svg>'; };
+const ava = (s,cls='') => '<span class="ava av2 '+cls+'" title="'+esc(s?.name||'')+'">'+avSvg(s)+'</span>';
 
 /* ---------- 3D-App-Symbole ---------- */
 /* App-Symbole: Microsoft Fluent UI System Icons (Color), MIT-Lizenz – github.com/microsoft/fluentui-system-icons */
@@ -2078,13 +2090,13 @@ function vKalender(){
 function mountCal(){
   const el = document.getElementById('fc'); if(!el || !window.FullCalendar) return; const hide = S.ui.calHide || {};
   const evs = events().filter(e=>!hide[e.kind]).map((e,i)=>{ const time = e.kind==='termin' && /(\d{1,2}):(\d{2})/.exec(e.title); return { id:String(i), title:e.title.replace(/^Nachhilfe /,'').replace(/^Abgabe: /,'').replace(/^Stunde: /,''), start: time ? e.date+'T'+time[1].padStart(2,'0')+':'+time[2] : e.date, allDay:!time, backgroundColor:EV_COL[e.kind], borderColor:EV_COL[e.kind], extendedProps:e, classNames:[e.done?'done':'', 'k-'+e.kind] }; });
-  const cal = new FullCalendar.Calendar(el, { locale:'de', firstDay:1, height:'auto', initialView: S.ui.calView || (innerWidth<700?'listMonth':'dayGridMonth'), initialDate: S.ui.calDate || undefined, nowIndicator:true, dayMaxEvents:3, navLinks:true, editable:isTeacher(), eventDurationEditable:false, eventAllow:(d,ev)=>['exam','termin'].includes(ev.extendedProps.kind), eventDrop: info => calMove(info),
-    headerToolbar: innerWidth<700 ? {left:'prev,next', center:'title', right:'today'} : {left:'today prev,next title', center:'', right:'dayGridMonth,timeGridWeek,listMonth'},
+  const cal = new FullCalendar.Calendar(el, { locale:'de', firstDay:1, height: el.dataset.gc ? '100%' : 'auto', initialView: S.ui.calView || (innerWidth<700?'listMonth':'dayGridMonth'), initialDate: S.ui.calDate || undefined, nowIndicator:true, dayMaxEvents:3, navLinks:true, editable:isTeacher(), eventDurationEditable:false, eventAllow:(d,ev)=>['exam','termin'].includes(ev.extendedProps.kind), eventDrop: info => calMove(info),
+    headerToolbar: el.dataset.gc ? false : innerWidth<700 ? {left:'prev,next', center:'title', right:'today'} : {left:'today prev,next title', center:'', right:'dayGridMonth,timeGridWeek,listMonth'},
     buttonText:{today:'Heute', month:'Monat', week:'Woche', list:'Liste'}, allDayText:'ganztägig', noEventsText:'Keine Einträge', moreLinkText:n=>'+ '+n+' weitere',
     events:evs, eventClick: info => { const e = info.event.extendedProps; A.calEv({dataset:{k:e.kind, id:e.id||'', l:e.link}}); },
     dateClick: info => { if(isTeacher()) openM('termin', {date:info.dateStr.slice(0,10), time:'', studentIds:preIds(), note:'', weekly:false}); },
-    datesSet: info => { S.ui.calView = info.view.type; S.ui.calDate = ymd(info.view.currentStart); } });
-  cal.render();
+    datesSet: info => { const tt = document.getElementById('gcal-title'); if(tt) tt.textContent = info.view.title; S.ui.calView = info.view.type; S.ui.calDate = ymd(info.view.currentStart); } });
+  cal.render(); S.calApi = cal; const tt = document.getElementById('gcal-title'); if(tt) tt.textContent = cal.view.title;
 }
 A.calKind = () => {};
 document.addEventListener('change', e => { if(e.target.dataset?.a==='calKind'){ S.ui.calHide = {...(S.ui.calHide||{}), [e.target.dataset.k]: !e.target.checked}; render(); } });
@@ -2324,7 +2336,7 @@ function render(){
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
     '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
-    '<main class="mn'+(S.route==='nachrichten'?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
+    '<main class="mn'+(['nachrichten','kalender'].includes(S.route)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
     (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
   '</div>';
   if(activeSearch){ const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -2994,7 +3006,7 @@ function examCharts(graded, by){ // by: 'student' (Lehrkraft) | 'fach'
 
 
 /* ---------- Nachrichten im Aufbau von Google Chat (dezent, mit Illustrationen) ---------- */
-function chatAva(c){ return c.group ? '<span class="gav sm" aria-hidden="true"></span>' : '<span class="ava" aria-hidden="true"></span>'; }
+function chatAva(c){ if(c.group) return '<span class="gav sm" aria-hidden="true"></span>'; const id = (c.doc?.members||[])[0]; return isTeacher() ? ava(byId('students',id)||{name:c.name}) : ava({id:'teacher', name:set().teacherName||'Lehrkraft'}); }
 A.chatPanel = () => { S.ui.chatPanel = !S.ui.chatPanel; render(); };
 A.chatPlus = () => { S.ui.chatPlus = !S.ui.chatPlus; render(); };
 function vNachrichten(){
@@ -3023,13 +3035,13 @@ function vNachrichten(){
         (docs.length?'<div class="gm-f">'+docs.map(f=>'<a class="gm-fc" href="#" data-a="openFile" data-p="'+esc(f.path)+'">'+kIcon({name:f.name, mime:f.type})+'<span>'+esc(f.name)+'</span></a>').join('')+'</div>':'')+(m.pollId?pollCard(m.pollId):'');
       const acts = '<span class="gm-a">'+(m.text?'<button class="nx-ib" data-a="ctxCopy" data-t="'+esc(m.text)+'" aria-label="Kopieren" title="Kopieren">'+mi('content_copy','sm')+'</button>':'')+((t||mine)?'<button class="nx-ib" data-a="delMsg" data-id="'+esc(m.id)+'" aria-label="Löschen" title="Löschen">'+mi('delete','sm')+'</button>':'')+'</span>';
       h += mine ? '<div class="gm me'+(cont?' cont':'')+'">'+acts+'<div class="gm-b">'+(cont?'':'<div class="gm-h"><small>'+timeOf(m.at||Date.now())+'</small></div>')+'<div class="gm-bub">'+content+'</div></div></div>'
-        : '<div class="gm'+(cont?' cont':'')+'">'+(cont?'<span class="gm-sp"></span>':'<span class="ava" aria-hidden="true"></span>')+'<div class="gm-b">'+(cont?'':'<div class="gm-h"><b>'+esc(who)+'</b><small>'+timeOf(m.at||Date.now())+'</small></div>')+content+'</div>'+acts+'</div>';
+        : '<div class="gm'+(cont?' cont':'')+'">'+(cont?'<span class="gm-sp"></span>':ava(m.from==='teacher'?{id:'teacher', name:set().teacherName||'Lehrkraft'}:(byId('students',m.from)||{name:who})))+'<div class="gm-b">'+(cont?'':'<div class="gm-h"><b>'+esc(who)+'</b><small>'+timeOf(m.at||Date.now())+'</small></div>')+content+'</div>'+acts+'</div>';
       return h; }).join('');
     const pend = S.chat.pend[cur]||[];
     const files = ms.flatMap(m=>(m.files||[]).map(f=>({...f, at:m.at}))).reverse(); const polls = ms.filter(m=>m.pollId).map(m=>byId('board',m.pollId)).filter(Boolean);
     const memIds = c.doc.members||[];
     if(S.ui.chatPanel) panel = '<aside class="gc-p2"><div class="gc-p2h"><b>Details</b><button class="nx-ib" data-a="chatPanel" aria-label="Schließen">'+mi('close')+'</button></div>'+
-      '<div class="gc-p2s"><h3>Mitglieder · '+(memIds.length+1)+'</h3><div class="gc-mem"><span class="ava"></span><span>'+esc(set().teacherName||'Lehrkraft')+'<small>Lehrkraft</small></span></div>'+memIds.map(id=>'<div class="gc-mem"><span class="ava"></span><span>'+esc(byId('students',id)?.name||'Schüler')+'<small>Schüler</small></span></div>').join('')+'</div>'+
+      '<div class="gc-p2s"><h3>Mitglieder · '+(memIds.length+1)+'</h3><div class="gc-mem"><span class="ava"></span><span>'+esc(set().teacherName||'Lehrkraft')+'<small>Lehrkraft</small></span></div>'+memIds.map(id=>'<div class="gc-mem">'+ava(byId('students',id)||{id, name:'Schüler'})+'<span>'+esc(byId('students',id)?.name||'Schüler')+'<small>Schüler</small></span></div>').join('')+'</div>'+
       '<div class="gc-p2s"><h3>Dateien · '+files.length+'</h3>'+(files.length?files.slice(0,12).map(f=>'<a class="gc-fl" href="#" data-a="openFile" data-p="'+esc(f.path)+'">'+kIcon({name:f.name, mime:f.type})+'<span>'+esc(f.name)+'<small>'+fmt(ymd(new Date(f.at)))+'</small></span></a>').join(''):'<p class="gc-hint">Noch keine Dateien geteilt.</p>')+'</div>'+
       '<div class="gc-p2s"><h3>Abstimmungen · '+polls.length+'</h3>'+(polls.length?polls.map(p=>'<div class="gc-fl">'+mi('bar_chart','sm')+'<span>'+esc(p.title)+'<small>'+reactsOf(p.id).filter(r=>r.kind==='vote').length+' Stimmen'+(p.closed?' · beendet':'')+'</small></span></div>').join(''):'<p class="gc-hint">Noch keine Abstimmungen.</p>')+'</div></aside>';
     mid = '<section class="gc-m"><header class="gc-h"><button class="nx-ib gc-back" data-a="closeChat" aria-label="Zurück">'+mi('arrow_back')+'</button>'+chatAva(c)+'<div class="gc-ht"><b>'+esc(c.name)+'</b><small>'+esc(c.group?(memIds.length+1)+' Mitglieder':c.sub)+'</small></div>'+
@@ -3043,6 +3055,32 @@ function vNachrichten(){
   return '<div class="chat gc'+(cur?' open':'')+(panel?' wp':'')+'">'+left+mid+panel+'</div>';
 }
 document.addEventListener('change', e => { if(e.target.dataset?.a==='chatUpload'){ S.ui.chatPlus = false; } }, true);
+
+
+/* ---------- Kalender im selben Aufbau wie die Nachrichten (Google) ---------- */
+function miniMonth(){ const base = parse(S.ui.calDate || today()); const y = base.getFullYear(), m = base.getMonth(); const first = new Date(y, m, 1); const start = new Date(y, m, 1 - ((first.getDay()+6)%7));
+  const evDays = new Set(events().map(e=>e.date)); let cells = '';
+  for(let i=0;i<42;i++){ const d = new Date(start); d.setDate(start.getDate()+i); const k = ymd(d); cells += '<button class="mm-d'+(d.getMonth()!==m?' out':'')+(k===today()?' now':'')+(evDays.has(k)?' ev':'')+'" data-a="calGo" data-d="'+k+'">'+d.getDate()+'</button>'; }
+  return '<div class="mm"><div class="mm-h"><b>'+first.toLocaleDateString('de-DE',{month:'long', year:'numeric'})+'</b><span><button class="nx-ib" data-a="mmMove" data-n="-1" aria-label="Vorheriger Monat">'+mi('chevron_left')+'</button><button class="nx-ib" data-a="mmMove" data-n="1" aria-label="Nächster Monat">'+mi('chevron_right')+'</button></span></div><div class="mm-g">'+['M','D','M','D','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+cells+'</div></div>'; }
+A.mmMove = el => { const d = parse(S.ui.calDate || today()); d.setMonth(d.getMonth()+Number(el.dataset.n), 1); S.ui.calDate = ymd(d); S.calApi?.gotoDate(S.ui.calDate); render(); };
+A.calGo = el => { S.ui.calDate = el.dataset.d; S.calApi?.gotoDate(el.dataset.d); if(S.ui.calV==='dayGridMonth' || !S.ui.calV){} render(); };
+A.calNav = el => { const c = S.calApi; if(!c) return; const a = el.dataset.n; if(a==='today') c.today(); else if(a==='prev') c.prev(); else c.next(); S.ui.calDate = ymd(c.getDate()); render(); };
+A.calSetV = el => { S.ui.calV = el.dataset.v; S.ui.calView = el.dataset.v; render(); };
+function vKalender(){
+  const t = isTeacher(); const hide = S.ui.calHide || {}; const view = S.ui.calV || 'dayGridMonth'; S.ui.calView = view;
+  const up = events().filter(e=>!hide[e.kind] && diffDays(e.date)>=0 && !e.done).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,6);
+  MOUNTS.push(mountCal);
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Kalender</h1></div>'+(t?'<div class="gcal-cr"><button class="gcal-new" data-a="newTermin">'+mi('add')+'<span>Erstellen</span></button></div>':'')+
+    '<div class="gc-ls">'+miniMonth()+
+    '<div class="gc-sec">Meine Kalender</div>'+Object.keys(EV_N).map(k=>'<label class="gcal-k"><input type="checkbox" data-a="calKind" data-k="'+k+'"'+(hide[k]?'':' checked')+' style="accent-color:'+EV_COL[k]+'"><span>'+EV_N[k]+'</span></label>').join('')+
+    '<div class="gc-sec">Als Nächstes</div>'+(up.length?up.map(e=>'<button class="gc-i" data-a="calEv" data-k="'+e.kind+'" data-id="'+esc(e.id||'')+'" data-l="'+esc(e.link||'')+'"><span class="gcal-dt"><small>'+parse(e.date).toLocaleDateString('de-DE',{weekday:'short'})+'</small><b>'+parse(e.date).getDate()+'</b></span><span class="gc-t"><span class="gc-n"><b>'+esc(evTitle(e))+'</b></span><span class="gc-p"><i class="cal-dot" style="background:'+EV_COL[e.kind]+'"></i>'+EV_T[e.kind]+' · '+evWhen(e)+'</span></span></button>').join(''):'<p class="gc-hint">In den nächsten Wochen steht nichts an.</p>')+
+    '</div></aside>';
+  const seg = [['dayGridMonth','Monat'],['timeGridWeek','Woche'],['listMonth','Liste']];
+  const main = '<section class="gc-m"><header class="gc-h gcal-h"><button class="nx-btn outlined gcal-today" data-a="calNav" data-n="today">Heute</button><button class="nx-ib" data-a="calNav" data-n="prev" aria-label="Zurück">'+mi('chevron_left')+'</button><button class="nx-ib" data-a="calNav" data-n="next" aria-label="Weiter">'+mi('chevron_right')+'</button><h2 id="gcal-title" class="gcal-t"></h2>'+
+    '<div class="gcal-seg" role="radiogroup">'+seg.map(([v,l])=>'<button class="'+(view===v?'on':'')+'" data-a="calSetV" data-v="'+v+'" role="radio" aria-checked="'+(view===v)+'">'+l+'</button>').join('')+'</div></header>'+
+    '<div class="gcal-b"><div id="fc" data-gc="1"></div></div></section>';
+  return '<div class="chat gc gcal">'+left+main+'</div>';
+}
 
 boot();
 })();
