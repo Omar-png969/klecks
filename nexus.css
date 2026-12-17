@@ -1372,3 +1372,38 @@ html{font-size:14px}
 .ai.gi{border-radius:0!important;overflow:visible}
 .rl-i.on .rl-ic{background:var(--md-sec-c)!important}
 .st-tile .ai.gi{width:40px!important;height:40px!important}
+.dt-warn{color:#B06000;font-weight:500}
+.dt-in{width:88px;height:32px;border:1px solid var(--md-outline-var);border-radius:6px;padding:0 10px;font:400 13.5px var(--nx-font);background:var(--md-surface);color:var(--md-on)}
+.dt-in:focus{outline:none;border-color:var(--md-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--md-primary) 20%,transparent)}
+.ds-hint{font-size:12px;color:var(--md-on-var)}
+.u-head .u-hact{display:flex;gap:8px;align-items:center}
+/* Kennzahlen überall wie Drive (keine grauen Kästen) */
+.u-kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border:1px solid var(--md-outline-var);border-radius:8px;background:var(--md-surface);margin-bottom:12px!important;padding:0!important}
+.u-kpis > div{background:none!important;border:0!important;border-left:1px solid var(--md-div)!important;border-radius:0!important;padding:10px 16px!important;display:flex;flex-direction:column-reverse;gap:2px;box-shadow:none!important}
+.u-kpis > div:first-child{border-left:0!important}
+.u-kpis b{font:400 20px var(--nx-font)!important}.u-kpis span{font-size:12px!important;color:var(--md-on-var)}
+/* Tabulator wie Drive */
+.tabulator{border:0!important;background:transparent!important;font-size:13.5px!important}
+.tabulator .tabulator-header{border-bottom:1px solid var(--md-div)!important;background:transparent!important}
+.tabulator .tabulator-header .tabulator-col{background:transparent!important;border:0!important}
+.tabulator .tabulator-col-title{font:500 12.5px var(--nx-font)!important;color:var(--md-on-var)!important}
+.tabulator .tabulator-col .tabulator-col-sorter{opacity:0}.tabulator .tabulator-col:hover .tabulator-col-sorter,.tabulator .tabulator-col[aria-sort="ascending"] .tabulator-col-sorter,.tabulator .tabulator-col[aria-sort="descending"] .tabulator-col-sorter{opacity:1}
+.tabulator-row{min-height:48px!important;border-bottom:1px solid var(--md-div)!important;background:transparent!important}
+.tabulator-row .tabulator-cell{display:inline-flex!important;align-items:center;min-height:48px;padding:0 10px!important;border:0!important}
+.tabulator-row:hover{background:var(--md-hover)!important}
+/* Linien-Symbole */
+.ai.lic{color:light-dark(#3C4043,#C4C7C5);overflow:visible}
+.ai.lic .a{stroke:var(--md-primary)}
+.ai.lic .af{fill:var(--md-primary);stroke:none}
+.rl-ic .ai.lic{width:22px!important;height:22px!important}
+.rl-i.on .ai.lic{color:var(--md-on-sec-c)}
+.st-tile{width:44px!important;height:44px!important;display:grid!important;place-items:center;border:1px solid var(--md-outline-var);border-radius:10px;background:var(--md-surface)}
+.st-tile .ai.lic{width:22px!important;height:22px!important}
+.st-app:hover .st-tile{border-color:var(--md-primary)}
+.u-hic{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--md-outline-var);border-radius:10px;background:var(--md-surface)}
+.u-hic .ai.lic{width:22px!important;height:22px!important}
+.np-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--md-sc)}.np-ic .ai.lic{width:18px!important;height:18px!important}
+.mn-i .ai.lic{width:20px;height:20px}
+/* Profilbilder: neutrale Person statt Farbe/Initialen */
+.ava{background:light-dark(#E8EAED,#3C4043)!important;color:transparent!important;font-size:0!important;position:relative;overflow:hidden;border-radius:50%!important}
+.ava::after{content:"";position:absolute;left:0;right:0;bottom:-8%;height:92%;background:light-dark(#9AA0A6,#80868B);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.6'/%3E%3Cpath d='M2.5 24c0-5.8 4.3-9.6 9.5-9.6s9.5 3.8 9.5 9.6z'/%3E%3C/svg%3E") center bottom/86% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.6'/%3E%3Cpath d='M2.5 24c0-5.8 4.3-9.6 9.5-9.6s9.5 3.8 9.5 9.6z'/%3E%3C/svg%3E") center bottom/86% no-repeat}

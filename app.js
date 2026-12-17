@@ -2590,5 +2590,58 @@ const GI = {
 GI.aufgaben = GI.klausuren;
 function appIcon(k){ const g = GI[k] || GI.start; return '<svg class="ai app-ic gi" viewBox="0 0 48 48" aria-hidden="true">'+g+'</svg>'; }
 
+
+/* ---------- Klausuren 2.0: eine Seite, Drive-Tabellen, Noten direkt eintragen ---------- */
+function vKlausuren(){
+  const t = isTeacher();
+  const all = (t?data('exams').filter(e=>byId('students',e.studentId)):examsFor(S.session.id)).filter(e=>!t || matchF([e.studentId]));
+  const up = all.filter(e=>diffDays(e.date)>=0).sort(by('date')), past = all.filter(e=>diffDays(e.date)<0).sort(by('date',-1));
+  const graded = all.filter(e=>gradeNum(e.note)!=null).sort(by('date'));
+  const open = past.filter(e=>gradeNum(e.note)==null);
+  const avg = graded.length ? graded.reduce((a,e)=>a+gradeNum(e.note),0)/graded.length : null;
+  const sName = e => esc(byId('students',e.studentId)?.name||'–');
+  const gradeCell = e => { const g = gradeNum(e.note); return g!=null ? '<span class="u-grade g'+Math.round(g)+'">'+esc(e.note)+'</span>' : '<span class="muted">–</span>'; };
+  const when = e => { const n = diffDays(e.date); return n===0?'<b class="dt-warn">heute</b>':n===1?'<b class="dt-warn">morgen</b>':n>0&&n<=7?'<span class="dt-warn">in '+n+' Tagen</span>':'<span class="muted">in '+n+' Tagen</span>'; };
+  const cols = t ? [{t:'Klausur',w:'minmax(0,2fr)'},{t:'Schüler',w:'minmax(0,1fr)'},{t:'Fach',w:'110px'},{t:'Datum',w:'110px'},{t:'',w:'120px'}] : [{t:'Klausur',w:'minmax(0,2fr)'},{t:'Lernthemen',w:'minmax(0,2fr)'},{t:'Datum',w:'110px'},{t:'',w:'120px'}];
+  const upRows = up.map(e=>DR(t ? [{cls:'dt-n',h:ficon('quiz','#D93025')+'<b>'+esc(examName(e))+'</b>'}, sName(e), esc(e.fach||'–'), fmt(e.date), when(e)] : [{cls:'dt-n',h:ficon('quiz','#D93025')+'<b>'+esc(examName(e))+'</b>'}, '<span class="muted">'+esc(short(String(e.themen||'–').replace(/\n/g,' · '),80))+'</span>', fmt(e.date), when(e)], 'data-a="examOpen" data-id="'+esc(e.id)+'"'));
+  const pastRows = past.filter(e=>!t || gradeNum(e.note)!=null).map(e=>DR(t ? [{cls:'dt-n',h:ficon('quiz','#5F6368')+'<b>'+esc(examName(e))+'</b>'}, sName(e), esc(e.fach||'–'), fmt(e.date), gradeCell(e)] : [{cls:'dt-n',h:ficon('quiz','#5F6368')+'<b>'+esc(examName(e))+'</b>'}, '<span class="muted">'+esc(short(String(e.themen||'').replace(/\n/g,' · '),80))+'</span>', fmt(e.date), gradeCell(e)], 'data-a="examOpen" data-id="'+esc(e.id)+'"'));
+  let html = '<div class="u-page">'+UI.head('klausuren','Klausuren', t?'Klausurenplan und Noten aller Schüler.':'Deine Klausuren, Lernthemen und Noten.', t?'<span class="u-filter in">'+filterSel()+'</span><button class="nx-btn filled" data-a="newExam">'+mi('add')+'Klausur eintragen</button>':'')+
+    '<div class="dsum"><div><span>Anstehend</span><b>'+up.length+'</b></div><div><span>In den nächsten 14 Tagen</span><b>'+up.filter(e=>diffDays(e.date)<=14).length+'</b></div><div><span>'+(t?'Noten offen':'Noten')+'</span><b>'+(t?open.length:graded.length)+'</b></div><div><span>Notenschnitt</span><b>'+fmtN(avg)+'</b></div></div>';
+  if(t && open.length) html += DSEC('Noten eintragen', DT([{t:'Klausur',w:'minmax(0,2fr)'},{t:'Schüler',w:'minmax(0,1fr)'},{t:'Fach',w:'110px'},{t:'Datum',w:'110px'},{t:'Note',w:'120px'}],
+      open.map(e=>DR([{cls:'dt-n',h:ficon('edit','#1A73E8')+'<b>'+esc(examName(e))+'</b>'}, sName(e), esc(e.fach||'–'), fmt(e.date), '<input class="dt-in" data-grade="'+esc(e.id)+'" placeholder="z. B. 2+" maxlength="3" aria-label="Note für '+sName(e)+'">'])), ''), '<span class="ds-hint">Note eintippen und Enter drücken</span>');
+  html += DSEC('Anstehende Klausuren', DT(cols, upRows, t?'Keine Klausur geplant':'Keine Klausur geplant. Deine Lehrkraft trägt sie hier ein.'));
+  if(t){ const studs = students().filter(s=>matchF([s.id])); const fs = FAECHER.filter(f=>graded.some(e=>e.fach===f));
+    html += DSEC('Notenübersicht', studs.length&&fs.length ? DT([{t:'Schüler',w:'minmax(160px,1.4fr)'}, ...fs.map(f=>({t:esc(f),w:'1fr'})), {t:'Schnitt',w:'100px'}], studs.map(s=>{ const mine = graded.filter(e=>e.studentId===s.id); const cell = f => { const gs = mine.filter(e=>e.fach===f).map(e=>gradeNum(e.note)); return gs.length?'<span class="u-grade g'+Math.round(gs.reduce((a,b)=>a+b,0)/gs.length)+'">'+fmtN(gs.reduce((a,b)=>a+b,0)/gs.length)+'</span>':'<span class="muted">–</span>'; }; const a = mine.length?mine.reduce((x,e)=>x+gradeNum(e.note),0)/mine.length:null;
+      return DR([{cls:'dt-n',h:ava(s,'xs')+'<b>'+esc(s.name)+'</b>'}, ...fs.map(cell), '<b>'+fmtN(a)+'</b>'], 'data-a="goUser" data-id="'+esc(s.id)+'"'); })) : '<div class="dt-e">Noch keine Noten</div>'); }
+  else if(graded.length){ MOUNTS.push(() => gradeChart2(graded)); html += DSEC('Notenverlauf', '<div class="ch2"><canvas id="gchart2"></canvas></div>'); }
+  html += DSEC(t?'Benotete Klausuren':'Vergangene Klausuren', DT(cols.slice(0,-1).concat({t:'Note',w:'120px'}), pastRows, 'Noch keine'));
+  return html+'</div>';
+}
+document.addEventListener('keydown', async e => { const el = e.target; if(!el.dataset?.grade || e.key!=='Enter') return; const v = el.value.trim(); if(!v) return;
+  if(gradeNum(v)==null){ toast('Bitte eine Note von 1 bis 6 eingeben, z. B. 2+ oder 3-.'); return; }
+  const ex = byId('exams', el.dataset.grade); if(!ex) return; el.disabled = true;
+  if(await save('exams', ex.id, {...strip(ex), note:v})){ toast('Note gespeichert'); notify(ex.studentId, 'Neue Note: '+examName(ex)+' – '+v, 'klausuren'); } else el.disabled = false; });
+
+
+/* ---------- Eigenes Symbol-Set: feine Linien, ein Akzent in Nexus-Blau ---------- */
+const LI = {
+  start:'<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/><path class="a" d="M9.5 20v-5.5h5V20"/>',
+  kurse:'<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3V11"/><path class="a" d="M21.5 9v5"/>',
+  kursmappe:'<path d="M3 5.5c3-1 6-.8 9 1v13c-3-1.8-6-2-9-1z"/><path d="M21 5.5c-3-1-6-.8-9 1v13c3-1.8 6-2 9-1z"/><path class="a" d="M15.5 4.6V10l1.5-1 1.5 1V4.4"/>',
+  klausuren:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path class="a" d="m8.5 13 2.3 2.3L15.5 10.5"/>',
+  fortschritt:'<path d="M4 20h16"/><path d="M6 20v-5M10.5 20v-8M15 20v-6M19.5 20V9"/><path class="a" d="m5 11 5-4.5 4 3L20 4"/>',
+  kalender:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle class="af" cx="15.5" cy="15" r="1.6"/>',
+  nachrichten:'<path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path class="a" d="M17 9h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v2.5L16 19h-4"/>',
+  dateien:'<path d="M3 7a2 2 0 0 1 2-2h4.5l2 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path class="a" d="M3 10.5h18"/>',
+  dokumente:'<path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path class="a" d="M8.5 13h7M8.5 16.5h5"/>',
+  schueler:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-3.6 3-6 6.5-6s6.1 2.4 6.5 6"/><path class="a" d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.4c2 .8 3.3 2.8 3.5 5.6"/>',
+  forum:'<path d="M4 4h16v11H9l-5 4z"/><path class="a" d="M8 8.5h8M8 11.5h5"/>',
+  umfragen:'<path d="M4 6h16M4 12h16M4 18h16" opacity=".25"/><path class="a" d="M4 6h11M4 12h6M4 18h13"/>',
+  glossar:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path class="a" d="m9 13 2.5-6 2.5 6M9.8 11h3.4"/>',
+  einstellungen:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'
+};
+LI.aufgaben = LI.klausuren;
+function appIcon(k){ return '<svg class="ai app-ic lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(LI[k]||LI.start)+'</svg>'; }
+
 boot();
 })();
