@@ -2954,5 +2954,43 @@ function gradeChart2(list){ const el = document.getElementById('gchart2'); if(!e
       scales:{ y:{ reverse:true, min:1, max:6, ticks:{stepSize:1, color:ink, font:{family:'Google Sans Flex', size:11}, padding:8}, grid:{color:'rgba(60,64,67,.08)', drawTicks:false}, border:{display:false} },
                x:{ ticks:{color:ink, font:{family:'Google Sans Flex', size:11}, maxRotation:0, autoSkip:true, padding:6}, grid:{display:false}, border:{display:false} } } } }); }
 
+
+/* ---------- Klausuren: Auswertung mit Linien-, Balken- und Kreisdiagramm ---------- */
+const CH_COL = ['#1A73E8','#E8710A','#1E8E3E','#9334E6','#D93025','#12A4C4','#F9AB00','#5F6368'];
+const chFont = {family:'Google Sans Flex', size:11};
+const chTip = {backgroundColor:'#fff', titleColor:'#202124', bodyColor:'#3C4043', borderColor:'#DADCE0', borderWidth:1, padding:10, cornerRadius:8, boxPadding:4, titleFont:{family:'Google Sans Flex', weight:'500'}, bodyFont:{family:'Google Sans Flex'}};
+const chLegend = {position:'bottom', labels:{usePointStyle:true, pointStyle:'circle', boxWidth:8, boxHeight:8, padding:14, color:'#5F6368', font:chFont}};
+function examCharts(graded, by){ // by: 'student' (Lehrkraft) | 'fach'
+  if(!window.Chart || !graded.length) return;
+  const ink = cssVar('--md-on-var')||'#5F6368', grid = 'rgba(60,64,67,.08)';
+  const keyOf = e => by==='student' ? (byId('students',e.studentId)?.name||'–') : (e.fach||'Sonstiges');
+  const keys = [...new Set(graded.map(keyOf))];
+  const el1 = document.getElementById('ex-line'); if(el1){ new Chart(el1, { type:'line', data:{ datasets: by==='fach' ? [{ label:'Alle Noten', data:graded.map(e=>({x:parse(e.date).getTime(), y:gradeNum(e.note), n:e.note, f:examName(e)})), borderColor:'#1A73E8', backgroundColor:'rgba(26,115,232,.08)', fill:true, cubicInterpolationMode:'monotone', borderWidth:2.2, pointRadius:5, pointHoverRadius:7, pointBackgroundColor:graded.map(e=>CH_COL[keys.indexOf(keyOf(e))%8]), pointBorderColor:'#fff', pointBorderWidth:2 }] : keys.map((k,i)=>({ label:k, data:graded.filter(e=>keyOf(e)===k).map(e=>({x:parse(e.date).getTime(), y:gradeNum(e.note), n:e.note, f:examName(e)})), borderColor:CH_COL[i%8], backgroundColor:CH_COL[i%8], cubicInterpolationMode:'monotone', borderWidth:2.2, pointRadius:3, pointHoverRadius:6, pointBorderColor:'#fff', pointBorderWidth:1.5 })) },
+    options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:'nearest', intersect:false}, plugins:{legend:by==='fach'?{display:false}:chLegend, tooltip:{...chTip, callbacks:{title:i=>new Date(i[0].parsed.x).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}), label:i=>' '+i.dataset.label+': '+i.raw.f+' – Note '+i.raw.n}}},
+      scales:{ y:{reverse:true, min:1, max:6, ticks:{stepSize:1, color:ink, font:chFont, padding:8}, grid:{color:grid, drawTicks:false}, border:{display:false}}, x:{type:'linear', ticks:{color:ink, font:chFont, maxTicksLimit:6, callback:v=>new Date(v).toLocaleDateString('de-DE',{month:'short', year:'2-digit'})}, grid:{display:false}, border:{display:false}} } } }); }
+  const fs = [...new Set(graded.map(e=>e.fach||'Sonstiges'))];
+  const el2 = document.getElementById('ex-bar'); if(el2){ const groups = by==='student' ? keys : ['Schnitt'];
+    new Chart(el2, { type:'bar', data:{ labels:fs, datasets: groups.map((k,i)=>({ label:k, data:fs.map(f=>{ const gs = graded.filter(e=>(e.fach||'Sonstiges')===f && (by!=='student'||keyOf(e)===k)).map(e=>gradeNum(e.note)); return gs.length ? +(gs.reduce((a,b)=>a+b,0)/gs.length).toFixed(2) : null; }), backgroundColor:by==='student'?CH_COL[i%8]:fs.map((f,j)=>CH_COL[j%8]), borderRadius:6, borderSkipped:false, maxBarThickness:34, categoryPercentage:.7, barPercentage:.85 })) },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:by==='student'?chLegend:{display:false}, tooltip:{...chTip, callbacks:{label:i=>' '+(by==='student'?i.dataset.label+': ':'')+'Ø '+String(i.raw).replace('.',',')}}},
+        scales:{ y:{min:0, max:6, reverse:false, ticks:{stepSize:1, color:ink, font:chFont, padding:8, callback:v=>v}, grid:{color:grid, drawTicks:false}, border:{display:false}, title:{display:true, text:'Ø Note (niedriger = besser)', color:ink, font:chFont}}, x:{ticks:{color:ink, font:chFont}, grid:{display:false}, border:{display:false}} } } }); }
+  const el3 = document.getElementById('ex-pie'); if(el3){ const cnt = [1,2,3,4,5,6].map(n=>graded.filter(e=>Math.round(gradeNum(e.note))===n).length);
+    new Chart(el3, { type:'doughnut', data:{ labels:['Note 1','Note 2','Note 3','Note 4','Note 5','Note 6'], datasets:[{ data:cnt, backgroundColor:['#1E8E3E','#34A853','#F9AB00','#E8710A','#D93025','#A50E0E'], borderColor:'#ffffff', borderWidth:3, borderRadius:4, hoverOffset:6 }] },
+      options:{ responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{legend:{...chLegend, position:'right'}, tooltip:{...chTip, callbacks:{label:i=>' '+i.label+': '+i.raw+'×'}}} } }); }
+}
+{ const _vk = vKlausuren; vKlausuren = function(){ let html = _vk(); const t = isTeacher();
+  const all = (t?data('exams').filter(e=>byId('students',e.studentId)):examsFor(S.session.id)).filter(e=>!t || matchF([e.studentId]));
+  const graded = all.filter(e=>gradeNum(e.note)!=null).sort(by('date'));
+  if(!graded.length) return html;
+  const by_ = t && students().filter(s=>matchF([s.id])).length>1 ? 'student' : 'fach';
+  const avg = graded.reduce((a,e)=>a+gradeNum(e.note),0)/graded.length; const last3 = graded.slice(-3), first3 = graded.slice(0,3);
+  const trend = graded.length>=4 ? (last3.reduce((a,e)=>a+gradeNum(e.note),0)/last3.length) - (first3.reduce((a,e)=>a+gradeNum(e.note),0)/first3.length) : 0;
+  const best = graded.reduce((a,e)=>gradeNum(e.note)<gradeNum(a.note)?e:a, graded[0]);
+  MOUNTS.push(() => examCharts(graded, by_));
+  const sec = '<section class="exa"><div class="exa-k"><div><span>Gesamtschnitt</span><b>'+fmtN(avg)+'</b></div><div><span>Entwicklung</span><b class="'+(trend<-0.15?'up':trend>0.15?'down':'')+'">'+(graded.length<4?'–':trend<-0.15?'besser':trend>0.15?'schlechter':'stabil')+'</b><small>'+(graded.length<4?'ab 4 Noten':(trend<=0?'':'+')+fmtN(trend)+' seit Beginn')+'</small></div><div><span>Beste Note</span><b>'+esc(best.note)+'</b><small>'+esc(examName(best))+'</small></div><div><span>Noten</span><b>'+graded.length+'</b></div></div>'+
+    '<div class="exa-g"><div class="exa-c wide"><h3>Notenverlauf'+(by_==='student'?' je Schüler':'')+'</h3><div class="exa-cv"><canvas id="ex-line"></canvas></div></div>'+
+    '<div class="exa-c"><h3>Schnitt je Fach</h3><div class="exa-cv"><canvas id="ex-bar"></canvas></div></div>'+
+    '<div class="exa-c"><h3>Notenverteilung</h3><div class="exa-cv"><canvas id="ex-pie"></canvas></div></div></div></section>';
+  return html.replace(/(<div class="dsum">[\s\S]*?<\/div><\/div>)/, '$1'+DSEC('Auswertung', sec, t?'<span class="ds-hint">Schüler oben rechts filtern für die Einzelansicht</span>':'')); }; }
+
 boot();
 })();
