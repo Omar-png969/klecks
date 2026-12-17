@@ -1450,3 +1450,27 @@ html{font-size:14px}
 .gl-r{display:grid;grid-template-columns:220px minmax(0,1fr) 36px;gap:16px;align-items:start;padding:12px 16px;border-bottom:1px solid var(--md-div)}
 .gl-k{display:flex;flex-direction:column}.gl-k b{font-weight:500;font-size:14px}.gl-k small{font-size:12px;color:var(--md-on-var)}.gl-v{font-size:13.5px;line-height:20px}
 @media (max-width:700px){ .gl-r{grid-template-columns:1fr 36px}.gl-v{grid-column:1/-1;order:3} }
+/* Scrollen: keine abgeschnittenen Seiten */
+.sf.r-fortschritt{overflow:visible!important;height:auto!important;min-height:100%!important}
+.pl{min-height:100%!important;align-items:start}
+.pl-side{position:sticky;top:0;max-height:calc(100vh - 48px);overflow-y:auto;align-self:start;min-height:calc(100vh - 48px)}
+.pl-l{overflow:visible!important;flex:none!important}
+/* Einheitliche Knöpfe (Format wie „Nachricht“) */
+.nx-btn,.btn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;height:36px!important;padding:0 16px!important;border-radius:8px!important;font:500 13.5px var(--nx-font)!important;letter-spacing:0!important;white-space:nowrap;cursor:pointer;transition:background .12s,border-color .12s}
+.nx-btn .mi,.btn .mi,.nx-btn svg,.btn svg{width:18px!important;height:18px!important;flex:none}
+.nx-btn.outlined,.btn.ghost,.btn:not(.primary):not(.bad):not(.flat):not(.icon){background:var(--md-surface)!important;border:1px solid var(--md-outline-var)!important;color:var(--md-primary)!important}
+.nx-btn.outlined:hover,.btn.ghost:hover,.btn:not(.primary):not(.bad):not(.flat):not(.icon):hover{background:light-dark(#F1F5FE,rgba(168,199,250,.08))!important;border-color:light-dark(#C6D4EE,#5F6B80)!important}
+.nx-btn.filled,.btn.primary{background:var(--md-primary)!important;border:1px solid var(--md-primary)!important;color:#fff!important}
+.nx-btn.filled:hover,.btn.primary:hover{background:light-dark(#0842A0,#7CACF8)!important}
+.btn.bad{background:#D93025!important;border:1px solid #D93025!important;color:#fff!important}
+.nx-btn.sm,.btn.sm{height:32px!important;padding:0 12px!important;font-size:13px!important}
+.nx-btn.danger{color:#D93025!important}
+/* Kontrollkästchen sauber ausgerichtet */
+.tabulator .tabulator-header .tabulator-col .tabulator-col-content{display:flex;align-items:center;height:40px;padding:0 10px!important}
+.tabulator input[type=checkbox],.u-card input[type=checkbox],.ds input[type=checkbox]{width:18px;height:18px;margin:0!important;accent-color:var(--md-primary);vertical-align:middle;cursor:pointer}
+.tabulator .tabulator-col[tabulator-field=""] .tabulator-col-content,.tabulator-cell[tabulator-field=""]{justify-content:center;padding:0!important}
+.tabulator .tabulator-col-title-holder{display:flex;align-items:center;height:100%}
+/* Lerngruppen: mehrere Personen statt Farbkachel */
+.gav{display:block;width:40px;height:40px;border-radius:50%;background:light-dark(#E8EAED,#3C4043);position:relative;flex:none}
+.gav::after{content:"";position:absolute;inset:0;background:light-dark(#9AA0A6,#80868B);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='15' cy='15' r='5.2'/%3E%3Cpath d='M5 31c0-5.6 4.5-9.4 10-9.4s10 3.8 10 9.4z'/%3E%3Ccircle cx='26' cy='16.5' r='4.4'/%3E%3Cpath d='M23.4 22.6c.9-.2 1.7-.3 2.6-.3 4.7 0 8.5 3.3 8.5 8.2v.5h-7.3c-.2-3.4-1.6-6.3-3.8-8.4z'/%3E%3C/svg%3E") center/100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='15' cy='15' r='5.2'/%3E%3Cpath d='M5 31c0-5.6 4.5-9.4 10-9.4s10 3.8 10 9.4z'/%3E%3Ccircle cx='26' cy='16.5' r='4.4'/%3E%3Cpath d='M23.4 22.6c.9-.2 1.7-.3 2.6-.3 4.7 0 8.5 3.3 8.5 8.2v.5h-7.3c-.2-3.4-1.6-6.3-3.8-8.4z'/%3E%3C/svg%3E") center/100% no-repeat}
+.sf.r-dokumente{overflow:auto!important}
