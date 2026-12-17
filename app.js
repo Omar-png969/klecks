@@ -2178,7 +2178,7 @@ function mountUserTable(){ const el = document.getElementById('tb-user'); if(!el
     return { id:s.id, name:s.name, user:s.username||'', klasse:s.klasse||'', gruppe:g?.name||'', gid:g?.id||'', faecher:(s.faecher||[]).join(', '), offen:h.open, schnitt:gr.length?+(gr.reduce((a,b)=>a+b,0)/gr.length).toFixed(1):null, aktiv:lastActive(s.id)||'' }; });
   userTbl = new Tabulator(el, { data:rows, layout:'fitColumns', responsiveLayout:'collapse', selectableRows:true, placeholder:'Noch keine Benutzer – lege oben den ersten an.',
     columns:[ {formatter:'rowSelection', titleFormatter:'rowSelection', hozAlign:'center', headerSort:false, width:44, cellClick:(e,c)=>c.getRow().toggleSelect()},
-      {title:'Name', field:'name', minWidth:150, formatter:c=>{ const s = byId('students',c.getRow().getData().id); return '<span class="tb-name">'+ava(s,'xs')+'<b>'+esc(c.getValue())+'</b></span>'; }},
+      {title:'Name', field:'name', minWidth:150, formatter:c=>{ const s = byId('students',c.getRow().getData().id); return '<span class="tb-name" data-uid="'+esc(s?.id||'')+'">'+ava(s,'xs')+'<b>'+esc(c.getValue())+'</b></span>'; }},
       {title:'Benutzername', field:'user', minWidth:120, formatter:c=>c.getValue()?esc(c.getValue()):'<span class="u-badge bad">kein Zugang</span>'},
       {title:'Klasse', field:'klasse', width:85, hozAlign:'center'}, {title:'Lerngruppe', field:'gruppe', minWidth:120},
       {title:'Fächer', field:'faecher', minWidth:110}, {title:'Offen', field:'offen', width:80, hozAlign:'right'},
@@ -2916,17 +2916,16 @@ A.ctxGo = el => { location.hash = (el.dataset.h||'#start').replace(/^#/,''); };
 A.ctxTab = el => { window.open(location.pathname+(el.dataset.h||''), '_blank'); };
 const ctxClose = () => { document.getElementById('nx-cm')?.remove(); };
 document.addEventListener('contextmenu', ev => {
-  if(ev.target.closest('input,textarea,[contenteditable=true],.dv [data-a=dvSel],.fc')) return;
+  if(ev.target.closest('input,textarea,[contenteditable=true],.dv [data-a=dvSel]')) return;
   const items = ctxItems(ev.target); if(!items.length) return;
   ev.preventDefault(); ctxClose();
   const m = document.createElement('div'); m.id = 'nx-cm'; m.className = 'nx-cm'; m.setAttribute('role','menu');
-  m.innerHTML = items.map((x,i)=>'<button role="menuitem" class="'+x.cls+'" data-i="'+i+'">'+mi(x.icon in MS ? x.icon : 'chevron_right')+'<span>'+esc(x.label)+'</span></button>').join('');
+  m.innerHTML = items.map((x,i)=>x.a==='-'?'<hr>':'<button role="menuitem" class="'+x.cls+'" data-i="'+i+'">'+mi(x.icon in MS ? x.icon : 'chevron_right')+'<span>'+esc(x.label)+'</span></button>').join('');
   document.body.appendChild(m); const r = m.getBoundingClientRect();
   m.style.left = Math.min(ev.clientX, innerWidth - r.width - 8)+'px'; m.style.top = Math.min(ev.clientY, innerHeight - r.height - 8)+'px';
   m.onclick = e => { const b = e.target.closest('button'); if(!b) return; const x = items[+b.dataset.i]; ctxClose(); const fake = {dataset:{...x.data}, closest:()=>null, preventDefault(){}}; if(A[x.a]) A[x.a](fake, {preventDefault(){}}); };
-  m.querySelector('button')?.focus();
 });
-['click','scroll','resize','hashchange'].forEach(t => window.addEventListener(t, e => { if(t==='click' && e.target.closest?.('#nx-cm')) return; ctxClose(); }, true));
+['mousedown','resize','hashchange','wheel'].forEach(t => window.addEventListener(t, e => { if(e.target?.closest?.('#nx-cm')) return; if(t==='mousedown' && e.button===2) return; ctxClose(); }, true));
 document.addEventListener('keydown', e => { const m = document.getElementById('nx-cm'); if(!m) return; if(e.key==='Escape'){ ctxClose(); return; }
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const bs = [...m.querySelectorAll('button')]; const i = bs.indexOf(document.activeElement); bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus(); } });
 
@@ -3302,5 +3301,57 @@ function acctWrap(cur, inner){ const t = isTeacher(); const who = t ? {id:'teach
 
 /* Handy: nach Auswahl in Listen zur Detailansicht springen */
 ['kmSel','exSel','pgSel','goUser'].forEach(n=>{ const f = A[n]; if(!f) return; A[n] = (...a) => { const r = f(...a); if(innerWidth<900) setTimeout(()=>document.querySelector('.gc-m')?.scrollIntoView({behavior:'smooth', block:'start'}), 60); return r; }; });
+
+/* ---------- Rechtsklick überall, passend zur Seite ---------- */
+function ctxItems(el){ const t = isTeacher(); const it = []; const add = (icon, label, a, data={}, cls='') => it.push({icon, label, a, data, cls}); const sep = () => it.length && it[it.length-1].a!=='-' && it.push({a:'-'});
+  const g = el.closest('[data-a]'); const a = g?.dataset.a, id = g?.dataset.id;
+  // Unterricht
+  if(a==='kmSel'){ const raw = id.slice(1); add('open_in_new','Öffnen','kmSel',{id});
+    if(id[0]==='e'){ const e = byId('entries', raw); if(t){ add('edit','Stunde bearbeiten','editEntry',{id:raw}); add('content_copy','Als neue Stunde kopieren','ctxCopyEntry',{id:raw}); } (e?hwIdsOf(e):[]).forEach(h=>{ if(t) add('assignment','Hausaufgabe bearbeiten','editHw',{id:h}); else add(isDone(h,S.session.id)?'close':'check', isDone(h,S.session.id)?'Hausaufgabe als offen markieren':'Hausaufgabe erledigt','toggleHw',{id:h}); }); }
+    else { const h = raw; if(t) add('assignment','Hausaufgabe bearbeiten','editHw',{id:h}); else { add(isDone(h,S.session.id)?'close':'check', isDone(h,S.session.id)?'Als offen markieren':'Als erledigt markieren','toggleHw',{id:h}); if(byId('homework',h)?.abgabe) add('upload_file','Abgeben','hwAbgabe',{id:h}); } }
+    return it; }
+  // Klausuren
+  if(a==='exSel'){ const e = byId('exams', id); add('open_in_new','Öffnen','exSel',{id}); if(t){ add('edit','Bearbeiten','examOpen',{id}); add('chat','Nachricht an '+(byId('students',e?.studentId)?.name||'Schüler'),'newMsgTo',{id:e?.studentId}); sep(); add('delete','Löschen','ctxDel',{c:'exams', id, n:examName(e||{})},'bad'); } return it; }
+  // Fortschritt / Klassen / Schüler
+  if(a==='pgSel' || a==='goUser' || g?.closest?.('.tabulator-row') || el.closest('.tabulator-row')){ const sid = id || el.closest('.tabulator-row')?.querySelector('[data-uid]')?.dataset.uid; if(!sid || !t) return it; const s = byId('students', sid);
+    add('person','Profil öffnen','goUser',{id:sid}); add('monitoring','Fortschritt ansehen','ctxProg',{id:sid}); sep();
+    add('chat','Nachricht schreiben','newMsgTo',{id:sid}); add('assignment','Hausaufgabe zuweisen','newHwFor',{id:sid}); add('quiz','Klausur eintragen','newExam',{sid}); add('school','Kurs zuweisen','ctxCourseFor',{id:sid}); sep();
+    add('edit','Bearbeiten / Passwort zurücksetzen','editStud',{id:sid}); return it; }
+  // Kurse
+  if(a==='openCourse'){ const c = byId('courses', id); add('play_arrow','Kurs öffnen','openCourse',{id}); if(t){ add('group','Zuweisen an …','ctxAssign',{id}); add('edit','Kurs bearbeiten','editCourse',{id}); } return it; }
+  // Kalender-Einträge und Tage
+  if(a==='calEv'){ add('open_in_new','Öffnen','calEv',{...g.dataset}); if(t && g.dataset.k==='exam') add('edit','Klausur bearbeiten','examOpen',{id}); if(t && g.dataset.k==='termin') add('edit','Termin bearbeiten','editTermin',{id}); return it; }
+  const fe = el.closest('.fc-event'); if(fe && S.calApi){ const ev = S.calApi.getEvents().find(x=>x.el===fe || fe.contains(x.el) || x.el?.contains?.(fe)); const p = ev?.extendedProps; if(p){ add('open_in_new','Öffnen','calEv',{k:p.kind, id:p.id||'', l:p.link||''}); if(t && p.kind==='exam') add('edit','Klausur bearbeiten','examOpen',{id:p.id}); if(t && p.kind==='termin') add('edit','Termin bearbeiten','editTermin',{id:p.id}); } return it; }
+  const fd = el.closest('.fc-daygrid-day,.fc-timegrid-col'); if(fd && t){ const d = fd.dataset.date; add('event','Termin am '+fmt(d),'ctxTerminAt',{d}); add('quiz','Klausur am '+fmt(d),'ctxExamAt',{d}); add('assignment','Hausaufgabe fällig am '+fmt(d),'ctxHwAt',{d}); return it; }
+  // Chat
+  if(a==='openChat' || a==='openChatGo'){ add('chat','Öffnen','openChatGo',{id}); return it; }
+  const gm = el.closest('.gm'); if(gm){ const txt = gm.querySelector('.gm-t')?.innerText; const del = gm.querySelector('[data-a=delMsg]'); if(txt) add('content_copy','Text kopieren','ctxCopy',{t:txt}); if(del) add('delete','Löschen','delMsg',{id:del.dataset.id},'bad'); return it; }
+  // Dokumente
+  if(a==='docOpen'){ add('open_in_new','Öffnen','docOpen',{id}); add('tab','In neuem Tab öffnen','ctxTab',{h:'#dokumente'}); return it; }
+  // Hausaufgabe in der Detailansicht
+  const hw = el.closest('.gk-hw'); if(hw){ const hid = hw.querySelector('[data-a=editHw],[data-a=hwCheck],[data-a=hwAbgabe]')?.dataset.id; if(hid){ if(t) add('edit','Hausaufgabe bearbeiten','editHw',{id:hid}); else { add(isDone(hid,S.session.id)?'close':'check', isDone(hid,S.session.id)?'Als offen markieren':'Als erledigt markieren','toggleHw',{id:hid}); add('help','Frage stellen','hwNote',{id:hid}); } } return it; }
+  // Apps
+  const ap = el.closest('.st-app,.rl-i'); if(ap){ const h = ap.getAttribute('href'); add('open_in_new','Öffnen','ctxGo',{h}); add('tab','In neuem Tab öffnen','ctxTab',{h}); return it; }
+  // freie Fläche: Neu-Aktionen der Seite
+  if(t && el.closest('.gc-m,.sf')){ const r = S.route;
+    if(r==='kursmappe') add('add','Stunde eintragen','newEntry'); if(r==='klausuren') add('add','Klausur eintragen','newExam'); if(r==='kalender') add('add','Termin eintragen','newTermin'); if(r==='kurse') add('add','Kurs erstellen','newCourse'); if(r==='schueler') add('person_add' in MS?'person_add':'add','Schüler anlegen','newStud'); if(r==='nachrichten') add('add','Neuer Chat','newChat'); if(r==='dokumente') add('add','Neues Dokument','docNew',{t:'leer'}); }
+  return it; }
+A.ctxProg = el => { S.ui.pgS = el.dataset.id; location.hash = 'fortschritt'; };
+A.ctxDel = el => { const {c, id, n} = el.dataset; openM('confirm', {title:'Löschen?', text:'„'+n+'“ wird gelöscht.', yes:'Löschen', onYes: async () => { if(await del(c, id)){ toast('Gelöscht'); if(S.ui.exSel===id) S.ui.exSel = null; } }}); };
+A.ctxCopyEntry = el => { const e = byId('entries', el.dataset.id); if(!e) return; A.newEntry({dataset:{}}); Object.assign(S.m.d, {faecher:[...(e.faecher||[])], studentIds:[...(e.studentIds||[])], thema:e.thema, inhalt:e.inhalt||'', files:[...(e.files||[])]}); rerenderM(); };
+A.ctxTerminAt = el => openM('termin', {date:el.dataset.d, time:'', studentIds:preIds(), note:'', weekly:false});
+A.ctxExamAt = el => { A.newExam({dataset:{}}); S.m.d.date = el.dataset.d; rerenderM(); };
+A.ctxHwAt = el => { A.newHw({dataset:{}}); S.m.d.due = el.dataset.d; rerenderM(); };
+A.ctxAssign = el => { const c = byId('courses', el.dataset.id); if(!c) return; openM('cassign', {id:c.id, title:c.title, studentIds:[...(c.studentIds||[])]}); };
+A.ctxCourseFor = el => { const sid = el.dataset.id; openM('cfor', {sid, q:'', sel:myCourses().filter(c=>(c.studentIds||[]).includes(sid)).map(c=>c.id)}); };
+M.cassign = d => ({ title:'Kurs zuweisen: '+esc(d.title), body: fld('Für wen?', studPick('studentIds', d.studentIds), 'Klasse oder Namen eintippen. Leer = für alle passenden Klassen sichtbar.'), foot:'<button class="btn ghost" data-a="closeM">Abbrechen</button><button class="btn primary" data-a="cassignSave">Zuweisen</button>' });
+A.cassignSave = async () => { const d = S.m.d; const c = byId('courses', d.id); if(!c) return; if(await save('courses', c.id, {...strip(c), studentIds:d.studentIds})){ closeM(); toast(d.studentIds.length?'Zugewiesen an '+d.studentIds.length+' Schüler':'Für alle passenden Klassen freigegeben'); const neu = d.studentIds.filter(x=>!(c.studentIds||[]).includes(x)); if(neu.length) notifyMany(neu, 'Neuer Kurs für dich: '+c.title, 'kurse'); } };
+M.cfor = d => { const s = byId('students', d.sid); const cs = myCourses().filter(c=>!c.draft); return { title:'Kurse für '+esc(s?.name||''), body:'<div class="cf-l">'+cs.map(c=>'<label class="cf-i"><input type="checkbox" data-a="cforT" data-id="'+esc(c.id)+'"'+(d.sel.includes(c.id)?' checked':'')+'><span><b>'+esc(c.title)+'</b><small>'+esc(c.fach||'')+(c.klasse&&c.klasse!=='alle'?' · Klasse '+esc(c.klasse):'')+'</small></span></label>').join('')+'</div>', foot:'<button class="btn ghost" data-a="closeM">Abbrechen</button><button class="btn primary" data-a="cforSave">Speichern</button>' }; };
+document.addEventListener('change', e => { if(e.target.dataset?.a==='cforT' && S.m?.type==='cfor'){ const id = e.target.dataset.id; S.m.d.sel = e.target.checked ? [...new Set([...S.m.d.sel, id])] : S.m.d.sel.filter(x=>x!==id); } });
+A.cforSave = async () => { const d = S.m.d; let n = 0; for(const c of myCourses()){ const has = (c.studentIds||[]).includes(d.sid), want = d.sel.includes(c.id); if(has===want) continue; const ids = want ? [...(c.studentIds||[]), d.sid] : (c.studentIds||[]).filter(x=>x!==d.sid); if(await save('courses', c.id, {...strip(c), studentIds:ids})) n++; } closeM(); toast(n?'Kurse aktualisiert':'Keine Änderung'); };
+/* Menü mit Trennlinien darstellen */
+{ const _ci = ctxItems; ctxItems = function(el){ const r = _ci(el); while(r.length && r[r.length-1].a==='-') r.pop(); return r; }; }
+document.addEventListener('contextmenu', () => { setTimeout(()=>{ const m = document.getElementById('nx-cm'); if(!m) return; }, 0); });
+
 boot();
 })();

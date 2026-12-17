@@ -1939,3 +1939,14 @@ a.gc-i{text-decoration:none}
 }
 .gk-card[hidden]{display:none!important}
 @media (max-width:900px){.gku-b .nc-top .nx-btn{display:inline-flex!important}}
+/* Rechtsklick-Menü (Google-Stil) */
+.nx-cm{position:fixed;z-index:200;min-width:240px;max-width:320px;background:var(--md-surface);border-radius:8px;padding:6px 0;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);animation:cmIn .08s ease-out}
+@keyframes cmIn{from{opacity:0;transform:scale(.98)}}
+.nx-cm button{display:flex;align-items:center;gap:14px;width:100%;height:36px;padding:0 16px;border:0;background:none;font:400 14px var(--nx-font);color:var(--md-on);text-align:left;cursor:pointer}
+.nx-cm button:hover,.nx-cm button:focus{background:var(--md-hover);outline:none}
+.nx-cm button .mi{width:20px;height:20px;color:var(--md-on-var);flex:none}
+.nx-cm button.bad,.nx-cm button.bad .mi{color:#D93025}
+.nx-cm hr{border:0;border-top:1px solid var(--md-div);margin:6px 0}
+.cf-l{display:flex;flex-direction:column;border:1px solid var(--md-outline-var);border-radius:8px;overflow:hidden}
+.cf-i{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--md-div);cursor:pointer}.cf-i:first-child{border-top:0}.cf-i:hover{background:var(--md-hover)}
+.cf-i input{width:18px;height:18px;accent-color:var(--md-primary)}.cf-i span{display:flex;flex-direction:column}.cf-i b{font-weight:500;font-size:14px}.cf-i small{font-size:12px;color:var(--md-on-var)}
