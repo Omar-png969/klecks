@@ -1536,3 +1536,16 @@ html{font-size:14px}
 .sh-a{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .sh-ill{height:150px;color:#1A73E8;display:flex;justify-content:flex-end}.sh-ill svg{height:100%;width:auto;max-width:100%}
 @media (max-width:800px){ .st-hero{grid-template-columns:1fr}.sh-ill{display:none} }
+/* Symbole im Stil von Microsoft 365 / Google */
+.ai.ms365{border-radius:0!important;box-shadow:none!important;overflow:visible}
+.ai.ms365 .l{fill:var(--l)}.ai.ms365 .m{fill:var(--m)}.ai.ms365 .d{fill:var(--d)}
+.rl-ic .ai.ms365{width:26px!important;height:26px!important}
+.rl-i.on .rl-ic{background:color-mix(in srgb,var(--tile,#1A73E8) 12%,transparent)!important}
+.rl-i.on .ai.ms365{box-shadow:none!important}
+.st-tile .ai.ms365{width:40px!important;height:40px!important}
+.st-tile{width:56px!important;height:56px!important;border-radius:12px!important;display:grid!important;place-items:center}
+.st-app:hover .st-tile{background:var(--md-hover)!important}
+.st-app:hover .ai.ms365{transform:none;box-shadow:none}
+.u-hic .ai.ms365{width:34px!important;height:34px!important}
+.np-ic .ai.ms365{width:22px!important;height:22px!important}
+.mn-i .ai.ms365{width:22px!important;height:22px!important}

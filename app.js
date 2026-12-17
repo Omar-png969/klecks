@@ -2854,5 +2854,26 @@ function appIcon(k){ const [a,b] = ACC2[k] || ACC2.start; const n = ++appIcon.n2
     '<div class="sh-a"><a class="nx-btn filled" href="#kalender">'+mi('calendar_month','sm')+'Kalender öffnen</a><a class="nx-btn outlined" href="#kursmappe">'+mi('menu_book','sm')+'Mein Unterricht</a></div></div><div class="sh-ill">'+ill('start')+'</div></div>';
   return html.replace(/<div class="st-top">[\s\S]*?<\/span><\/div>/, hero); }; }
 
+
+/* ---------- App-Symbole wie Microsoft 365 / Google: ohne Kachel, ein Farbton in Abstufungen ---------- */
+const HUE = {start:['#9EC2FF','#4A8DF8','#1B5FD1'], kurse:['#9EC2FF','#4A8DF8','#1B4FB0'], kursmappe:['#FFC98A','#F59A30','#C96A05'], klausuren:['#FFB0A8','#EE5A4E','#B4261C'], fortschritt:['#D2B4FB','#9A5CF0','#6A2BC2'],
+  kalender:['#9FE3EE','#21AFC4','#0B7889'], nachrichten:['#A6E3B8','#34A85A','#1A7037'], dateien:['#FFE08A','#F7B500','#C78A00'], dokumente:['#A9C8FF','#3F7FEA','#1C4FAE'], schueler:['#C7CED9','#7C8798','#4A5466'], aufgaben:['#A6E3B8','#34A85A','#1A7037'], einstellungen:['#C7CED9','#7C8798','#4A5466']};
+const GT = {
+  start:'<path class="d" d="M24 7 6 21v20a2 2 0 0 0 2 2h32a2 2 0 0 0 2-2V21z"/><path class="m" d="M24 7 6 21v20a2 2 0 0 0 2 2h32a2 2 0 0 0 2-2V21z" transform="translate(0 4) scale(1 .92)" opacity=".0"/><path class="l" d="M24 7 4 22.5l3 3.6L24 12.6l17 13.5 3-3.6z"/><rect class="l" x="19" y="29" width="10" height="14" rx="1.5"/>',
+  kurse:'<path class="d" d="M11 24v10c0 4 5.8 8 13 8s13-4 13-8V24l-13 6.5z"/><path class="m" d="M24 8 2 19l22 11 22-11z"/><path class="l" d="M24 8 2 19l4.4 2.2L24 12.4l17.6 8.8L46 19z" opacity=".7"/><path class="d" d="M40 21v12.5" stroke-width="2.6" stroke-linecap="round" fill="none" style="stroke:var(--d)"/><circle class="d" cx="40" cy="35.5" r="2.8"/>',
+  kursmappe:'<path class="d" d="M4 10c7.5-2.8 14-2.2 20 1.8v31c-6-4-12.5-4.6-20-1.8z"/><path class="m" d="M44 10c-7.5-2.8-14-2.2-20 1.8v31c6-4 12.5-4.6 20-1.8z"/><path class="l" d="M30 9.2h7v15l-3.5-2.6L30 24.2z"/>',
+  klausuren:'<rect class="m" x="8" y="7" width="32" height="38" rx="4"/><rect class="d" x="16" y="3.5" width="16" height="8" rx="2.5"/><path class="l" d="m15 25.5 6 6 12-12" fill="none" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--l)"/>',
+  fortschritt:'<rect class="l" x="6" y="27" width="9" height="16" rx="2.5"/><rect class="m" x="19.5" y="18" width="9" height="25" rx="2.5"/><rect class="d" x="33" y="8" width="9" height="35" rx="2.5"/>',
+  kalender:'<rect class="m" x="5" y="8" width="38" height="36" rx="5"/><path class="d" d="M10 8h28a5 5 0 0 1 5 5v5H5v-5a5 5 0 0 1 5-5z"/><rect class="d" x="13" y="4" width="4" height="9" rx="2"/><rect class="d" x="31" y="4" width="4" height="9" rx="2"/><rect class="l" x="11" y="24" width="7" height="6" rx="1.5"/><rect class="l" x="20.5" y="24" width="7" height="6" rx="1.5"/><rect class="l" x="30" y="24" width="7" height="6" rx="1.5"/><rect class="l" x="11" y="33" width="7" height="6" rx="1.5"/><rect class="l" x="20.5" y="33" width="7" height="6" rx="1.5"/>',
+  nachrichten:'<path class="l" d="M42 17H21a4 4 0 0 0-4 4v12a4 4 0 0 0 4 4h12l7 6v-6h2a4 4 0 0 0 4-4V21a4 4 0 0 0-4-4z"/><path class="m" d="M6 6h24a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H15l-7 6v-6H6a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z"/><rect class="l" x="9" y="13" width="17" height="2.8" rx="1.4"/><rect class="l" x="9" y="19" width="11" height="2.8" rx="1.4"/>',
+  dateien:'<path class="d" d="M4 12a3 3 0 0 1 3-3h12l4 5h18a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path class="m" d="M4 19a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>',
+  dokumente:'<path class="m" d="M11 3h18l11 11v29a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path class="l" d="M29 3v9a2 2 0 0 0 2 2h9z"/><rect class="l" x="15" y="22" width="18" height="2.8" rx="1.4"/><rect class="l" x="15" y="28" width="18" height="2.8" rx="1.4"/><rect class="l" x="15" y="34" width="12" height="2.8" rx="1.4"/>',
+  schueler:'<circle class="l" cx="33" cy="17" r="6"/><path class="l" d="M27 28.6c1.8-.6 3.8-.9 6-.9 6.6 0 12 4.4 12 11v1.3H33c0-4.9-2.2-8.9-6-11.4z"/><circle class="m" cx="17" cy="15" r="7.5"/><path class="m" d="M3 40c0-8 6.3-13 14-13s14 5 14 13z"/>',
+  einstellungen:'<path class="m" d="M24 4l4 5 6-1 1 6 5 4-3 6 3 6-5 4-1 6-6-1-4 5-4-5-6 1-1-6-5-4 3-6-3-6 5-4 1-6 6 1z"/><circle class="l" cx="24" cy="24" r="7"/>'
+};
+GT.aufgaben = GT.klausuren;
+function appIcon(k){ const [l,m,d] = HUE[k] || HUE.start;
+  return '<svg class="ai app-ic ms365" viewBox="0 0 48 48" style="--l:'+l+';--m:'+m+';--d:'+d+'" aria-hidden="true">'+(GT[k]||GT.start)+'</svg>'; }
+
 boot();
 })();
