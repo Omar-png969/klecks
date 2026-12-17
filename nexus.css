@@ -1720,3 +1720,20 @@ html{font-size:14px}
 .gx-ne{display:flex;align-items:center;gap:10px;padding:12px 16px}
 .gx-b .exa-k{background:var(--md-surface)}.gx-b .exa-c{background:var(--md-surface)}
 @media (max-width:900px){ .chat.gex{grid-template-columns:1fr!important} .gx-hero{grid-template-columns:1fr} }
+/* Mein Unterricht im Google-Aufbau */
+.mn.full .gkm{height:calc(100vh - 48px)!important}
+.chat.gkm{grid-template-columns:340px minmax(0,1fr)!important}
+.gk-f{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.gk-f button{height:30px;padding:0 12px;border:1px solid var(--md-outline-var);border-radius:15px;background:var(--md-surface);font:500 12.5px var(--nx-font);color:var(--md-on);cursor:pointer}
+.gk-f button:hover{background:var(--md-hover)}.gk-f button.on{background:var(--md-sec-c);border-color:transparent;color:var(--md-on-sec-c)}
+.km-ind{display:flex;align-items:center;gap:6px;color:var(--md-on-var);flex:none}.km-ind .mi{width:16px;height:16px}
+.km-hd{width:8px;height:8px;border-radius:50%;background:#34A853}.km-hd.open{background:#F9AB00}
+.gk-card{border:1px solid var(--md-outline-var);border-radius:8px;background:var(--md-surface);padding:16px 20px;margin-bottom:12px}
+.gk-who{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}.gk-who span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--md-on-var)}.gk-who .ava{width:24px!important;height:24px!important}
+.gk-h{font:500 12.5px var(--nx-font);color:var(--md-on-var);margin:10px 0 4px}.gk-h:first-child{margin-top:0}
+.gk-in{font-size:14.5px;line-height:22px}
+.gk-hw{background:light-dark(#FEF7E0,rgba(253,214,99,.10));border-radius:8px;padding:14px 18px;margin-bottom:12px}
+.gk-hwh{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:light-dark(#B06000,#FDD663)}.gk-hwh b{font:500 13px var(--nx-font)}.gk-hwh span{font-size:12.5px}.gk-hwh span.bad{color:#D93025}.gk-hwh .nx-ib{margin-left:auto}
+.gk-hwt{font-size:14.5px;line-height:22px;color:var(--md-on)}
+.gk-hw .km-act{margin-top:10px}
+@media (max-width:900px){ .chat.gkm{grid-template-columns:1fr!important} }

@@ -2336,7 +2336,7 @@ function render(){
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
     '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
-    '<main class="mn'+(['nachrichten','kalender','klausuren'].includes(S.route)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
+    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe'].includes(S.route)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
     (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
   '</div>';
   if(activeSearch){ const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -3134,6 +3134,40 @@ function vKlausurenG(){
 vKlausuren = vKlausurenG;
 document.addEventListener('input', e => { if(e.target.id==='ex-q'){ S.ui.exQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('ex-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
 document.addEventListener('keydown', e => { if(e.target.id==='ex-note' && e.key==='Enter'){ const b = document.querySelector('[data-a=exSave]'); b && A.exSave(b); } });
+
+
+/* ---------- Mein Unterricht im Google-Aufbau (Liste links, Stunde rechts) ---------- */
+A.kmSel = el => { S.ui.kmSel = el.dataset.id; render(); };
+function vKursmappeG(){
+  const t = isTeacher(); const fs = kmFaecher(); const ff = S.ui.kmF || 'alle'; const q = (S.ui.kmQ||'').toLowerCase();
+  let rows = kmAll(); if(ff!=='alle') rows = rows.filter(x=> x.kind==='e' ? entryFaecher(x.e).includes(ff) : x.hws[0].fach===ff);
+  if(q) rows = rows.filter(x=>((x.e?.thema||'')+' '+(x.e?.inhalt||'')+' '+x.hws.map(h=>h.text).join(' ')).toLowerCase().includes(q));
+  const idOf = x => x.e ? 'e'+x.e.id : 'h'+x.hws[0].id;
+  if(!rows.some(x=>idOf(x)===S.ui.kmSel)) S.ui.kmSel = rows[0] ? idOf(rows[0]) : null;
+  const sid = S.session?.id;
+  const openHw = x => x.hws.some(h=>t ? (h.studentIds||[]).some(s=>!isDone(h.id,s)) : !isDone(h.id,sid));
+  let lastG = '';
+  const list = rows.map(x=>{ const d = parse(x.date); const n = diffDays(x.date); const g = n>-7 ? 'Diese Woche' : d.toLocaleDateString('de-DE',{month:'long', year:'numeric'});
+    const head = g!==lastG ? '<div class="gc-sec">'+g+'</div>' : ''; lastG = g; const id = idOf(x);
+    const title = x.e ? x.e.thema : 'Hausaufgabe'; const sub = [x.e ? entryFaecher(x.e).join(', ') : x.hws[0].fach, t && x.e ? names(x.e.studentIds) : ''].filter(Boolean).join(' · ');
+    return head+'<button class="gc-i'+(S.ui.kmSel===id?' on':'')+'" data-a="kmSel" data-id="'+esc(id)+'"><span class="gcal-dt"><small>'+['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]+'</small><b>'+d.getDate()+'</b></span><span class="gc-t"><span class="gc-n"><b>'+esc(title)+'</b></span><span class="gc-p">'+esc(sub)+'</span></span>'+
+      '<span class="km-ind">'+(x.e?.files?.length?mi('attach_file','sm'):'')+(x.hws.length?'<i class="km-hd'+(openHw(x)?' open':'')+'" title="'+(openHw(x)?'Hausaufgabe offen':'Hausaufgabe erledigt')+'"></i>':'')+'</span></button>'; }).join('');
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Unterricht</h1></div>'+(t?'<div class="gcal-cr"><button class="gcal-new" data-a="newEntry">'+mi('add')+'<span>Stunde eintragen</span></button></div>':'')+
+    '<label class="gc-s">'+mi('search','sm')+'<input id="km-q" placeholder="Stunden und Hausaufgaben suchen" value="'+esc(S.ui.kmQ||'')+'" autocomplete="off"></label>'+
+    '<div class="gk-f">'+['alle',...fs].map(f=>'<button class="'+(ff===f?'on':'')+'" data-a="kmF" data-f="'+esc(f)+'">'+(f==='alle'?'Alle':esc(f))+'</button>').join('')+'</div>'+(t?'<div class="gx-f">'+filterSel()+'</div>':'')+
+    '<div class="gc-ls">'+(list||'<p class="gc-hint">'+(q||ff!=='alle'?'Nichts gefunden.':t?'Noch keine Stunden. Trag die erste ein.':'Sobald deine Lehrkraft eine Stunde einträgt, steht sie hier.')+'</p>')+'</div></aside>';
+  const x = rows.find(r=>idOf(r)===S.ui.kmSel); let main;
+  if(!x) main = '<section class="gc-m gc-none"><div class="gc-empty">'+ill('intro')+'<b>'+(t?'Noch keine Stunden':'Noch nichts eingetragen')+'</b><span>'+(t?'Trag deine erste Stunde mit Inhalt, Material und Hausaufgabe ein.':'Hier erscheint, was im Unterricht gemacht wurde und deine Hausaufgaben.')+'</span>'+(t?'<button class="nx-btn filled" data-a="newEntry">'+mi('add','sm')+'Stunde eintragen</button>':'')+'</div></section>';
+  else { const e = x.e; const d = parse(x.date);
+    const hw = x.hws.map(h=>'<div class="gk-hw"><div class="gk-hwh">'+mi('assignment','sm')+'<b>Hausaufgabe</b><span class="'+(diffDays(h.due)<0&&!t&&!isDone(h.id,sid)?'bad':'')+'">bis '+fmt(h.due)+'</span>'+(t?'<button class="nx-ib" data-a="editHw" data-id="'+esc(h.id)+'" aria-label="Hausaufgabe bearbeiten">'+mi('edit','sm')+'</button>':'')+'</div><div class="gk-hwt">'+esc(h.text).replace(/\n/g,'<br>')+'</div>'+(h.files?.length?'<div class="km-files">'+fileLinks(h.files)+'</div>':'')+'<div class="km-act">'+hwStatusHtml(h)+(!t?'<button class="km-st" data-a="hwNote" data-id="'+esc(h.id)+'">Frage stellen</button>':'')+'</div>'+(!t&&stOf(h.id,sid)?.feedback?'<div class="km-fb"><b>Rückmeldung:</b> '+esc(stOf(h.id,sid).feedback)+'</div>':'')+'</div>').join('');
+    main = '<section class="gc-m"><header class="gc-h"><div class="gc-ht"><b>'+esc(e?e.thema:'Hausaufgabe')+'</b><small>'+d.toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long', year:'numeric'})+(e?' · '+esc(entryFaecher(e).join(', ')):'')+'</small></div>'+(t&&e?'<div class="gc-ha"><button class="nx-btn outlined" data-a="editEntry" data-id="'+esc(e.id)+'">'+mi('edit','sm')+'Stunde bearbeiten</button></div>':'')+'</header>'+
+      '<div class="gx-b"><div class="gk-card">'+(t&&e?'<div class="gk-who">'+(e.studentIds||[]).map(id=>byId('students',id)).filter(Boolean).map(s=>'<span>'+ava(s)+esc(s.name)+'</span>').join('')+'</div>':'')+
+        (e?.inhalt?'<h3 class="gk-h">Im Unterricht</h3><div class="gk-in">'+esc(e.inhalt).replace(/\n/g,'<br>')+'</div>':'')+
+        (e?.files?.length?'<h3 class="gk-h">Material</h3><div class="km-files">'+fileLinks(e.files)+'</div>':'')+
+        (!e?.inhalt && !e?.files?.length && e?'<p class="gc-hint">Für diese Stunde ist kein Inhalt eingetragen.</p>':'')+'</div>'+hw+'</div></section>'; }
+  return '<div class="chat gc gkm">'+left+main+'</div>';
+}
+vKursmappe = vKursmappeG;
 
 boot();
 })();
