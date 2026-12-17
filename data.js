@@ -19,6 +19,7 @@
       case 'groups': return { readers: arr(d.memberIds), public_read: false };
       case 'chats': return { readers: arr(d.members), public_read: false };
       case 'msgs': return { readers: [], public_read: false }; // Server setzt die Leser
+      case 'drive': return { readers: arr(d.shared), public_read: false };
       default: return { readers: [], public_read: false }; // groups u. a.: nur Lehrkraft
     }
   }
@@ -79,12 +80,19 @@
     return { user: data.user };
   }
   const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-  async function whoami(){ try{ return await within(whoamiInner(), 8000); }catch(e){ try{ localStorage.removeItem('klecks-auth'); }catch(_){} return null; } }
-  async function whoamiInner(){
-    const { data } = await sb.auth.getSession(); const u = data?.session?.user; if(!u) return null;
-    const { data: r } = await sb.from('roles').select('role').eq('uid', u.id).maybeSingle();
-    if(!r) return null;
-    return { uid: u.id, role: r.role };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function roleOf(uid){
+    let last;
+    for(let i=0;i<3;i++){
+      try{ const { data, error } = await within(sb.from('roles').select('role').eq('uid', uid).maybeSingle(), 10000); if(error) throw error; return data ? data.role : null; }
+      catch(e){ last = e; await wait(800*(i+1)); }
+    }
+    throw last || new Error('Verbindung');
+  }
+  async function whoami(){
+    try{ const { data } = await within(sb.auth.getSession(), 12000); const u = data?.session?.user; if(!u) return null;
+      const role = await roleOf(u.id); if(!role) return null; return { uid: u.id, role }; }
+    catch(e){ return null; }
   }
   async function signOut(){ reset(); await sb.auth.signOut(); }
   async function changeOwnPassword(pw){ const { error } = await sb.auth.updateUser({ password: pw }); if(error) throw err(error); }
@@ -105,5 +113,5 @@
   }
   async function fileUrl(path){ const { data, error } = await sb.storage.from('files').createSignedUrl(path, 3600); if(error) throw err(error); return data.signedUrl; }
 
-  window.KlecksData = { db, signIn, whoami, signOut, changeOwnPassword, manageUser, uploadFile, fileUrl, reset };
+  window.KlecksData = { db, signIn, whoami, roleOf, signOut, changeOwnPassword, manageUser, uploadFile, fileUrl, reset };
 })();

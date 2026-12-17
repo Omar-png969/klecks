@@ -1,13 +1,16 @@
 /*
-VOICE: ruhige, hochwertige App-Oberfläche wie ein Schul-Betriebssystem – klar für Lehrkraft und Eltern, freundlich für Kinder.
+NEXUS – Gestaltung nach dem KERN UX-Standard der deutschen Verwaltung (kern-ux.de, EUPL-1.2):
+Farben aus der KERN-Palette (Dunkelblau 700 als Aktion, Neutral 025–950), Schrift Fira Sans, Radien 4/8 px,
+klare Linien statt Schatten, sichtbarer Fokus. App-Symbole: Microsoft Fluent UI System Icons (Color, MIT).
+ALT – VOICE: ruhige, hochwertige App-Oberfläche wie ein Schul-Betriebssystem – klar für Lehrkraft und Eltern, freundlich für Kinder.
 IDEA: Klecks als Launcher mit eigenen Apps (Omnia-Prinzip) + Kursmappe wie im Schulportal + Kurse als Arbeitsblätter.
 PICTURE: Raster aus 3D-App-Symbolen auf zartem Perlmutt-Grund; Kursdeckblätter in Petrol mit versetzten Orange-Blättern.
-COLOUR and TYPE: neutrale Flächen, App-Farben tragen die Farbe; Plus Jakarta Sans durchgehend.
+COLOUR and TYPE: neutrale Flächen, App-Farben tragen die Farbe; Segoe UI / Inter (Fluent 2), App-Symbole aus Microsoft Fluent UI System Icons (Color).
 LAYOUT: schmale Symbolleiste links, Suchleiste oben, Inhalt max. 1200px; auf dem Handy wird die Leiste zur Kopfzeile.
 */
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#f4f4f2,#111214);
+  --bg:light-dark(#f5f5f5,#141414);
   --glow1:light-dark(rgba(196,232,214,.55),rgba(60,90,80,.18));
   --glow2:light-dark(rgba(238,214,232,.55),rgba(90,60,90,.16));
   --glow3:light-dark(rgba(214,226,246,.6),rgba(50,70,110,.18));
@@ -20,8 +23,8 @@ LAYOUT: schmale Symbolleiste links, Suchleiste oben, Inhalt max. 1200px; auf dem
   --ink:light-dark(#18181b,#f1f1f3);
   --ink2:light-dark(#5e5e66,#a3a3ad);
   --ink3:light-dark(#8b8b93,#7b7b85);
-  --accent:light-dark(#2f6fed,#6e9bff);
-  --accent-soft:light-dark(#e7efff,#1e2a45);
+  --accent:light-dark(#0f6cbd,#479ef5);
+  --accent-soft:light-dark(#ebf3fc,#0e2a47);
   --ok:light-dark(#18885a,#4cd19a);--ok-soft:light-dark(#e2f5ec,#173329);
   --bad:light-dark(#d23f31,#ff7d70);--bad-soft:light-dark(#fde8e5,#3a1f1c);
   --warn:light-dark(#a66300,#ffc261);--warn-soft:light-dark(#fff2d9,#3a2e15);
@@ -37,11 +40,8 @@ LAYOUT: schmale Symbolleiste links, Suchleiste oben, Inhalt max. 1200px; auf dem
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
-  radial-gradient(60vw 50vh at 85% 10%,var(--glow3),transparent 70%),
-  radial-gradient(50vw 45vh at 10% 85%,var(--glow1),transparent 70%),
-  radial-gradient(45vw 40vh at 70% 90%,var(--glow2),transparent 70%)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance;letter-spacing:-.015em}
 h1{font-size:clamp(26px,3.4vw,38px);font-weight:700}
@@ -630,11 +630,11 @@ textarea.inp{min-height:96px;resize:vertical;line-height:1.5}
 .h100.tap .hc.on{background:#fde68a}
 .h100.tap .hc.right{background:#86efac}.h100.tap .hc.wrong{background:#fca5a5}.h100.tap .hc.miss{background:#fef08a;outline:2px dashed #ca8a04;outline-offset:-3px}
 /* Kinder-Modus */
-.play.kids .ws{border-radius:24px;border:4px solid #fde68a}
+.play.kids .ws{border-radius:8px;border:1px solid var(--line)}
 .play.kids .task-q{font-size:clamp(19px,2.6vw,23px)}
-.play.kids .opt{font-size:20px;border-radius:16px;min-height:58px}
-.play.kids .big-in{font-size:26px;border-radius:16px;max-width:260px;text-align:center}
-.play.kids .merk{border-radius:18px}
+.play.kids .opt{font-size:19px;border-radius:4px;min-height:54px}
+.play.kids .big-in{font-size:24px;border-radius:4px;max-width:260px;text-align:center}
+.play.kids .merk{border-radius:4px}
 .kid-hi{display:flex;align-items:center;gap:14px}
 .mascot{display:inline-grid;animation:bob 2.4s ease-in-out infinite;flex:none}
 .mascot.sm svg{width:40px;height:40px}
@@ -666,3 +666,108 @@ textarea.inp{min-height:96px;resize:vertical;line-height:1.5}
 .addf{display:inline-flex;gap:6px;align-items:center;margin-left:4px}
 .addf .inp{width:150px;min-height:36px;padding:6px 10px}
 @media(max-width:820px){.main.full .chat{height:calc(100dvh - 110px)}}
+/* ================= NEXUS · KERN-Ebene ================= */
+:root{
+  --bg:light-dark(#f3f4f7,#131525);
+  --panel:light-dark(#ffffff,#1d2034);
+  --card:light-dark(#ffffff,#1d2034);
+  --card2:light-dark(#f3f4f7,#252940);
+  --hover:light-dark(#eff3fa,#252940);
+  --line:light-dark(#dfe1ea,#353a57);
+  --line2:light-dark(#8187a7,#5b6185);
+  --ink:light-dark(#1d2034,#f3f4f7);
+  --ink2:light-dark(#454b6b,#c0c3d5);
+  --ink3:light-dark(#5b6185,#8187a7);
+  --accent:light-dark(#2044aa,#97afe1);
+  --accent-ink:light-dark(#ffffff,#131525);
+  --accent-hover:light-dark(#092797,#b9c9ec);
+  --accent-soft:light-dark(#e5ebf7,#1f2a55);
+  --ok:light-dark(#00745a,#4fc4a1);--ok-soft:light-dark(#dcf3ec,#10352c);
+  --bad:light-dark(#c3002a,#ff8a8a);--bad-soft:light-dark(#fbe6e6,#3f1820);
+  --warn:light-dark(#8a4d00,#f0b35e);--warn-soft:light-dark(#fbeccf,#3b2a10);
+  --mathe:#2044aa;--deutsch:#a3172d;--englisch:#6a2a9c;--biologie:#00694f;--sonstiges:#5b6185;
+  --teal:#1d2034;--orange:#2044aa;
+  --r:8px;--r2:4px;
+  --shadow:none;--shadow2:light-dark(0 4px 16px rgba(29,32,52,.10),0 4px 16px rgba(0,0,0,.4));
+  --tile:var(--card);--tile-shadow:none;
+}
+body{font-family:"Fira Sans","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.5;letter-spacing:0}
+h1,h2,h3{font-family:"Fira Sans","Segoe UI",system-ui,sans-serif;font-weight:600;letter-spacing:0}
+b,strong{font-weight:600}
+:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px!important;box-shadow:0 0 0 2px var(--card)!important}
+a{color:var(--accent)}
+
+/* Rahmen */
+.rail{background:var(--card);border-right:1px solid var(--line)}
+.rail a{border-radius:4px;font-weight:500;color:var(--ink2)}
+.rail a:hover{background:var(--hover)}
+.rail a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.rail a.on::before{left:-4px;top:6px;bottom:6px;width:4px;border-radius:0}
+.topbar{background:var(--card);backdrop-filter:none;border-bottom:1px solid var(--line)}
+.crumb{font-weight:600}
+.search input{border-radius:4px;border:1px solid var(--line2);background:var(--card);font-size:16px;min-height:44px}
+.search input:focus{border-color:var(--accent);box-shadow:none}
+.mobile-nav a{border-radius:4px!important}
+.mobile-nav a.on{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important}
+
+/* Bedienelemente */
+.btn{border-radius:4px;font-weight:600;min-height:44px;background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+.btn:hover{background:var(--accent-soft)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.ghost{background:transparent;border:2px solid var(--line2);color:var(--ink)}
+.btn.ghost:hover{background:var(--hover);border-color:var(--ink2)}
+.btn.flat{background:transparent;border-color:transparent;color:var(--ink2)}
+.btn.flat:hover{background:var(--hover);color:var(--ink)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:var(--card);border-color:var(--bad);color:var(--bad)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:active{transform:none}
+.inp{border-radius:4px;border:1px solid var(--line2);font-size:16px}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.fld > span{font-weight:600;font-size:15px}
+.chip{border-radius:4px;font-weight:600;font-size:12.5px;padding:2px 8px}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.acc{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.seg2{border-radius:4px;padding:2px;background:var(--card2)}
+.seg2 button{border-radius:3px;font-weight:500;font-size:15px;color:var(--ink2)}
+.seg2 button.on{background:var(--card);color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+.sec-h .tabs button{font-weight:500}
+.sec-h .tabs button.on{color:var(--accent);border-color:var(--accent);font-weight:600}
+
+/* Flächen */
+.card,.kpi{border-radius:8px;box-shadow:none}
+.li{border-radius:4px}
+.page-h .ai{width:40px;height:40px}
+.page-h h1{font-size:clamp(26px,3vw,32px)}
+.hello h1{font-size:clamp(26px,3.2vw,34px);font-weight:600}
+.app .tile{width:72px;height:72px;border-radius:8px;border:1px solid var(--line);box-shadow:none}
+.app:hover .tile{transform:none;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.app .tile .ai{width:40px;height:40px}
+.app{font-weight:500}
+.cr .thumb{border-radius:8px;background:var(--card)}
+.cr:hover .thumb{background:var(--hover);border-color:var(--accent)}
+.cr .paper{border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.cr .paper .bar{height:8px;background:var(--accent)!important}
+.login-card{border-radius:8px;backdrop-filter:none;background:var(--card)}
+.login-side{background:var(--accent);color:#fff;border-left:0}
+.login-side *{color:inherit}
+.modal-in,.m-box,.sheet{border-radius:8px!important}
+#toast{border-radius:4px!important}
+
+/* Kurse: Einband wie ein Fachbuch, ohne verspielte Blätter */
+.cov-art .pg{display:none!important}
+.cov-face{border-radius:4px!important;box-shadow:inset 6px 0 0 rgba(0,0,0,.18)!important}
+
+/* Bilder in Aufgaben */
+.pic{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:22px;line-height:1}
+.pic .sh{display:inline-grid;width:30px;height:30px}.pic .sh svg{width:100%;height:100%}
+.pic .sh.dot{width:24px;height:24px}.pic .gap{display:inline-block;width:14px}
+.pic .pt{font-weight:700;color:var(--ink2);padding:0 4px}
+.ws-hi{font-size:16px;font-weight:500;color:var(--ink2);margin:0 0 10px}
+.kid-hi,.mascot,.bubble{display:none!important}
+.confetti{display:none!important}
+.sh.in{display:inline-grid;width:1.05em;height:1.05em;vertical-align:-.15em;margin:0 .06em}
+.sh.in svg{width:100%;height:100%}
