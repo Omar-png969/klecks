@@ -1501,7 +1501,7 @@ function vStart(){
   const ev = events().filter(e=>{ const n = diffDays(e.date); return n>=0 && n<=21 && !e.done; }).sort((a,c)=>String(a.date).localeCompare(String(c.date))).slice(0,6);
   const rem = reminders();
   const KIND = {hw:['Abgabe','assignment'], exam:['Klausur','quiz'], termin:['Termin','event'], stunde:['Stunde','school']};
-  const apps = '<section class="st-panel"><div class="st-apps">'+appsFor().map(a=>'<a class="st-app" href="#'+a.id+'"><span class="st-tile">'+appIcon(a.id)+(b[a.id]?'<span class="st-cnt">'+b[a.id]+'</span>':'')+'</span><span class="st-an">'+esc(a.name)+'</span></a>').join('')+'</div></section>';
+  const apps = '<section class="st-panel"><div class="st-apps">'+appsFor().map(a=>'<a class="st-app" href="#'+a.id+'"><span class="st-tile" style="--tile:'+(ACC[a.id]||'#1A73E8')+'">'+appIcon(a.id)+(b[a.id]?'<span class="st-cnt">'+b[a.id]+'</span>':'')+'</span><span class="st-an">'+esc(a.name)+'</span></a>').join('')+'</div></section>';
   const anst = ev.length ? '<div class="w-list">'+ev.map(e=>{ const k = KIND[e.kind]||['Eintrag','event']; const d = parse(e.date); return '<a class="w-li" href="#'+(e.link==='termin'?'kalender':e.link)+'"><span class="w-date"><b>'+d.getDate()+'</b><small>'+['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][d.getMonth()]+'</small></span><span class="w-tx"><b>'+esc(e.title)+'</b><small>'+k[0]+(e.sub?' · '+esc(short(e.sub,40)):'')+'</small></span>'+(diffDays(e.date)<=1?'<span class="w-due">'+rel(e.date)+'</span>':'')+'</a>'; }).join('')+'</div>' : '<p class="w-empty">Nichts in den nächsten drei Wochen.</p>';
   let widgets = '';
   if(!t){
@@ -1932,7 +1932,7 @@ document.addEventListener('change', e => { if(e.target.dataset?.a==='pwToggle'){
    Zentrierte Spalte · gruppierte Karten · Zeilen mit Symbol, Titel, Text, Aktion
    ===================================================================== */
 const UI = {
-  head: (app, title, sub, actions='') => '<header class="u-head">'+(app?'<span class="u-hic">'+appIcon(app)+'</span>':'')+'<div class="u-ht"><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(actions?'<div class="u-hact">'+actions+'</div>':'')+'</header>',
+  head: (app, title, sub, actions='') => '<header class="u-head">'+(app?'<span class="u-hic" style="--tile:'+(ACC[app]||'#1A73E8')+'">'+appIcon(app)+'</span>':'')+'<div class="u-ht"><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(actions?'<div class="u-hact">'+actions+'</div>':'')+'</header>',
   card: (title, body, opt={}) => '<section class="u-card'+(opt.cls?' '+opt.cls:'')+'">'+(title?'<div class="u-ch"><div><h2>'+title+'</h2>'+(opt.sub?'<p>'+opt.sub+'</p>':'')+'</div>'+(opt.act||'')+'</div>':'')+body+'</section>',
   row: (o) => { const tag = o.href ? 'a' : (o.a ? 'button' : 'div'); const attrs = o.href ? ' href="#'+o.href+'"' : (o.a ? ' type="button" data-a="'+o.a+'"'+Object.entries(o.data||{}).map(([k,v])=>' data-'+k+'="'+esc(v)+'"').join('') : '');
     return '<'+tag+' class="u-row'+(o.cls?' '+o.cls:'')+((o.href||o.a)?' hit':'')+'"'+attrs+'>'+(o.lead||'')+'<span class="u-rt"><b>'+o.title+'</b>'+(o.sub?'<small>'+o.sub+'</small>':'')+(o.extra||'')+'</span>'+(o.trail!==undefined?o.trail:((o.href||o.a)?mi('chevron_right','u-chev'):''))+'</'+tag+'>'; },
@@ -2316,7 +2316,7 @@ function render(){
   const who = isTeacher() ? {name:set().teacherName||'Lehrkraft', color:'#1D4ED8'} : me();
   const activeSearch = document.activeElement?.id==='q';
   S.chat.focus = document.activeElement?.id==='chat-in';
-  const rail = [{id:'start', name:'Start'}, ...appsFor()].map(a=>'<a href="#'+a.id+'" class="rl-i'+(S.route===a.id?' on':'')+'" '+(S.route===a.id?'aria-current="page"':'')+' title="'+esc(a.name)+'"><span class="rl-ic">'+appIcon(a.id)+(b[a.id]?'<span class="rl-b">'+b[a.id]+'</span>':'')+'</span><span class="rl-l">'+esc(a.id==='kursmappe'?'Unterricht':a.id==='schueler'?'Klassen':a.name)+'</span></a>').join('');
+  const rail = [{id:'start', name:'Start'}, ...appsFor()].map(a=>'<a href="#'+a.id+'" class="rl-i'+(S.route===a.id?' on':'')+'" '+(S.route===a.id?'aria-current="page"':'')+' title="'+esc(a.name)+'"><span class="rl-ic" style="--tile:'+(ACC[a.id]||'#1A73E8')+'">'+appIcon(a.id)+(b[a.id]?'<span class="rl-b">'+b[a.id]+'</span>':'')+'</span><span class="rl-l">'+esc(a.id==='kursmappe'?'Unterricht':a.id==='schueler'?'Klassen':a.name)+'</span></a>').join('');
   app.innerHTML =
   '<div class="nx2'+(S.ui.drawer?' drawer':'')+'">'+
     '<header class="tb"><button class="nx-ib tb-burger" data-a="drawer" aria-label="Menü">'+mi('menu')+'</button><a class="tb-brand" href="#start">'+logo(34)+'<span>Nexus</span></a>'+
@@ -2412,7 +2412,7 @@ function vStart(){
   const ev = events().filter(e=>{ const n = diffDays(e.date); return n>=0 && n<=21 && !e.done; }).sort((a,c)=>String(a.date).localeCompare(String(c.date))).slice(0,5);
   const KIND = {hw:'Abgabe', exam:'Klausur', termin:'Termin', stunde:'Stunde'};
   const anst = ev.length ? ev.map(e=>UI.row({href:e.link==='termin'?'kalender':e.link==='aufgaben'?'kursmappe':e.link, lead:UI.date(e.date), title:esc(e.title.replace(/^Abgabe: /,'')), sub:KIND[e.kind]||'', trail:(diffDays(e.date)<=1?UI.badge(rel(e.date),'bad'):'')+mi('chevron_right','u-chev')})).join('') : UI.empty('event','Nichts in den nächsten drei Wochen');
-  const apps = '<section class="st-panel"><div class="st-apps">'+appsFor().map(a=>'<a class="st-app" href="#'+a.id+'"><span class="st-tile">'+appIcon(a.id)+(b[a.id]?'<span class="st-cnt">'+b[a.id]+'</span>':'')+'</span><span class="st-an">'+esc(a.name)+'</span></a>').join('')+'</div></section>';
+  const apps = '<section class="st-panel"><div class="st-apps">'+appsFor().map(a=>'<a class="st-app" href="#'+a.id+'"><span class="st-tile" style="--tile:'+(ACC[a.id]||'#1A73E8')+'">'+appIcon(a.id)+(b[a.id]?'<span class="st-cnt">'+b[a.id]+'</span>':'')+'</span><span class="st-an">'+esc(a.name)+'</span></a>').join('')+'</div></section>';
   const metric = (label, value, extra='') => '<div class="ov2-m"><span class="ov2-l">'+label+'</span><span class="ov2-v">'+value+'</span>'+extra+'</div>';
   let body = '';
   if(t){
@@ -2723,6 +2723,64 @@ A.glL = el => { S.ui.glL = el.dataset.l; render(); };
 document.addEventListener('input', e => { if(e.target.id==='gl-q'){ S.ui.glQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('gl-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
 
 { const _view = view; view = function(){ if(S.route==='forum') return vForum(); if(S.route==='umfragen') return vUmfragen(); if(S.route==='glossar') return vGlossar(); return _view(); }; }
+
+
+/* ---------- Arbeitsblätter: Bibliothek der Lehrkraft (sortiert, zuweisen, anhängen) ---------- */
+{ for(const id of ['forum','umfragen','glossar']){ const i = APPS.findIndex(a=>a.id===id); if(i>=0) APPS.splice(i,1); }
+  const i = APPS.findIndex(a=>a.id==='dateien'); APPS.splice(i, 0, {id:'blaetter', name:'Arbeitsblätter', d:'Deine Arbeitsblätter sortiert', teacher:true, g:'Ablage'});
+  Object.assign(ALIAS, {glossar:'blaetter', forum:'nachrichten', umfragen:'nachrichten'}); }
+LI.blaetter = '<path d="M8 3h8l4 4v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M16 3v4h4"/><path d="M4.5 7v13a1 1 0 0 0 1 1h10"/><path class="a" d="M10 11h6M10 14h4"/>';
+const libItems = () => (data('board')||[]).filter(b=>b.type==='blatt').sort((a,b)=>String(a.thema||'').localeCompare(String(b.thema||''),'de') || a.title.localeCompare(b.title,'de'));
+A.blattNew = () => { if(!isTeacher()) return; openM('blatt', {title:'', fach:S.ui.libF&&S.ui.libF!=='alle'?S.ui.libF:'Mathe', klasse:'', thema:'', note:'', files:[]}); };
+A.blattEdit = el => { const b = byId('board', el.dataset.id); openM('blatt', {...b, files:[...(b.files||[])]}); };
+M.blatt = d => ({ title: d.id?'Arbeitsblatt bearbeiten':'Arbeitsblatt hinzufügen',
+  body: fld('Titel', inp('title', d.title, 'autofocus placeholder="z. B. Nominalisierung – Übungsblatt 1"'))+
+    fld('Fach', segF('fach', d.fach, FAECHER))+
+    '<div class="two">'+fld('Thema / Ordner', inp('thema', d.thema, 'placeholder="z. B. Groß- und Kleinschreibung" list="lib-themen"')+'<datalist id="lib-themen">'+[...new Set(libItems().map(x=>x.thema).filter(Boolean))].map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist>')+fld('Klasse', inp('klasse', d.klasse, 'placeholder="z. B. 5"'))+'</div>'+
+    fld('Notiz (nur für dich)', ta('note', d.note, 'rows="2" placeholder="z. B. Lösungen auf Seite 2"'))+
+    fld('Dateien', filesEd(d), 'PDF, Bild oder Word-Datei'),
+  foot:(d.id?'<button class="btn ghost" data-a="blattDel">Löschen</button><span class="sp"></span>':'')+'<button class="btn ghost" data-a="closeM">Abbrechen</button><button class="btn primary" data-a="blattSave">Speichern</button>' });
+A.blattSave = async () => { const d = S.m.d; if(!String(d.title||'').trim()) return toast('Bitte einen Titel eingeben.'); if(!(d.files||[]).length) return toast('Bitte mindestens eine Datei anhängen.');
+  if(await save('board', d.id||uid(), {type:'blatt', title:d.title.trim(), fach:d.fach||'', thema:String(d.thema||'').trim(), klasse:String(d.klasse||'').trim(), note:String(d.note||'').trim(), files:d.files, studentIds:[], at:d.at||Date.now(), used:d.used||0})){ closeM(); toast('Gespeichert'); } };
+A.blattDel = () => { const id = S.m.d.id, t = S.m.d.title; openM('confirm', {title:'Arbeitsblatt löschen?', text:'„'+t+'“ wird aus deiner Bibliothek entfernt. Bereits zugewiesene Hausaufgaben behalten die Datei.', yes:'Löschen', onYes: async () => { if(await del('board', id)) toast('Gelöscht'); }}); };
+const bumpUse = async id => { const b = byId('board', id); if(b) await save('board', id, {...strip(b), used:(b.used||0)+1, lastUsed:Date.now()}); };
+A.blattAssign = el => { const b = byId('board', el.dataset.id); bumpUse(b.id); openM('hw', {fach:b.fach||'', studentIds:[], text:b.title, texts:{}, per:false, due:addDays(today(),7), files:[...(b.files||[])]}); };
+A.blattLesson = el => { const b = byId('board', el.dataset.id); bumpUse(b.id); openM('entry', {date:today(), faecher:b.fach?[b.fach]:[], studentIds:[], thema:b.thema||b.title, inhalt:'', files:[...(b.files||[])], attendance:{}, hwOn:false, hwPer:false, hwText:'', hwTexts:{}, hwDue:addDays(today(),7), oldHw:[]}); };
+A.libF = el => { S.ui.libF = el.dataset.f; render(); };
+A.libOpen = el => { const b = byId('board', el.dataset.id); const f = (b.files||[])[0]; if(f) A.openFile({dataset:{p:f.path||''}, preventDefault(){}}); };
+function vBlaetter(){
+  if(!isTeacher()) return '<div class="u-page">'+UI.empty('lock','Nur für Lehrkräfte')+'</div>';
+  const q = (S.ui.libQ||'').toLowerCase(), F = S.ui.libF||'alle'; let list = libItems();
+  const fs = FAECHER.filter(f=>list.some(x=>x.fach===f)).concat([...new Set(list.map(x=>x.fach).filter(f=>f&&!FAECHER.includes(f)))]);
+  if(F!=='alle') list = list.filter(x=>x.fach===F); if(q) list = list.filter(x=>(x.title+' '+x.thema+' '+x.klasse+' '+(x.files||[]).map(f=>f.name).join(' ')).toLowerCase().includes(q));
+  const groupsBy = {}; list.forEach(x=>{ (groupsBy[(x.fach||'Ohne Fach')+'||'+(x.thema||'Ohne Thema')] ||= []).push(x); });
+  const cols = [{t:'Name',w:'minmax(0,2.4fr)'},{t:'Klasse',w:'80px'},{t:'Dateien',w:'minmax(0,1.6fr)'},{t:'Verwendet',w:'100px'},{t:'',w:'230px'}];
+  const row = x => DR([{cls:'dt-n', h:ficon('description', fColor(x.fach))+'<b>'+esc(x.title)+'</b>'}, esc(x.klasse||'–'), '<span class="lib-f">'+fileLinks(x.files)+'</span>', '<span class="muted">'+(x.used?x.used+'×':'–')+'</span>',
+    {cls:'lib-a', h:'<button class="nx-btn outlined sm" data-a="blattAssign" data-id="'+esc(x.id)+'">'+mi('assignment','sm')+'Zuweisen</button><button class="nx-btn outlined sm" data-a="blattLesson" data-id="'+esc(x.id)+'">'+mi('add','sm')+'Stunde</button><button class="nx-ib" data-a="blattEdit" data-id="'+esc(x.id)+'" aria-label="Bearbeiten">'+mi('edit')+'</button>'}]);
+  const secs = Object.entries(groupsBy).sort((a,b)=>a[0].localeCompare(b[0],'de')).map(([k,xs])=>{ const [f,t] = k.split('||'); return DSEC('<span class="lib-dot" style="background:'+fColor(f)+'"></span>'+esc(f)+' <span class="lib-sep">/</span> '+esc(t)+' <span class="ds-hint">'+xs.length+'</span>', DT(cols, xs.map(row))); }).join('');
+  return '<div class="u-page">'+UI.head('blaetter','Arbeitsblätter','Deine Arbeitsblätter nach Fach und Thema – direkt als Hausaufgabe zuweisen oder an eine Stunde anhängen.','<button class="nx-btn filled" data-a="blattNew">'+mi('upload_file','sm')+'Arbeitsblatt hinzufügen</button>')+
+    '<div class="km-bar"><div class="u-tbsearch">'+mi('search','sm')+'<input id="lib-q" value="'+esc(S.ui.libQ||'')+'" placeholder="Arbeitsblätter durchsuchen"></div><div class="km-fs">'+['alle',...fs].map(f=>'<button class="'+(F===f?'on':'')+'" data-a="libF" data-f="'+esc(f)+'">'+(f==='alle'?'Alle':esc(f))+'</button>').join('')+'</div></div>'+
+    (secs || DSEC('Bibliothek', '<div class="dt-e">'+(q||F!=='alle'?'Nichts gefunden.':'Noch keine Arbeitsblätter. Lade dein erstes hoch – danach kannst du es mit einem Klick zuweisen oder an eine Stunde anhängen.')+'</div>'))+'</div>';
+}
+document.addEventListener('input', e => { if(e.target.id==='lib-q'){ S.ui.libQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('lib-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
+{ const _v = view; view = function(){ return S.route==='blaetter' ? vBlaetter() : _v(); }; }
+/* In Stunde/Hausaufgabe: aus der Bibliothek anhängen */
+{ const _fe = filesEd; filesEd = function(d){ const base = _fe(d); if(!isTeacher() || !S.m || !['entry','hw'].includes(S.m.type)) return base;
+  const items = libItems(); if(!items.length) return base;
+  const q = (d.libQ||'').toLowerCase(); const list = items.filter(x=>!q || (x.title+' '+x.thema+' '+x.fach).toLowerCase().includes(q)).slice(0,8);
+  const has = p => (d.files||[]).some(f=>f.path===p);
+  return base+'<div class="lib-pick"><button type="button" class="nx-btn outlined sm" data-a="libToggle">'+mi('description','sm')+(d.libOn?'Bibliothek schließen':'Aus Arbeitsblättern anhängen')+'</button>'+
+    (d.libOn?'<div class="lib-pl"><input class="inp" data-k="libQ" value="'+esc(d.libQ||'')+'" placeholder="Arbeitsblatt suchen">'+list.map(x=>{ const on = (x.files||[]).every(f=>has(f.path)); return '<button type="button" class="lib-o'+(on?' on':'')+'" data-a="libAdd" data-id="'+esc(x.id)+'"><span class="lib-dot" style="background:'+fColor(x.fach)+'"></span><span><b>'+esc(x.title)+'</b><small>'+esc([x.fach,x.thema,x.klasse?'Kl. '+x.klasse:''].filter(Boolean).join(' · '))+'</small></span>'+mi(on?'check':'add','sm')+'</button>'; }).join('')+'</div>':'')+'</div>'; }; }
+A.libToggle = () => { S.m.d.libOn = !S.m.d.libOn; rerenderM(); };
+A.libAdd = el => { const b = byId('board', el.dataset.id); const d = S.m.d; d.files ||= []; const all = (b.files||[]).every(f=>d.files.some(x=>x.path===f.path));
+  if(all) d.files = d.files.filter(x=>!(b.files||[]).some(f=>f.path===x.path)); else { (b.files||[]).forEach(f=>{ if(!d.files.some(x=>x.path===f.path)) d.files.push({...f}); }); bumpUse(b.id); }
+  rerenderM(); };
+
+
+/* ---------- Etwas Farbe: jede App hat ihren eigenen Akzent ---------- */
+const ACC = {start:'#1A73E8', kurse:'#1A73E8', kursmappe:'#E37400', klausuren:'#D93025', fortschritt:'#9334E6', kalender:'#129EAF', nachrichten:'#1E8E3E', blaetter:'#D01884', dateien:'#F29900', dokumente:'#1967D2', schueler:'#5F6368', aufgaben:'#1E8E3E', einstellungen:'#5F6368'};
+function appIcon(k){ return '<svg class="ai app-ic lic" style="--acc:'+(ACC[k]||'#1A73E8')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(LI[k]||LI.start)+'</svg>'; }
+document.addEventListener('input', e => { if(e.target.dataset?.k==='libQ' && S.m){ S.m.d.libQ = e.target.value; const pos = e.target.selectionStart; rerenderM(); const n = document.querySelector('[data-k="libQ"]'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
 
 boot();
 })();

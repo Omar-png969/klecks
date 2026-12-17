@@ -1474,3 +1474,24 @@ html{font-size:14px}
 .gav{display:block;width:40px;height:40px;border-radius:50%;background:light-dark(#E8EAED,#3C4043);position:relative;flex:none}
 .gav::after{content:"";position:absolute;inset:0;background:light-dark(#9AA0A6,#80868B);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='15' cy='15' r='5.2'/%3E%3Cpath d='M5 31c0-5.6 4.5-9.4 10-9.4s10 3.8 10 9.4z'/%3E%3Ccircle cx='26' cy='16.5' r='4.4'/%3E%3Cpath d='M23.4 22.6c.9-.2 1.7-.3 2.6-.3 4.7 0 8.5 3.3 8.5 8.2v.5h-7.3c-.2-3.4-1.6-6.3-3.8-8.4z'/%3E%3C/svg%3E") center/100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='15' cy='15' r='5.2'/%3E%3Cpath d='M5 31c0-5.6 4.5-9.4 10-9.4s10 3.8 10 9.4z'/%3E%3Ccircle cx='26' cy='16.5' r='4.4'/%3E%3Cpath d='M23.4 22.6c.9-.2 1.7-.3 2.6-.3 4.7 0 8.5 3.3 8.5 8.2v.5h-7.3c-.2-3.4-1.6-6.3-3.8-8.4z'/%3E%3C/svg%3E") center/100% no-repeat}
 .sf.r-dokumente{overflow:auto!important}
+/* Akzentfarben je App */
+.ai.lic .a{stroke:var(--acc,var(--md-primary))!important}
+.ai.lic .af{fill:var(--acc,var(--md-primary))!important}
+.st-tile:has(.ai.lic){background:color-mix(in srgb,var(--tile,#1A73E8) 9%,var(--md-surface))!important;border-color:transparent!important}
+.st-app:hover .st-tile{border-color:transparent!important;filter:brightness(.97)}
+.u-hic{border-color:transparent!important}
+.u-hic{background:color-mix(in srgb,var(--tile,#1A73E8) 9%,var(--md-surface))!important}
+.rl-i.on .rl-ic{background:color-mix(in srgb,var(--tile,#1A73E8) 14%,transparent)!important}
+.rl-i.on .ai.lic{color:var(--tile,#1A73E8)!important}
+.rl-i.on{color:var(--md-on)!important}
+.lib-f{display:flex;gap:4px 12px;flex-wrap:nowrap;overflow:hidden}
+.lib-a{justify-content:flex-end;gap:6px!important;overflow:visible!important}
+.lib-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.lib-sep{color:var(--md-on-var);font-weight:400;margin:0 4px}
+.ds-h h2 .ds-hint{margin-left:6px}
+.lib-pick{margin-top:8px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.lib-pl{width:100%;border:1px solid var(--md-outline-var);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px;background:var(--md-surface)}
+.lib-pl .inp{margin-bottom:6px}
+.lib-o{display:flex;align-items:center;gap:8px;padding:8px 10px;border:0;border-radius:6px;background:none;text-align:left;cursor:pointer;color:var(--md-on)}
+.lib-o:hover{background:var(--md-hover)}.lib-o.on{background:var(--md-sec-c)}
+.lib-o > span:nth-child(2){flex:1;display:flex;flex-direction:column}.lib-o b{font-weight:500;font-size:13.5px}.lib-o small{font-size:12px;color:var(--md-on-var)}
