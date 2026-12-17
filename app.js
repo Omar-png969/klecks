@@ -2336,7 +2336,7 @@ function render(){
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
     '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
-    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt'].includes(S.route)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
+    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt','dateien'].includes(S.route)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
     (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
   '</div>';
   if(activeSearch){ const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -3189,6 +3189,17 @@ function vFortschrittG(){
   return '<div class="chat gc gfp">'+left+main+'</div>';
 }
 vFortschritt = vFortschrittG;
+
+
+/* ---------- Dateien im Google-Aufbau (wie Google Drive) ---------- */
+{ const _vd = vDateien; vDateien = function(){ const t = isTeacher(); const dv = S.ui.dv;
+  let html = _vd(); html = html.replace(/<div class="dv-tabs"[\s\S]*?<\/div>/, '');
+  const items = [['ablage','Meine Ablage','folder'],['freigegeben', t?'Geteilt':'Für mich freigegeben','group'],...(t?[['unterricht','Aus dem Unterricht','school']]:[]),['zuletzt','Zuletzt verwendet','schedule'],['markiert','Markiert','star'],['papierkorb','Papierkorb','delete']];
+  const mine = drive().filter(x=>!x.trashed && x.kind!=='folder' && isMine(x)); const used = mine.reduce((a,x)=>a+(x.size||0),0);
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Dateien</h1></div><div class="gcal-cr"><button class="gcal-new" data-a="newMenu">'+mi('add')+'<span>Neu</span></button></div><div class="gc-ls">'+
+    items.map(([k,n,i])=>'<button class="gc-i gdv-n'+(dv.sec===k?' on':'')+'" data-a="dvSec" data-s="'+k+'">'+mi(i)+'<span class="gc-t"><span class="gc-n"><b>'+n+'</b></span></span></button>').join('')+
+    '<div class="gdv-st">'+mi('cloud','sm')+'<span>'+mine.length+' Datei'+(mine.length===1?'':'en')+' · '+fsize(used)+'</span></div></div></aside>';
+  return '<div class="chat gc gdv">'+left+'<section class="gc-m"><div class="gx-b gdv-b">'+html+'</div></section></div>'; }; }
 
 boot();
 })();
