@@ -2178,10 +2178,10 @@ function mountUserTable(){ const el = document.getElementById('tb-user'); if(!el
     return { id:s.id, name:s.name, user:s.username||'', klasse:s.klasse||'', gruppe:g?.name||'', gid:g?.id||'', faecher:(s.faecher||[]).join(', '), offen:h.open, schnitt:gr.length?+(gr.reduce((a,b)=>a+b,0)/gr.length).toFixed(1):null, aktiv:lastActive(s.id)||'' }; });
   userTbl = new Tabulator(el, { data:rows, layout:'fitColumns', responsiveLayout:'collapse', selectableRows:true, placeholder:'Noch keine Benutzer – lege oben den ersten an.',
     columns:[ {formatter:'rowSelection', titleFormatter:'rowSelection', hozAlign:'center', headerSort:false, width:44, cellClick:(e,c)=>c.getRow().toggleSelect()},
-      {title:'Name', field:'name', minWidth:170, formatter:c=>{ const s = byId('students',c.getRow().getData().id); return '<span class="tb-name">'+ava(s,'xs')+'<b>'+esc(c.getValue())+'</b></span>'; }},
+      {title:'Name', field:'name', minWidth:150, formatter:c=>{ const s = byId('students',c.getRow().getData().id); return '<span class="tb-name">'+ava(s,'xs')+'<b>'+esc(c.getValue())+'</b></span>'; }},
       {title:'Benutzername', field:'user', minWidth:120, formatter:c=>c.getValue()?esc(c.getValue()):'<span class="u-badge bad">kein Zugang</span>'},
-      {title:'Rolle', field:'rolle', width:100, formatter:()=>'Schüler'}, {title:'Klasse', field:'klasse', width:85, hozAlign:'center'}, {title:'Lerngruppe', field:'gruppe', minWidth:120},
-      {title:'Fächer', field:'faecher', minWidth:140}, {title:'Offen', field:'offen', width:80, hozAlign:'right'},
+      {title:'Klasse', field:'klasse', width:85, hozAlign:'center'}, {title:'Lerngruppe', field:'gruppe', minWidth:120},
+      {title:'Fächer', field:'faecher', minWidth:110}, {title:'Offen', field:'offen', width:80, hozAlign:'right'},
       {title:'Schnitt', field:'schnitt', width:90, hozAlign:'center', formatter:c=>c.getValue()==null?'–':fmtN(c.getValue())},
       {title:'Status', field:'user', width:100, formatter:c=>c.getValue()?'<span class="u-badge ok">Aktiv</span>':'<span class="u-badge">Ohne Login</span>'} ] });
   userTbl.on('rowClick', (e,row)=>{ if(e.target.closest('.tabulator-cell[tabulator-field=""]') || e.target.type==='checkbox') return; S.ui.user = row.getData().id; render(); window.scrollTo(0,0); });
@@ -2336,7 +2336,7 @@ function render(){
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
     '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
-    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt','dateien'].includes(S.route)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
+    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt','dateien','dokumente','schueler'].includes(S.route)&&!(S.route==='dokumente'&&S.ui.doc)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
     (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
   '</div>';
   if(activeSearch){ const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -3211,6 +3211,29 @@ function decorateForm(){ const pv = document.querySelector('#modal .pv'); if(!pv
   const first = pv.querySelector('.pv-in input.inp[data-k], .pv-in textarea.inp[data-k]'); if(first && /title|thema|frage/.test(first.dataset.k||'') && !first.closest('.two')) first.closest('.fld')?.classList.add('g-title');
 }
 { const _rm = renderM; renderM = function(){ _rm(); decorateForm(); }; for(const k in _rm) renderM[k] = _rm[k]; }
+
+
+/* ---------- Dokumente und Klassen im Google-Aufbau ---------- */
+A.docOwnSet = el => { S.ui.docOwn = el.dataset.v; render(); };
+{ const _vdo = vDokumente; vDokumente = function(){ if(S.ui.doc && dItem(S.ui.doc)) return _vdo();
+  const t = isTeacher(); const own = S.ui.docOwn||'alle';
+  const docs = drive().filter(x=>x.kind==='doc' && !x.trashed && (isMine(x) || (x.shared||[]).includes(S.session?.id)));
+  const nav = [['alle','Alle Dokumente','description', docs.length],['ich', t?'Von mir':'Eigene','person', docs.filter(isMine).length],['andere', t?'Mit mir geteilt':'Von meiner Lehrkraft','group', docs.filter(x=>!isMine(x)).length]];
+  const recent = docs.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,6);
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Dokumente</h1></div>'+(t?'<div class="gcal-cr"><button class="gcal-new" data-a="docNew" data-t="leer">'+mi('add')+'<span>Neues Dokument</span></button></div>':'')+
+    '<div class="gc-ls">'+nav.map(([k,n,i,c])=>'<button class="gc-i gdv-n'+(own===k?' on':'')+'" data-a="docOwnSet" data-v="'+k+'">'+mi(i)+'<span class="gc-t"><span class="gc-n"><b>'+n+'</b><small>'+c+'</small></span></span></button>').join('')+
+    (recent.length?'<div class="gc-sec">Zuletzt geöffnet</div>'+recent.map(x=>'<button class="gc-i" data-a="docOpen" data-id="'+esc(x.id)+'">'+mif('description','c-doc')+'<span class="gc-t"><span class="gc-n"><b>'+esc(x.name)+'</b></span><span class="gc-p">'+fdate(x.updatedAt)+'</span></span></button>').join(''):'')+'</div></aside>';
+  let html = _vdo();
+  return '<div class="chat gc gdo">'+left+'<section class="gc-m"><div class="gx-b gdo-b">'+html+'</div></section></div>'; }; }
+{ const _vs = vSchueler; vSchueler = function(){ const studs = students(); const q = (S.ui.clQ||'').toLowerCase();
+  const byG = {}; studs.filter(s=>!q || (s.name+' '+(s.username||'')).toLowerCase().includes(q)).forEach(s=>{ const g = groups().find(g=>(g.memberIds||[]).includes(s.id)); (byG[g?g.id:'_'] ||= []).push(s); });
+  const gOrder = groups().map(g=>g.id).filter(id=>byG[id]).concat(byG._?['_']:[]);
+  const list = gOrder.map(gid=>{ const g = byId('groups',gid); return '<div class="gc-sec gcl-sec"><span>'+(g?esc(g.name):'Ohne Lerngruppe')+' · '+byG[gid].length+'</span>'+(g?'<button class="nx-ib" data-a="editGroup" data-id="'+esc(g.id)+'" aria-label="Lerngruppe bearbeiten" title="Lerngruppe bearbeiten">'+mi('edit','sm')+'</button>':'')+'</div>'+
+    byG[gid].map(s=>'<button class="gc-i'+(S.ui.user===s.id?' on':'')+'" data-a="goUser" data-id="'+esc(s.id)+'">'+ava(s)+'<span class="gc-t"><span class="gc-n"><b>'+esc(s.name)+'</b></span><span class="gc-p">'+esc([s.klasse?'Klasse '+s.klasse:'', s.username?'@'+s.username:'kein Zugang'].filter(Boolean).join(' · '))+'</span></span>'+(hwStats(s.id).open?'<span class="gc-b">'+hwStats(s.id).open+'</span>':'')+'</button>').join(''); }).join('');
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Klassen</h1><button class="nx-ib" data-a="newGroup" aria-label="Lerngruppe anlegen" title="Lerngruppe anlegen">'+mi('group_add' in MS?'group_add':'groups')+'</button></div><div class="gcal-cr"><button class="gcal-new" data-a="newStud">'+mi('person_add' in MS?'person_add':'add')+'<span>Schüler anlegen</span></button></div>'+
+    '<label class="gc-s">'+mi('search','sm')+'<input id="cl-q" placeholder="Schüler suchen" value="'+esc(S.ui.clQ||'')+'" autocomplete="off"></label><div class="gc-ls"><button class="gc-i'+(!S.ui.user?' on':'')+'" data-a="userBack"><span class="gc-sys">'+mi('group','sm')+'</span><span class="gc-t"><span class="gc-n"><b>Alle Benutzer</b></span><span class="gc-p">'+studs.length+' Schüler · '+groups().length+' Lerngruppen</span></span></button>'+list+'</div></aside>';
+  return '<div class="chat gc gcl">'+left+'<section class="gc-m"><div class="gx-b gcl-b">'+_vs()+'</div></section></div>'; }; }
+document.addEventListener('input', e => { if(e.target.id==='cl-q'){ S.ui.clQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('cl-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
 
 boot();
 })();

@@ -1794,3 +1794,14 @@ html{font-size:14px}
 @media (max-width:700px){ .pv-in .two{grid-template-columns:1fr} .pv-in .two > .fld.g:nth-child(2){grid-template-columns:40px minmax(0,1fr);column-gap:12px} .pv-in .two > .fld.g:nth-child(2) > .fld-ic{visibility:visible;width:40px} }
 .pv-in .fld > span:not(.fld-ic){font:500 12px var(--nx-font)!important;text-transform:none!important;letter-spacing:.2px!important;color:var(--md-on-var)!important}
 .pv-act .btn.ghost{border:0!important}
+/* Dokumente und Klassen im Google-Aufbau */
+.mn.full .gdo,.mn.full .gcl{height:calc(100vh - 48px)!important}
+.chat.gdo{grid-template-columns:280px minmax(0,1fr)!important}
+.chat.gcl{grid-template-columns:320px minmax(0,1fr)!important}
+.gdo-b,.gcl-b{background:var(--md-bg)!important}
+.gdo-b .dh{margin:-16px -24px 0}
+.gdo .gc-i .c-doc,.gdo .gc-i .mi{flex:none}
+.gcl-sec{display:flex;align-items:center;justify-content:space-between}.gcl-sec .nx-ib{width:28px!important;height:28px!important}
+.gcl .gc-i .ava{width:36px!important;height:36px!important;flex:none}
+.gcl-b .u-page{max-width:none!important}
+@media (max-width:900px){ .chat.gdo,.chat.gcl{grid-template-columns:1fr!important} .gdo .gc-l,.gcl .gc-l{display:none} }
