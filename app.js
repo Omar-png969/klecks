@@ -630,7 +630,7 @@ function vNachrichten(){
       h += '<div class="bub '+(mine?'me':'them')+(lastFrom===m.from?' cont':'')+'">'+(showName?'<div class="b-name" style="color:'+esc(m.from==='teacher'?'#2f6fed':(byId('students',m.from)?.color||'#8b5cf6'))+'">'+esc(who)+'</div>':'')+
         (imgs.length?'<div class="b-imgs">'+imgs.map(f=>'<a href="#" data-a="openFile" data-p="'+esc(f.path)+'"><img class="lazy" data-path="'+esc(f.path)+'" alt="'+esc(f.name)+'"'+(S.chat.urls[f.path]?' src="'+esc(S.chat.urls[f.path].u)+'"':'')+'></a>').join('')+'</div>':'')+
         (docs.length?'<div class="b-files">'+docs.map(f=>{ const [t,col] = ftype(f); return '<a class="file" href="#" data-a="openFile" data-p="'+esc(f.path)+'"><span class="ft" style="background:'+col+'">'+t+'</span><span>'+esc(f.name)+'</span></a>'; }).join('')+'</div>':'')+
-        (m.text?'<div class="b-text">'+linkify(esc(m.text))+'</div>':'')+
+        (m.text?'<div class="b-text">'+linkify(esc(m.text))+'</div>':'')+(m.pollId?pollCard(m.pollId):'')+
         '<div class="b-meta">'+timeOf(m.at||Date.now())+(canDel?' <button class="b-del" data-a="delMsg" data-id="'+esc(m.id)+'" aria-label="Nachricht löschen">'+ic('trash')+'</button>':'')+'</div></div>';
       lastFrom = m.from; return h; }).join('');
     const pend = S.chat.pend[cur]||[];
@@ -639,7 +639,7 @@ function vNachrichten(){
       (pend.length||S.chat.sending?'<div class="c-pend">'+pend.map((f,i)=>{ const [t,col] = ftype(f); return '<span class="file"><span class="ft" style="background:'+col+'">'+t+'</span><span>'+esc(f.name)+'</span><button type="button" class="btn flat sm icon" data-a="rmPend" data-i="'+i+'" aria-label="Entfernen">'+ic('x')+'</button></span>'; }).join('')+(S.chat.sending?'<span class="muted small">Lädt hoch …</span>':'')+'</div>':'')+
       '<div class="c-comp"><label class="btn flat icon" aria-label="Datei anhängen" title="Foto, PDF oder Arbeitsblatt anhängen">'+ic('clip')+'<input type="file" data-a="chatUpload" multiple accept="image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" hidden></label>'+
       '<label class="btn flat icon c-cam" aria-label="Foto aufnehmen" title="Foto aufnehmen"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" data-a="chatUpload" accept="image/*" capture="environment" hidden></label>'+
-      '<textarea id="chat-in" rows="1" placeholder="Nachricht schreiben …" aria-label="Nachricht">'+esc(S.chat.draft[cur]||'')+'</textarea>'+
+      (isTeacher()?'<button class="btn flat icon c-poll" data-a="chatPoll" aria-label="Abstimmung erstellen" title="Abstimmung erstellen">'+mi('ballot' in MS?'ballot':'bar_chart' in MS?'bar_chart':'poll')+'</button>':'')+'<textarea id="chat-in" rows="1" placeholder="Neue Nachricht eingeben" aria-label="Nachricht">'+esc(S.chat.draft[cur]||'')+'</textarea>'+
       '<button class="btn primary icon c-send" data-a="chatSend" aria-label="Senden" '+(S.chat.sending?'disabled':'')+'>'+ic('send')+'</button></div></div>';
   } else conv = '<div class="c-conv c-none"><div class="c-empty">'+appIcon('nachrichten')+'<b>Wähle einen Chat</b><span>'+(isTeacher()?'Schreib einem Kind allein oder der ganzen Gruppe.':'Schreib deiner Lehrkraft oder deiner Gruppe.')+'</span></div></div>';
   return '<div class="chat '+(cur?'open':'')+'">'+listHtml+conv+'</div>';
@@ -2781,6 +2781,26 @@ A.libAdd = el => { const b = byId('board', el.dataset.id); const d = S.m.d; d.fi
 const ACC = {start:'#1A73E8', kurse:'#1A73E8', kursmappe:'#E37400', klausuren:'#D93025', fortschritt:'#9334E6', kalender:'#129EAF', nachrichten:'#1E8E3E', blaetter:'#D01884', dateien:'#F29900', dokumente:'#1967D2', schueler:'#5F6368', aufgaben:'#1E8E3E', einstellungen:'#5F6368'};
 function appIcon(k){ return '<svg class="ai app-ic lic" style="--acc:'+(ACC[k]||'#1A73E8')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(LI[k]||LI.start)+'</svg>'; }
 document.addEventListener('input', e => { if(e.target.dataset?.k==='libQ' && S.m){ S.m.d.libQ = e.target.value; const pos = e.target.selectionStart; rerenderM(); const n = document.querySelector('[data-k="libQ"]'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
+
+
+/* ---------- Nachrichten wie Teams: Abstimmungen direkt im Chat ---------- */
+function pollCard(pid){ const p = byId('board', pid); if(!p) return '<div class="cp cp-gone">Abstimmung wurde entfernt.</div>';
+  const t = isTeacher(); const rs = reactsOf(p.id).filter(r=>r.kind==='vote'); const mine = rs.find(r=>r.from===myId()); const total = rs.length; const show = t || mine || p.closed;
+  return '<div class="cp"><div class="cp-h">'+mi('bar_chart','sm')+'<span>Abstimmung'+(p.anon?' · anonym':'')+(p.closed?' · beendet':'')+'</span></div><b class="cp-q">'+esc(p.title)+'</b>'+
+    (p.opts||[]).map((o,i)=>{ const n = rs.filter(r=>r.opt===i).length, pct = total?Math.round(n/total*100):0; const voters = (!p.anon && t) ? rs.filter(r=>r.opt===i).map(r=>whoName(r.from)).join(', ') : '';
+      return show ? '<div class="po-r'+(mine&&mine.opt===i?' me':'')+'"><div class="po-l"><span>'+esc(o)+(mine&&mine.opt===i?' <small>(deine Wahl)</small>':'')+'</span><b>'+n+'</b></div><div class="po-bar"><i style="width:'+pct+'%"></i></div>'+(voters?'<small class="po-v">'+esc(voters)+'</small>':'')+'</div>'
+        : '<button class="po-o" data-a="vote" data-id="'+esc(p.id)+'" data-i="'+i+'"><span class="po-rad"></span>'+esc(o)+'</button>'; }).join('')+
+    '<div class="cp-f"><span>'+total+' Stimme'+(total===1?'':'n')+'</span>'+(mine&&!p.closed?'<button class="lnk" data-a="unvote" data-id="'+esc(mine.id)+'">Stimme ändern</button>':'')+(t?'<button class="lnk" data-a="boardClose" data-id="'+esc(p.id)+'">'+(p.closed?'Wieder öffnen':'Beenden')+'</button>':'')+'</div></div>'; }
+A.chatPoll = () => { const c = (data('chats')||[]).find(x=>x.id===S.ui.chat); if(!c) return; openM('chatpoll', {chat:c.id, title:'', opts:['',''], anon:false}); };
+M.chatpoll = d => ({ title:'Abstimmung im Chat',
+  body: fld('Frage', inp('title', d.title, 'autofocus placeholder="z. B. Wann passt der nächste Termin?"'))+
+    '<div class="fld"><span>Antwortmöglichkeiten</span>'+(d.opts||[]).map((o,i)=>inp('opts.'+i, o, 'placeholder="Möglichkeit '+(i+1)+'"')).join('')+'<button class="nx-btn outlined sm" data-a="optAdd" style="align-self:flex-start">'+mi('add','sm')+'Möglichkeit hinzufügen</button></div>'+
+    '<label class="toggle"><input type="checkbox" data-k="anon" '+(d.anon?'checked':'')+'> Anonym (Namen werden nicht angezeigt)</label>',
+  foot:'<button class="btn ghost" data-a="closeM">Abbrechen</button><button class="btn primary" data-a="chatPollSend">Senden</button>' });
+A.chatPollSend = async () => { const d = S.m.d; const c = byId('chats', d.chat); const opts = (d.opts||[]).map(o=>String(o).trim()).filter(Boolean);
+  if(!String(d.title||'').trim()) return toast('Bitte eine Frage eingeben.'); if(opts.length<2) return toast('Bitte mindestens zwei Antwortmöglichkeiten eintragen.');
+  const pid = uid(); if(!await save('board', pid, {type:'poll', title:d.title.trim(), opts, anon:!!d.anon, studentIds:c.members||[], chat:c.id, at:Date.now(), closed:false})) return;
+  if(await save('msgs', uid(), {chat:c.id, from:myId(), text:'', pollId:pid, at:Date.now()})){ closeM(); S.chat.stick = true; } };
 
 boot();
 })();

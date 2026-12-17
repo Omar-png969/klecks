@@ -1495,3 +1495,15 @@ html{font-size:14px}
 .lib-o{display:flex;align-items:center;gap:8px;padding:8px 10px;border:0;border-radius:6px;background:none;text-align:left;cursor:pointer;color:var(--md-on)}
 .lib-o:hover{background:var(--md-hover)}.lib-o.on{background:var(--md-sec-c)}
 .lib-o > span:nth-child(2){flex:1;display:flex;flex-direction:column}.lib-o b{font-weight:500;font-size:13.5px}.lib-o small{font-size:12px;color:var(--md-on-var)}
+.btn.icon,.btn.flat.icon,.c-comp .btn{padding:0!important;width:36px!important;min-width:36px}
+.c-comp .btn.primary,.c-comp .btn.c-send{background:none!important;border:0!important;color:var(--md-primary)!important}
+.c-comp .btn.primary:hover{background:var(--md-hover)!important}
+.btn.flat{background:none!important;border:0!important;color:var(--md-on-var)!important}
+.btn.flat:hover{background:var(--md-hover)!important}
+/* Abstimmung im Chat */
+.cp{display:flex;flex-direction:column;gap:8px;min-width:280px;max-width:420px;padding:4px 0}
+.cp-h{display:flex;align-items:center;gap:6px;font:500 12px var(--nx-font);color:var(--md-on-var)}.cp-h .mi{color:var(--md-primary)}
+.cp-q{font:500 14.5px var(--nx-font)}
+.cp .po-o{height:36px;background:var(--md-surface)}
+.cp-f{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--md-on-var);margin-top:2px}
+.cp-gone{color:var(--md-on-var);font-style:italic}
