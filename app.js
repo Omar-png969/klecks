@@ -2336,7 +2336,7 @@ function render(){
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
     '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
-    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe'].includes(S.route)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
+    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt'].includes(S.route)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
     (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
   '</div>';
   if(activeSearch){ const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -3168,6 +3168,27 @@ function vKursmappeG(){
   return '<div class="chat gc gkm">'+left+main+'</div>';
 }
 vKursmappe = vKursmappeG;
+
+
+/* ---------- Fortschritt im Google-Aufbau ---------- */
+function vFortschrittG(){
+  const t = isTeacher();
+  if(!t){ const s = me(); const cs = coursesFor(s); const p = prog(s.id);
+    const left = '<aside class="gc-l"><div class="gc-lh"><h1>Fortschritt</h1></div><div class="gc-ls"><button class="gc-i on"><span class="gc-sys">'+mi('monitoring','sm')+'</span><span class="gc-t"><span class="gc-n"><b>Übersicht</b></span><span class="gc-p">Level '+level(p.xp).lv+' · '+(p.xp||0)+' Punkte</span></span></button>'+
+      '<div class="gc-sec">Meine Kurse · '+cs.length+'</div>'+(cs.length?cs.map(c=>{ const cp = cProg2(c,s.id); const pct = cp.total?Math.round(cp.done/cp.total*100):0; return '<button class="gc-i" data-a="openCourse" data-id="'+esc(c.id)+'">'+ring(pct,36,4)+'<span class="gc-t"><span class="gc-n"><b>'+esc(c.title)+'</b></span><span class="gc-p">'+esc(c.fach||'')+' · '+cp.done+' von '+cp.total+' Blättern</span></span><span class="gc-pc">'+pct+' %</span></button>'; }).join(''):'<p class="gc-hint">Noch keine Kurse.</p>')+'</div></aside>';
+    return '<div class="chat gc gfp">'+left+'<section class="gc-m"><header class="gc-h">'+ava(s)+'<div class="gc-ht"><b>'+esc(s.name)+'</b><small>Dein Lernstand'+(s.klasse?' · Klasse '+esc(s.klasse):'')+'</small></div></header><div class="gx-b">'+progDetail(s)+'</div></section></div>'; }
+  const studs = students(); const q = (S.ui.pgQ||'').toLowerCase();
+  if(!studs.length) return '<div class="chat gc gfp"><aside class="gc-l"><div class="gc-lh"><h1>Fortschritt</h1></div></aside><section class="gc-m gc-none"><div class="gc-empty">'+ill('empty')+'<b>Noch keine Schüler</b><span>Leg unter „Benutzer“ deine Schüler an.</span></div></section></div>';
+  if(!S.ui.pgS || !byId('students', S.ui.pgS)) S.ui.pgS = studs[0].id;
+  const byG = {}; studs.filter(s=>!q || s.name.toLowerCase().includes(q)).forEach(s=>{ const g = groups().find(g=>(g.memberIds||[]).includes(s.id)); (byG[g?g.name:'Ohne Lerngruppe'] ||= []).push(s); });
+  const list = Object.entries(byG).map(([g,ss])=>'<div class="gc-sec">'+esc(g)+' · '+ss.length+'</div>'+ss.map(s=>{ const h = hwStats(s.id); const cs = coursesFor(s); const all = cs.reduce((a,c)=>a+(c.lessons||[]).length,0), dn = cs.reduce((a,c)=>a+cProg2(c,s.id).done,0); const pct = all?Math.round(dn/all*100):0;
+    return '<button class="gc-i'+(s.id===S.ui.pgS?' on':'')+'" data-a="pgSel" data-id="'+esc(s.id)+'">'+ava(s)+'<span class="gc-t"><span class="gc-n"><b>'+esc(s.name)+'</b></span><span class="gc-p">'+pct+' % Kurse · '+(h.open?h.open+' Hausaufgabe'+(h.open>1?'n':'')+' offen':'alles erledigt')+'</span></span>'+ring(pct,28,3.5)+'</button>'; }).join('')).join('');
+  const s = byId('students', S.ui.pgS); const g = groups().find(g=>(g.memberIds||[]).includes(s.id));
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Fortschritt</h1><button class="nx-ib" data-a="tblCsv" data-t="prog" title="Alle als CSV herunterladen" aria-label="Als CSV herunterladen">'+mi('download')+'</button></div><label class="gc-s">'+mi('search','sm')+'<input id="pg-q" placeholder="Schüler suchen" value="'+esc(S.ui.pgQ||'')+'" autocomplete="off"></label><div class="gc-ls">'+(list||'<p class="gc-hint">Kein Treffer.</p>')+'</div></aside>';
+  const main = '<section class="gc-m"><header class="gc-h">'+ava(s)+'<div class="gc-ht"><b>'+esc(s.name)+'</b><small>'+esc([s.klasse?'Klasse '+s.klasse:'', g?.name||'', 'zuletzt aktiv '+agoSafe(lastActive(s.id))].filter(Boolean).join(' · '))+'</small></div><div class="gc-ha"><button class="nx-btn outlined" data-a="msgTo" data-id="'+esc(s.id)+'">'+mi('chat','sm')+'Nachricht</button><button class="nx-btn outlined" data-a="newHwFor" data-id="'+esc(s.id)+'">'+mi('assignment','sm')+'Hausaufgabe</button></div></header><div class="gx-b">'+progDetail(s)+'</div></section>';
+  return '<div class="chat gc gfp">'+left+main+'</div>';
+}
+vFortschritt = vFortschrittG;
 
 boot();
 })();

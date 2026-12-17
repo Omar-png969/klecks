@@ -1737,3 +1737,11 @@ html{font-size:14px}
 .gk-hwt{font-size:14.5px;line-height:22px;color:var(--md-on)}
 .gk-hw .km-act{margin-top:10px}
 @media (max-width:900px){ .chat.gkm{grid-template-columns:1fr!important} }
+.mn.full .gfp{height:calc(100vh - 48px)!important}
+.chat.gfp{grid-template-columns:320px minmax(0,1fr)!important}
+.gfp .gc-i .ava,.gfp .gc-h .ava{width:36px!important;height:36px!important;flex:none}
+.gfp .gc-i .ring{flex:none}
+.gc-pc{font:500 12.5px var(--nx-font);color:var(--md-on-var);flex:none}
+.gfp .gx-b .ov2,.gfp .gx-b .u-card{background:var(--md-surface)!important}
+.sf.r-fortschritt{padding:0!important}
+@media (max-width:900px){ .chat.gfp{grid-template-columns:1fr!important} .gfp .gc-l{max-height:40vh} }
