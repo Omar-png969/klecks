@@ -1342,3 +1342,4 @@ html{font-size:14px}
 .rl-i.on::before{display:none}
 .pv{left:84px!important}
 @media (max-height:700px){ .rl-i{padding:4px 0 3px!important} .rl-ic{height:26px!important} .rl-ic .ai{width:23px!important;height:23px!important} }
+.w-grid2 > .span2 + .u-card:last-child{grid-column:1/-1}

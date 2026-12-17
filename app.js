@@ -2529,5 +2529,14 @@ function vProfil(){
   '</div>';
 }
 
+
+/* ---------- App-Symbole: gleiche Form, Google-Farbpalette ---------- */
+Object.assign(APP_ICON, {
+  start:['#80868B','#5F6368','home'], kurse:['#5E97F6','#1A73E8','school'], kursmappe:['#FDBA3D','#F29900','menu_book'],
+  klausuren:['#F06B5E','#D93025','quiz'], fortschritt:['#B66CF7','#9334E6','monitoring'], kalender:['#3FCCE8','#12A4C4','calendar_month'],
+  nachrichten:['#46B866','#1E8E3E','forum'], dateien:['#FCC934','#F9AB00','folder'], dokumente:['#4C8DF6','#1967D2','description'],
+  schueler:['#7E868C','#5F6368','group'], aufgaben:['#46B866','#1E8E3E','task_alt']
+});
+
 boot();
 })();
