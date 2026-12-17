@@ -2264,5 +2264,41 @@ A.planPlay = el => startLesson(el.dataset.c, Number(el.dataset.i));
   const card = UI.card('Heute für dich', plan || UI.empty('task_alt','Alles erledigt','Keine offenen Hausaufgaben und keine Klausur in Sicht.'), {sub:'Automatisch aus Hausaufgaben, Klausuren und Kursen zusammengestellt'});
   return html.replace('<div class="w-kpis">', '<div class="st-plan">'+card+'</div><div class="w-kpis">'); }; }
 
+
+/* ---------- MEIN UNTERRICHT v2: eine Liste aller Stunden, Hausaufgabe in derselben Zeile ---------- */
+function kmAll(){ const fs = kmFaecher(); const seen = new Set(); const rows = [];
+  fs.forEach(f=>kmTimeline(f).forEach(x=>{ const key = x.kind==='e' ? 'e'+x.e.id : 'h'+x.hws[0].id; if(seen.has(key)) return; seen.add(key); rows.push(x); }));
+  return rows.sort((a,b)=>String(b.date).localeCompare(String(a.date))); }
+function hwStatusHtml(h){ const t = isTeacher();
+  if(t){ const ids = (h.studentIds||[]).filter(id=>byId('students',id)); const done = ids.filter(id=>isDone(h.id,id)).length; const sub = ids.filter(id=>{ const a = stOf(h.id,id)?.abgabe; return a && (a.files?.length||a.text); }).length;
+    return '<button class="km-st" data-a="hwReview" data-id="'+esc(h.id)+'" title="Abgaben und Status">'+(h.abgabe?sub+'/'+ids.length+' abgegeben':done+'/'+ids.length+' erledigt')+'</button>'; }
+  const sid = S.session.id; const st = stOf(h.id,sid)||{}; const [l,k] = subStatus(h,sid);
+  return '<label class="km-ck" title="Als erledigt markieren"><input type="checkbox" data-a="hwCheck" data-id="'+esc(h.id)+'"'+(st.done?' checked':'')+'><span class="km-stx '+k+'">'+l+'</span></label>'+(h.abgabe?'<button class="km-st abg" data-a="hwAbgabe" data-id="'+esc(h.id)+'">'+(st.abgabe?'Abgabe ansehen':'Abgeben')+'</button>':'');
+}
+const fileLinks = fs => (fs||[]).map(f=>'<a class="km-file" href="#" data-a="openFile" data-p="'+esc(f.path||'')+'" title="'+esc(f.name)+'">'+kIcon({name:f.name, mime:f.type},'sm')+'<span>'+esc(f.name)+'</span></a>').join('');
+function vKursmappe(){
+  const t = isTeacher(); const fs = kmFaecher(); const ff = S.ui.kmF || 'alle'; const q = (S.ui.kmQ||'').toLowerCase();
+  let rows = kmAll(); if(ff!=='alle') rows = rows.filter(x=> x.kind==='e' ? entryFaecher(x.e).includes(ff) : x.hws[0].fach===ff);
+  if(q) rows = rows.filter(x=>((x.e?.thema||'')+' '+(x.e?.inhalt||'')+' '+x.hws.map(h=>h.text).join(' ')).toLowerCase().includes(q));
+  const open = S.ui.kmOpenId;
+  const list = rows.map(x=>{ const e = x.e; const id = e ? 'e'+e.id : 'h'+x.hws[0].id; const isOpen = open===id; const fach = e ? entryFaecher(e).join(', ') : x.hws[0].fach; const d = parse(x.date);
+    const hw = x.hws.map(h=>{ const n = diffDays(h.due); return '<div class="km-hw"><span class="km-hwl">Hausaufgabe <em class="'+(n<0&&!isDone(h.id,S.session?.id)?'bad':'')+'">bis '+fmt(h.due)+'</em></span><span class="km-hwt">'+(isOpen?esc(h.text).replace(/\n/g,'<br>'):esc(short(h.text.replace(/\n/g,' · '),120)))+'</span>'+(isOpen&&h.files?.length?'<span class="km-files">'+fileLinks(h.files)+'</span>':'')+'<span class="km-act">'+hwStatusHtml(h)+(isOpen&&!t?'<button class="km-st" data-a="hwNote" data-id="'+esc(h.id)+'">Frage stellen</button>':'')+(t?'<button class="nx-ib sm" data-a="editHw" data-id="'+esc(h.id)+'" aria-label="Hausaufgabe bearbeiten">'+mi('edit')+'</button>':'')+'</span>'+(!t&&isOpen&&stOf(h.id,S.session.id)?.feedback?'<span class="km-fb"><b>Rückmeldung:</b> '+esc(stOf(h.id,S.session.id).feedback)+'</span>':'')+'</div>'; }).join('');
+    return '<article class="km-r'+(isOpen?' open':'')+'">'+
+      '<button class="km-hit" data-a="kmToggle" data-id="'+id+'" aria-expanded="'+isOpen+'" aria-label="'+esc(e?e.thema:'Aufgabe')+' '+(isOpen?'zuklappen':'aufklappen')+'"></button>'+
+      '<div class="km-d"><b>'+d.getDate()+'.'+(d.getMonth()+1)+'.</b><small>'+['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]+'</small></div>'+
+      '<div class="km-c"><div class="km-h"><span class="km-f">'+esc(fach||'')+'</span><b>'+esc(e?e.thema:'Hausaufgabe')+'</b>'+(t&&e?'<span class="km-w">'+esc(names(e.studentIds))+'</span>':'')+(e?.files?.length&&!isOpen?'<span class="km-clip">'+mi('attach_file','sm')+e.files.length+'</span>':'')+'</div>'+
+        (e?.inhalt?'<div class="km-in">'+(isOpen?esc(e.inhalt).replace(/\n/g,'<br>'):esc(short(e.inhalt.replace(/\n/g,' · '),160)))+'</div>':'')+
+        (isOpen&&e?.files?.length?'<div class="km-files">'+fileLinks(e.files)+'</div>':'')+hw+
+        (isOpen&&t&&e?'<div class="km-tools"><button class="nx-btn outlined sm" data-a="editEntry" data-id="'+esc(e.id)+'">'+mi('edit','sm')+'Stunde bearbeiten</button></div>':'')+
+      '</div>'+mi(isOpen?'expand_less' in MS?'expand_less':'chevron_right':'chevron_right','km-chev')+'</article>'; }).join('');
+  return '<div class="u-page">'+UI.head('kursmappe','Mein Unterricht', t?'Alle Stunden mit Inhalt, Material und Hausaufgabe – neueste zuerst.':'Was im Unterricht gemacht wurde und deine Hausaufgaben – neueste zuerst.', t?'<button class="nx-btn filled" data-a="newEntry">'+mi('add')+'Stunde eintragen</button>':'')+
+    '<div class="km-bar"><div class="u-tbsearch">'+mi('search','sm')+'<input id="km-q" value="'+esc(S.ui.kmQ||'')+'" placeholder="Stunden und Hausaufgaben durchsuchen" aria-label="Suchen"></div>'+
+      '<div class="km-fs">'+['alle',...fs].map(f=>'<button class="'+(ff===f?'on':'')+'" data-a="kmF" data-f="'+esc(f)+'">'+(f==='alle'?'Alle':esc(f))+'</button>').join('')+'</div>'+(t?'<span class="u-filter in">'+filterSel()+'</span>':'')+'</div>'+
+    '<section class="u-card km2">'+(list||UI.empty('menu_book', q||ff!=='alle'?'Nichts gefunden':'Noch keine Stunden', t?'Trage die erste Stunde ein – mit Inhalt, Material und Hausaufgabe.':'Sobald deine Lehrkraft eine Stunde einträgt, steht sie hier.'))+'</section></div>';
+}
+A.kmToggle = el => { S.ui.kmOpenId = S.ui.kmOpenId===el.dataset.id ? null : el.dataset.id; render(); };
+A.kmF = el => { S.ui.kmF = el.dataset.f; render(); };
+document.addEventListener('input', e => { if(e.target.id==='km-q'){ S.ui.kmQ = e.target.value; clearTimeout(S.ui._kmt); S.ui._kmt = setTimeout(()=>{ render(); const q = $('#km-q'); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } }, 200); } });
+
 boot();
 })();
