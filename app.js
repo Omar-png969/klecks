@@ -2992,5 +2992,57 @@ function examCharts(graded, by){ // by: 'student' (Lehrkraft) | 'fach'
     '<div class="exa-c"><h3>Notenverteilung</h3><div class="exa-cv"><canvas id="ex-pie"></canvas></div></div></div></section>';
   return html.replace(/(<div class="dsum">[\s\S]*?<\/div><\/div>)/, '$1'+DSEC('Auswertung', sec, t?'<span class="ds-hint">Schüler oben rechts filtern für die Einzelansicht</span>':'')); }; }
 
+
+/* ---------- Nachrichten im Aufbau von Google Chat (dezent, mit Illustrationen) ---------- */
+function chatAva(c){ return c.group ? '<span class="gav sm" aria-hidden="true"></span>' : '<span class="ava" aria-hidden="true"></span>'; }
+A.chatPanel = () => { S.ui.chatPanel = !S.ui.chatPanel; render(); };
+A.chatPlus = () => { S.ui.chatPlus = !S.ui.chatPlus; render(); };
+function vNachrichten(){
+  const t = isTeacher(); const list = chatList(); const cur = S.ui.chat;
+  const item = c => '<button class="gc-i'+(cur===c.id?' on':'')+(c.unread?' un':'')+'" data-a="openChat" data-id="'+esc(c.id)+'">'+chatAva(c)+'<span class="gc-t"><span class="gc-n"><b>'+esc(c.name)+'</b><small>'+(c.lastMsg?(diffDays(ymd(new Date(c.lastMsg.at)))===0?timeOf(c.lastMsg.at):fmt(ymd(new Date(c.lastMsg.at)))):'')+'</small></span><span class="gc-p">'+esc(c.lastMsg?((c.lastMsg.from===myId()?'Du: ':'')+(c.lastMsg.pollId?'Abstimmung':preview(c.lastMsg))):c.sub)+'</span></span>'+(c.unread?'<span class="gc-b">'+c.unread+'</span>':'')+'</button>';
+  const dms = list.filter(c=>!c.group), grs = list.filter(c=>c.group);
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Chat</h1>'+(t?'<button class="nx-btn filled gc-new" data-a="newChat">'+mi('add','sm')+'Neuer Chat</button>':'')+'</div>'+
+    '<label class="gc-s">'+mi('search','sm')+'<input id="chat-q" placeholder="In Chats suchen" value="'+esc(S.ui.chatQ||'')+'" autocomplete="off"></label><div class="gc-ls">'+
+    '<button class="gc-i'+(cur==='news'?' on':'')+(unread()?' un':'')+'" data-a="openChat" data-id="news"><span class="gc-sys">'+mi('notifications','sm')+'</span><span class="gc-t"><span class="gc-n"><b>Mitteilungen</b></span><span class="gc-p">'+esc(myNotifs()[0]?short(myNotifs()[0].text,44):'Noch keine Mitteilungen')+'</span></span>'+(unread()?'<span class="gc-b">'+unread()+'</span>':'')+'</button>'+
+    (dms.length?'<div class="gc-sec">Direktnachrichten</div>'+dms.map(item).join(''):'')+(grs.length?'<div class="gc-sec">Gruppen</div>'+grs.map(item).join(''):'')+
+    (!list.length?'<p class="gc-hint">'+(t?'Starte mit „Neuer Chat“ eine Unterhaltung.':'Noch keine Chats.')+'</p>':'')+'</div></aside>';
+  let mid, panel = '';
+  if(cur==='news'){ const ns = myNotifs(); const ra = readAt();
+    mid = '<section class="gc-m"><header class="gc-h"><button class="nx-ib gc-back" data-a="closeChat" aria-label="Zurück">'+mi('arrow_back')+'</button><span class="gc-sys">'+mi('notifications','sm')+'</span><div class="gc-ht"><b>Mitteilungen</b><small>Hausaufgaben, Stunden, Erinnerungen</small></div></header>'+
+      '<div class="gc-msgs" id="c-msgs">'+(ns.length?ns.slice().reverse().map(n=>'<div class="gm sys'+(n.at>ra?' new':'')+'"><span class="gc-sys sm">'+mi('notifications','sm')+'</span><div class="gm-b"><div class="gm-h"><b>Nexus</b><small>'+dayLabel(n.at)+', '+timeOf(n.at)+'</small></div><div class="gm-t">'+esc(n.text)+(n.link&&n.kind!=='msg'?' <a href="#'+esc(n.link==='aufgaben'?'kursmappe':n.link)+'">Öffnen</a>':'')+'</div></div></div>').join(''):'<div class="gc-empty">'+ill('empty')+'<b>Alles erledigt</b><span>Neue Mitteilungen erscheinen hier.</span></div>')+'</div></section>';
+  } else if(cur){
+    const c = list.find(x=>x.id===cur); if(!c){ S.ui.chat = null; return vNachrichten(); }
+    const ms = chatMsgs(cur); let lastDay = '', lastFrom = '', lastAt = 0;
+    const body = ms.map(m=>{ const mine = m.from===myId(); const day = dayLabel(m.at||Date.now()); let h = '';
+      if(day!==lastDay){ h += '<div class="gc-day"><span>'+day+'</span></div>'; lastDay = day; lastFrom = ''; }
+      const who = m.from==='teacher' ? (set().teacherName||'Lehrkraft') : (m.fromName || byId('students',m.from)?.name || '');
+      const cont = lastFrom===m.from && (m.at-lastAt) < 5*60e3; lastFrom = m.from; lastAt = m.at||0;
+      const imgs = (m.files||[]).filter(isImg), docs = (m.files||[]).filter(f=>!isImg(f));
+      const content = (m.text?'<div class="gm-t">'+linkify(esc(m.text)).replace(/\n/g,'<br>')+'</div>':'')+
+        (imgs.length?'<div class="b-imgs">'+imgs.map(f=>'<a href="#" data-a="openFile" data-p="'+esc(f.path)+'"><img class="lazy" data-path="'+esc(f.path)+'" alt="'+esc(f.name)+'"'+(S.chat.urls[f.path]?' src="'+esc(S.chat.urls[f.path].u)+'"':'')+'></a>').join('')+'</div>':'')+
+        (docs.length?'<div class="gm-f">'+docs.map(f=>'<a class="gm-fc" href="#" data-a="openFile" data-p="'+esc(f.path)+'">'+kIcon({name:f.name, mime:f.type})+'<span>'+esc(f.name)+'</span></a>').join('')+'</div>':'')+(m.pollId?pollCard(m.pollId):'');
+      const acts = '<span class="gm-a">'+(m.text?'<button class="nx-ib" data-a="ctxCopy" data-t="'+esc(m.text)+'" aria-label="Kopieren" title="Kopieren">'+mi('content_copy','sm')+'</button>':'')+((t||mine)?'<button class="nx-ib" data-a="delMsg" data-id="'+esc(m.id)+'" aria-label="Löschen" title="Löschen">'+mi('delete','sm')+'</button>':'')+'</span>';
+      h += mine ? '<div class="gm me'+(cont?' cont':'')+'">'+acts+'<div class="gm-b">'+(cont?'':'<div class="gm-h"><small>'+timeOf(m.at||Date.now())+'</small></div>')+'<div class="gm-bub">'+content+'</div></div></div>'
+        : '<div class="gm'+(cont?' cont':'')+'">'+(cont?'<span class="gm-sp"></span>':'<span class="ava" aria-hidden="true"></span>')+'<div class="gm-b">'+(cont?'':'<div class="gm-h"><b>'+esc(who)+'</b><small>'+timeOf(m.at||Date.now())+'</small></div>')+content+'</div>'+acts+'</div>';
+      return h; }).join('');
+    const pend = S.chat.pend[cur]||[];
+    const files = ms.flatMap(m=>(m.files||[]).map(f=>({...f, at:m.at}))).reverse(); const polls = ms.filter(m=>m.pollId).map(m=>byId('board',m.pollId)).filter(Boolean);
+    const memIds = c.doc.members||[];
+    if(S.ui.chatPanel) panel = '<aside class="gc-p2"><div class="gc-p2h"><b>Details</b><button class="nx-ib" data-a="chatPanel" aria-label="Schließen">'+mi('close')+'</button></div>'+
+      '<div class="gc-p2s"><h3>Mitglieder · '+(memIds.length+1)+'</h3><div class="gc-mem"><span class="ava"></span><span>'+esc(set().teacherName||'Lehrkraft')+'<small>Lehrkraft</small></span></div>'+memIds.map(id=>'<div class="gc-mem"><span class="ava"></span><span>'+esc(byId('students',id)?.name||'Schüler')+'<small>Schüler</small></span></div>').join('')+'</div>'+
+      '<div class="gc-p2s"><h3>Dateien · '+files.length+'</h3>'+(files.length?files.slice(0,12).map(f=>'<a class="gc-fl" href="#" data-a="openFile" data-p="'+esc(f.path)+'">'+kIcon({name:f.name, mime:f.type})+'<span>'+esc(f.name)+'<small>'+fmt(ymd(new Date(f.at)))+'</small></span></a>').join(''):'<p class="gc-hint">Noch keine Dateien geteilt.</p>')+'</div>'+
+      '<div class="gc-p2s"><h3>Abstimmungen · '+polls.length+'</h3>'+(polls.length?polls.map(p=>'<div class="gc-fl">'+mi('bar_chart','sm')+'<span>'+esc(p.title)+'<small>'+reactsOf(p.id).filter(r=>r.kind==='vote').length+' Stimmen'+(p.closed?' · beendet':'')+'</small></span></div>').join(''):'<p class="gc-hint">Noch keine Abstimmungen.</p>')+'</div></aside>';
+    mid = '<section class="gc-m"><header class="gc-h"><button class="nx-ib gc-back" data-a="closeChat" aria-label="Zurück">'+mi('arrow_back')+'</button>'+chatAva(c)+'<div class="gc-ht"><b>'+esc(c.name)+'</b><small>'+esc(c.group?(memIds.length+1)+' Mitglieder':c.sub)+'</small></div>'+
+        '<div class="gc-ha"><button class="nx-ib'+(S.ui.chatPanel?' on':'')+'" data-a="chatPanel" aria-label="Details" title="Mitglieder, Dateien und Abstimmungen">'+mi('info')+'</button>'+(t?'<button class="nx-ib" data-a="chatInfo" aria-label="Chat bearbeiten" title="Chat bearbeiten">'+mi('settings')+'</button>':'')+'</div></header>'+
+      '<div class="gc-msgs" id="c-msgs">'+(body||'<div class="gc-empty">'+ill('start')+'<b>Neue Unterhaltung</b><span>Schreib die erste Nachricht – Fotos, PDFs und Abstimmungen gehen auch.</span></div>')+'</div>'+
+      (pend.length||S.chat.sending?'<div class="gc-pend">'+pend.map((f,i)=>'<span class="gm-fc">'+kIcon({name:f.name, mime:f.type})+'<span>'+esc(f.name)+'</span><button type="button" class="nx-ib" data-a="rmPend" data-i="'+i+'" aria-label="Entfernen">'+mi('close','sm')+'</button></span>').join('')+(S.chat.sending?'<span class="gc-hint">Lädt hoch …</span>':'')+'</div>':'')+
+      '<div class="gc-c"><div class="gc-plus"><button class="nx-ib" data-a="chatPlus" aria-label="Mehr" title="Anhängen">'+mi('add_circle' in MS?'add_circle':'add')+'</button>'+(S.ui.chatPlus?'<div class="gc-pm"><label class="mn-i">'+mi('upload_file')+'<span>Datei hochladen</span><input type="file" data-a="chatUpload" multiple accept="image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" hidden></label><label class="mn-i">'+mi('photo_camera' in MS?'photo_camera':'image')+'<span>Foto aufnehmen</span><input type="file" data-a="chatUpload" accept="image/*" capture="environment" hidden></label>'+(t?'<button class="mn-i" data-a="chatPoll">'+mi('bar_chart')+'<span>Abstimmung</span></button>':'')+'</div>':'')+'</div>'+
+        '<textarea id="chat-in" rows="1" placeholder="Nachricht an '+esc(c.name)+'" aria-label="Nachricht">'+esc(S.chat.draft[cur]||'')+'</textarea>'+
+        '<button class="gc-send" data-a="chatSend" aria-label="Senden" '+(S.chat.sending?'disabled':'')+'>'+mi('send')+'</button></div></section>';
+  } else mid = '<section class="gc-m gc-none"><div class="gc-empty">'+ill('intro')+'<b>Wähle eine Unterhaltung</b><span>'+(t?'Schreib einem Schüler allein oder der ganzen Gruppe – mit Dateien und Abstimmungen.':'Schreib deiner Lehrkraft oder deiner Gruppe.')+'</span>'+(t?'<button class="nx-btn filled" data-a="newChat">'+mi('add','sm')+'Neuer Chat</button>':'')+'</div></section>';
+  return '<div class="chat gc'+(cur?' open':'')+(panel?' wp':'')+'">'+left+mid+panel+'</div>';
+}
+document.addEventListener('change', e => { if(e.target.dataset?.a==='chatUpload'){ S.ui.chatPlus = false; } }, true);
+
 boot();
 })();
