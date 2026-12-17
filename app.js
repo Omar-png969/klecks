@@ -95,7 +95,7 @@ function appIcon(k){
   const body = f[1].replace(/id="([^"]+)"/g,'id="$1_'+n+'"').replace(/url\(#([^)]+)\)/g,'url(#$1_'+n+')').replace(/href="#([^"]+)"/g,'href="#$1_'+n+'"');
   return '<svg class="ai" viewBox="'+f[0]+'" aria-hidden="true">'+body+'</svg>';
 }
-const logo = (sz=34) => '<svg viewBox="0 0 48 48" width="'+sz+'" height="'+sz+'" role="img" aria-label="Nexus"><rect width="48" height="48" rx="8" fill="#0b57d0"/><path d="M15 34V14l18 20V14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff"><circle cx="15" cy="14" r="4.2"/><circle cx="33" cy="34" r="4.2"/></g><g fill="#0b57d0"><circle cx="15" cy="14" r="1.7"/><circle cx="33" cy="34" r="1.7"/></g></svg>';
+const logo = (sz=34) => NX_LOGO(sz);
 
 const APPS = [
   {id:'kursmappe', name:'Kursmappe', d:'Stunden, Inhalte, Material'},
@@ -293,7 +293,7 @@ function render(){
   syncFaecher();
   const app = $('#app');
   if(!S.ready) return;
-  if(!S.session){ if($('#app .login')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
+  if(!S.session){ if($('#app .lg')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
   if(S.session.role==='student' && !me()){ logout(); return; }
   if(S.route!=='start' && !appsFor().some(a=>a.id===S.route)) S.route = 'start';
   const b = badges(); const nb = unread(), rem = reminders().length;
@@ -1408,6 +1408,11 @@ function legacyFiles(){
 
 /* ---------- Rahmen (Drive-Layout) ---------- */
 function navItem(id, name, icon, on, badge){ return '<a href="#'+id+'" class="nx-ni'+(on?' on':'')+'" '+(on?'aria-current="page"':'')+'>'+'<span class="nx-nic">'+icon+'</span><span class="nx-nl">'+esc(name)+'</span>'+(badge?'<span class="nx-nb">'+badge+'</span>':'')+'</a>'; }
+function driveTabs(){
+  const dv = S.ui.dv, t = isTeacher();
+  const items = [['ablage','Meine Ablage','folder'],['freigegeben', t?'Geteilt':'Für mich freigegeben','group'],['unterricht','Aus dem Unterricht','school'],['zuletzt','Zuletzt verwendet','schedule'],['markiert','Markiert','star'],['papierkorb','Papierkorb','delete']];
+  return '<div class="dv-tabs" role="tablist">'+items.map(([k,n,i])=>'<button role="tab" aria-selected="'+(dv.sec===k)+'" class="'+(dv.sec===k?'on':'')+'" data-a="dvSec" data-s="'+k+'">'+mi(i,'sm')+'<span>'+n+'</span></button>').join('')+'</div>';
+}
 function driveSubnav(){
   const dv = S.ui.dv, t = isTeacher();
   const items = [['ablage','Meine Ablage','folder'],['freigegeben', t?'Geteilt':'Für mich freigegeben','group'],['unterricht','Aus dem Unterricht','school'],['zuletzt','Zuletzt verwendet','schedule'],['markiert','Markiert','star'],['papierkorb','Papierkorb','delete']];
@@ -1417,7 +1422,7 @@ function render(){
   syncFaecher();
   const app = $('#app');
   if(!S.ready) return;
-  if(!S.session){ if($('#app .login')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
+  if(!S.session){ if($('#app .lg')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
   if(S.session.role==='student' && !me()){ logout(); return; }
   if(S.route!=='start' && !PAGES.includes(S.route) && !appsFor().some(a=>a.id===S.route)) S.route = 'start';
   const b = badges(); const nb = unread(), rem = reminders().length;
@@ -1425,7 +1430,7 @@ function render(){
   const activeSearch = document.activeElement?.id==='q';
   S.chat.focus = document.activeElement?.id==='chat-in';
   const groups = NAV_GROUPS.map(g => { const list = appsFor().filter(a=>a.g===g); if(!list.length) return '';
-    return '<div class="nx-ng"><div class="nx-gh">'+g+'</div>'+list.map(a => navItem(a.id, a.name, appIcon(a.id), S.route===a.id, b[a.id]) + (a.id==='dateien' && S.route==='dateien' ? driveSubnav() : '')).join('')+'</div>'; }).join('');
+    return '<div class="nx-ng"><div class="nx-gh">'+g+'</div>'+list.map(a => navItem(a.id, a.name, appIcon(a.id), S.route===a.id, b[a.id]) ).join('')+'</div>'; }).join('');
   app.innerHTML =
   '<div class="nx'+(S.ui.drawer?' drawer':'')+(pref('navc')==='1'?' navc':'')+'">'+
     '<header class="nx-top">'+
@@ -1580,7 +1585,7 @@ function vDateien(){
       ? (folders.length?'<h3 class="dv-gh">Ordner</h3><div class="dv-folders">'+folders.map(x=>'<div class="dv-fold'+(dv.sel===x.id?' sel':'')+'" tabindex="0" data-a="dvSel" data-id="'+esc(x.id)+'" data-dbl="dvOpen">'+kIcon(x)+'<b>'+esc(x.name)+'</b><button class="nx-ib sm" data-a="dvMenu" data-id="'+esc(x.id)+'" aria-label="Weitere Aktionen">'+mi('more_vert')+'</button></div>').join('')+'</div>':'')+
         (files.length?'<h3 class="dv-gh">Dateien</h3><div class="dv-cards">'+files.map(dCard).join('')+'</div>':'')
       : '<div class="dv-table" role="table"><div class="dv-tr dv-th" role="row"><span>Name '+mi('arrow_upward','sort-ic')+'</span><span class="hide-s">'+(dv.sec==='unterricht'?'Quelle':'Inhaber')+'</span><span>Zuletzt geändert</span><span class="hide-s">Dateigröße</span><span></span></div>'+list.map(dRow).join('')+'</div>';
-  return '<div class="dv" data-drop="'+(canNew?1:0)+'">'+
+  return '<div class="dv" data-drop="'+(canNew?1:0)+'">'+driveTabs()+
     '<div class="dv-head">'+crumbs()+'<div class="dv-tools"><div class="seg-m" role="group" aria-label="Ansicht"><button class="'+(dv.view==='list'?'on':'')+'" data-a="dvView" data-v="list" aria-label="Listenansicht">'+(dv.view==='list'?mi('check','sm'):'')+mi('view_list')+'</button><button class="'+(dv.view==='grid'?'on':'')+'" data-a="dvView" data-v="grid" aria-label="Kachelansicht">'+(dv.view==='grid'?mi('check','sm'):'')+mi('grid_view')+'</button></div></div></div>'+
     '<div class="dv-chips">'+'<div class="chip-m'+(dv.type!=='alle'?' on':'')+'"><select data-a="dvType" aria-label="Typ">'+types.map(([v,n])=>'<option value="'+v+'"'+(dv.type===v?' selected':'')+'>'+n+'</option>').join('')+'</select>'+mi('arrow_drop_down')+'</div>'+
       (dv.sec==='papierkorb'&&list.length?'<span class="dv-note">Elemente im Papierkorb kannst du wiederherstellen oder endgültig löschen.</span>':'')+'</div>'+
@@ -1755,7 +1760,7 @@ function vKurse(){
       (feat||t?'<div class="nc-top"><h2 class="nc-sec">'+(t?'Empfohlen':'Weiterlernen')+'</h2>'+(t?'<button class="nx-btn filled" data-a="newCourse">'+mi('add')+'Kurs erstellen</button>':'')+'</div>':'')+
       (feat?'<div class="nc-feat"><button class="ncc-hit" data-a="openCourse" data-id="'+esc(feat.id)+'" aria-label="'+esc(feat.title)+'"></button>'+cCover(feat)+'<div class="nf-b"><div class="ncc-type">'+mi('menu_book','sm')+'<span>Kurs · '+esc(feat.fach)+'</span></div><b class="nf-t">'+esc(feat.title)+'</b><p class="ncc-d">'+esc(feat.desc||'')+'</p><span class="nf-more">'+(t?'Mehr erfahren':'Weiterlernen')+mi('chevron_right','sm')+'</span></div></div>':'')+
       (all.length?'<h2 class="nc-sec big">Katalog durchsuchen</h2>':'')+
-      (secs.length?secs.map(([f,l])=>'<section class="nc-row"><div class="nr-h"><h3>'+esc(f)+'</h3><span class="nr-sep"></span><button class="nr-all" data-a="catFach" data-f="'+esc(f)+'">Alle anzeigen</button><span class="sp"></span><button class="nr-arr" data-a="catScroll" data-d="-1" aria-label="Zurück">'+mi('chevron_left')+'</button><button class="nr-arr" data-a="catScroll" data-d="1" aria-label="Weiter">'+mi('chevron_right')+'</button></div><div class="nr-track">'+l.map(cCard).join('')+'</div></section>').join('')
+      (secs.length?secs.map(([f,l])=>'<section class="nc-row"><div class="nr-h"><h3>'+esc(f)+'</h3><span class="nr-sep"></span><button class="nr-all" data-a="catFach" data-f="'+esc(f)+'">Alle anzeigen</button></div><div class="nr-track">'+(cat.fach==='Alle'?l.slice(0,4):l).map(cCard).join('')+'</div>'+(cat.fach==='Alle'&&l.length>4?'<button class="nr-more" data-a="catFach" data-f="'+esc(f)+'">Alle '+l.length+' Kurse in '+esc(f)+' anzeigen'+mi('chevron_right','sm')+'</button>':'')+'</section>').join('')
         :'<div class="nx-empty big">'+mi('menu_book')+(all.length?'<b>Keine Kurse gefunden</b><span>Ändere die Filter.</span>':'<b>Noch keine Kurse</b><span>'+(t?'Erstelle deinen ersten Kurs.':'Sobald deine Lehrkraft dir einen Kurs zuweist, erscheint er hier.')+'</span>')+'</div>')+
     '</div></div>';
 }
@@ -1880,6 +1885,46 @@ function view(){
     default: return vStart();
   }
 }
+
+
+/* ---------- App-Symbole im App-Stil (farbige Kachel + Glyphe, Material Symbols Rounded) ---------- */
+const MSR = {"home": "M160-180v-390q0-14.25 6.38-27 6.37-12.75 17.62-21l260-195q15.68-12 35.84-12Q500-825 516-813l260 195q11.25 8.25 17.63 21 6.37 12.75 6.37 27v390q0 24.75-17.62 42.37Q764.75-120 740-120H590q-12.75 0-21.37-8.63Q560-137.25 560-150v-220q0-12.75-8.62-21.38Q542.75-400 530-400H430q-12.75 0-21.37 8.62Q400-382.75 400-370v220q0 12.75-8.62 21.37Q382.75-120 370-120H220q-24.75 0-42.37-17.63Q160-155.25 160-180Z", "school": "M860-313v-252L508-375q-14 8-29 7.5t-29-8.5L88-574q-8-5-11.5-11.5T73-600q0-8 3.5-14.5T88-626l362-198q7-4 14-6t15-2q8 0 15 2t14 6l396 215q8 4 12 11.5t4 15.5v269q0 13-8.5 21.5T890-283q-13 0-21.5-8.5T860-313ZM450-136 220-262q-14-8-22.5-22t-8.5-31v-174l261 143q14 8 29 8t29-8l261-143v174q0 17-8.5 31T738-262L508-136q-7 4-14 6t-15 2q-8 0-15-2t-14-6Z", "task_alt": "M480-80q-85 0-158-30.5T195-195q-54-54-84.5-127T80-480q0-84 30.5-157T195-764q54-54 127-85t158-31q60 0 117 17.5T704-811q11 7 13.5 19t-5.5 22q-8 10-20 11t-23-6q-42-27-90-41t-99-14q-145 0-242.5 97.5T140-480q0 145 97.5 242.5T480-140q145 0 242.5-97.5T820-480q0-19-1.5-37t-5.5-35q-2-13 4-24t18-13q13-3 24 4.5t13 20.5q4 20 6 41t2 43q0 85-31 158t-85 127q-54 54-127 84.5T480-80Zm-59-309 392-392q9-9 22-9t23 9q10 10 10 23t-10 23L442-319q-9 9-21 9t-21-9L278-442q-9-9-8.5-22.5T279-487q9-9 22.5-9t22.5 9l97 98Z", "quiz": "M572-352q12-12 12-29t-12-29q-12-12-29-12t-29 12q-12 12-12 29t12 29q12 12 29 12t29-12Zm-30-114q10 0 16.5-6.5T567-489q2-14 11-27.5t28-31.5q28-27 38-46t10-45q0-46-31.5-75T540-743q-32 0-59 15t-43 42q-5 8-1 17t14 14q9 4 18 .5t15-11.5q11-16 25-23.5t31-7.5q29 0 48 17t19 43q0 19-9 33.5T566-570q-22 18-33.5 38.5T519-489q-1 9 6 16t17 7ZM260-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260ZM140-80q-24 0-42-18t-18-42v-590q0-13 8.5-21.5T110-760q13 0 21.5 8.5T140-730v590h590q13 0 21.5 8.5T760-110q0 13-8.5 21.5T730-80H140Z", "monitoring": "M128.5-128.63Q120-137.25 120-150v-46q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v46q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Zm165 0Q285-137.25 285-150v-206q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v206q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Zm165 0Q450-137.25 450-150v-146q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v146q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Zm165 0Q615-137.25 615-150v-246q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v246q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Zm165 0Q780-137.25 780-150v-366q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v366q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM559.5-499q-11.5 0-22.46-4.7-10.97-4.69-20.04-13.3L400-634 172-407q-9.07 9-21.53 8.5-12.47-.5-21.34-9.5-8.13-9-8.63-21t8.5-21l229-227q9.07-8.87 20.04-12.93Q389-694 400-694t22.34 4.07Q433.68-685.87 442-677l118 118 229-229q9-9 21-9t20.87 9q8.13 9 8.63 21t-8.5 21L602-517q-8 9-19.5 13.5t-23 4.5Z", "menu_book": "M512-250q50-25 98-37.5T712-300q38 0 78.5 6t69.5 16v-429q-34-17-72-25t-76-8q-54 0-104.5 16.5T512-677v427Zm-44.5 77.5Q461-174 456-178q-47-29-100-45t-108-16q-37 0-72 9t-70 22q-23 11-44.5-3T40-251v-463q0-15 7-27.5T68-761q42-20 87.5-29.5T248-800q63 0 122.5 17T482-731q51-35 109.5-52T712-800q47 0 92 9.5t87 29.5q14 7 21.5 19.5T920-714v463q0 28-22.5 42.5t-44.5.5q-34-14-69-22.5t-72-8.5q-54 0-106 16t-98 45q-5 4-11.5 5.5T482-171q-8 0-14.5-1.5ZM560-608q0-6 4-11.5t9-7.5q30-11 61.5-17t65.5-6q22 0 43 2.5t41 7.5q6 2 11 7.5t5 12.5q0 11-7.5 17t-18.5 3q-17-5-35.5-7.5T700-610q-29 0-56 5.5T591-588q-14 5-22.5-.5T560-608Zm0 220q0-6 4-12t9-8q30-11 61.5-16.5T700-430q22 0 43 2.5t41 7.5q6 2 11 7.5t5 12.5q0 11-7.5 17t-18.5 3q-17-5-35.5-7.5T700-390q-29 0-56 5t-53 16q-14 5-22.5 0t-8.5-19Zm0-110q0-6 4-11.5t9-7.5q30-11 61.5-17t65.5-6q22 0 43 2.5t41 7.5q6 2 11 7.5t5 12.5q0 11-7.5 17t-18.5 3q-17-5-35.5-7.5T700-500q-29 0-56 5.5T591-478q-14 5-22.5-.5T560-498Z", "calendar_month": "M180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q310-861.6 310-848v28h340v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q715-861.6 715-848v28h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm300-260q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Zm-188.5-11.5Q280-423 280-440t11.5-28.5Q303-480 320-480t28.5 11.5Q360-457 360-440t-11.5 28.5Q337-400 320-400t-28.5-11.5ZM640-400q-17 0-28.5-11.5T600-440q0-17 11.5-28.5T640-480q17 0 28.5 11.5T680-440q0 17-11.5 28.5T640-400ZM480-240q-17 0-28.5-11.5T440-280q0-17 11.5-28.5T480-320q17 0 28.5 11.5T520-280q0 17-11.5 28.5T480-240Zm-188.5-11.5Q280-263 280-280t11.5-28.5Q303-320 320-320t28.5 11.5Q360-297 360-280t-11.5 28.5Q337-240 320-240t-28.5-11.5ZM640-240q-17 0-28.5-11.5T600-280q0-17 11.5-28.5T640-320q17 0 28.5 11.5T680-280q0 17-11.5 28.5T640-240Z", "chat": "M240-240 131-131q-14 14-32.5 6.34Q80-132.31 80-152v-668q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H240Zm30-159h253q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H270q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-130h420q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H270q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-130h420q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H270q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Z", "folder": "M140-160q-24 0-42-18.5T80-220v-520q0-23 18-41.5t42-18.5h256q12 0 23.5 5t19.5 13l42 42h339q23 0 41.5 18.5T880-680v460q0 23-18.5 41.5T820-160H140Z", "description": "M349-250h262q13 0 21.5-8.5T641-280q0-13-8.5-21.5T611-310H349q-13 0-21.5 8.5T319-280q0 13 8.5 21.5T349-250Zm0-170h262q13 0 21.5-8.5T641-450q0-13-8.5-21.5T611-480H349q-13 0-21.5 8.5T319-450q0 13 8.5 21.5T349-420ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h336q12 0 23.5 5t19.5 13l183 183q8 8 13 19.5t5 23.5v496q0 24-18 42t-42 18H220Zm331-584q0 13 8.5 21.5T581-634h159L551-820v156Z", "group": "M38-254q0-35 18-63.5t50-42.5q73-32 131.5-46T358-420q62 0 120 14t131 46q32 14 50.5 42.5T678-254v34q0 25-17.5 42.5T618-160H98q-25 0-42.5-17.5T38-220v-34Zm686 94q5-15 9.5-29.5T738-220v-34q0-63-29-101.5T622-420q69 8 130 22t99 34q33 19 52 47t19 63v34q0 25-17.5 42.5T862-160H724ZM250-523q-42-42-42-108t42-108q42-42 108-42t108 42q42 42 42 108t-42 108q-42 42-108 42t-108-42Zm426 0q-42 42-108 42-11 0-24.5-1.5T519-488q24-25 36.5-61.5T568-631q0-45-12.5-79.5T519-774q11-3 24.5-5t24.5-2q66 0 108 42t42 108q0 66-42 108Z", "person": "M372-523q-42-42-42-108t42-108q42-42 108-42t108 42q42 42 42 108t-42 108q-42 42-108 42t-108-42ZM160-220v-34q0-38 19-65t49-41q67-30 128.5-45T480-420q62 0 123 15.5T731-360q31 14 50 41t19 65v34q0 25-17.5 42.5T740-160H220q-25 0-42.5-17.5T160-220Z", "settings": "M421-80q-14 0-25-9t-13-23l-15-94q-19-7-40-19t-37-25l-86 40q-14 6-28 1.5T155-226L97-330q-8-13-4.5-27t15.5-23l80-59q-2-9-2.5-20.5T185-480q0-9 .5-20.5T188-521l-80-59q-12-9-15.5-23t4.5-27l58-104q8-13 22-17.5t28 1.5l86 40q16-13 37-25t40-18l15-95q2-14 13-23t25-9h118q14 0 25 9t13 23l15 94q19 7 40.5 18.5T669-710l86-40q14-6 27.5-1.5T804-734l59 104q8 13 4.5 27.5T852-580l-80 57q2 10 2.5 21.5t.5 21.5q0 10-.5 21t-2.5 21l80 58q12 8 15.5 22.5T863-330l-58 104q-8 13-22 17.5t-28-1.5l-86-40q-16 13-36.5 25.5T592-206l-15 94q-2 14-13 23t-25 9H421Zm59-270q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Z", "shield_person": "M577-490.17q40-40.17 40-97T576.83-684q-40.17-40-97-40T383-683.83q-40 40.17-40 97T383.17-490q40.17 40 97 40T577-490.17ZM480-143q60-20 108-59.5t83-90.5q-44.67-21.02-92.97-32.01Q529.72-336 479.86-336t-98.07 10.99Q333.58-314.02 289-293q35 51 83 90.5T480-143Zm-9.88 58q-4.56-1-9.12-3-139-47-220-168.5t-81-266.61V-719q0-19.26 10.88-34.66Q181.75-769.07 199-776l260-97q11-4 21-4t21 4l260 97q17.25 6.93 28.13 22.34Q800-738.26 800-719v195.89Q800-378 719-256.5T499-88q-4.56 2-9.12 3T480-84q-5.32 0-9.88-1Z", "admin_panel_settings": "M693-80q-78 0-133-55.5T505-267q0-78 55-133.5T693-456q77 0 132.5 55.5T881-267q0 76-55.5 131.5T693-80ZM160-522v-197q0-19 11-34.5t28-22.5l260-97q11-4 21-4t21 4l260 97q17 7 28 22.5t11 34.5v190q0 14-11 21.5t-24 2.5q-17-5-35.5-8t-36.5-3q-103 0-175.5 73T445-267q0 40 13.5 79t38.5 71q10 13 2.5 26T478-82q-69-20-122-51.5T251-237q-43-60-67-132.5T160-522Zm575 233q18-19 18-45t-18-44q-18-18-44-18t-45 18q-19 18-19 44t19 45q19 19 45 19t44-19Zm-45 144q28 0 53-11t43-31q4-5 2.5-11t-6.5-8q-22-10-45-15.5t-47-5.5q-24 0-47 5t-45 16q-5 2-7 8t2 11q18 21 43.5 31.5T690-145Z", "forum": "M850-123q-5 0-10.5-2t-10.5-7L721-240H300q-25 0-42.5-17.5T240-300v-80h440q25 0 42.5-17.5T740-440v-280h80q25 0 42.5 17.5T880-660v507q0 14-9.5 22t-20.5 8ZM110-322q-11 0-20.5-8T80-352v-468q0-25 17.5-42.5T140-880h480q25 0 42.5 17.5T680-820v320q0 25-17.5 42.5T620-440H240L131-331q-5 5-10.5 7t-10.5 2Z"};
+const APP_ICON = {
+  start:['#5f6368','#3c4043','home'], kurse:['#4f6cf5','#3949ab','school'], aufgaben:['#34c06a','#188038','task_alt'], klausuren:['#f2564a','#c5221f','quiz'],
+  fortschritt:['#a259ff','#7b2bd6','monitoring'], kursmappe:['#ff9f2e','#e8710a','menu_book'], kalender:['#21b6c9','#0e8a9a','calendar_month'],
+  nachrichten:['#2fb36b','#0b8043','forum'], dateien:['#ffc531','#f29900','folder'], dokumente:['#3d8bfd','#1a63d8','description'],
+  schueler:['#8a93a6','#5b6477','group'], profil:['#8a93a6','#5b6477','person'], einstellungen:['#8a93a6','#5b6477','settings'], verwaltung:['#3c4a5e','#1f2937','admin_panel_settings']
+};
+appIcon.n = 0;
+function appIcon(k){
+  const [a,b,g] = APP_ICON[k] || APP_ICON.start; const n = ++appIcon.n;
+  return '<svg class="ai app-ic" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ag'+n+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs>'+
+    '<path d="M24 0C40.4 0 48 7.6 48 24S40.4 48 24 48 0 40.4 0 24 7.6 0 24 0z" fill="url(#ag'+n+')"/>'+
+    '<path d="M24 1C39.8 1 47 8.2 47 24" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1"/>'+
+    '<svg x="10" y="10" width="28" height="28" viewBox="0 -960 960 960"><path fill="#fff" d="'+(MSR[g]||'')+'"/></svg></svg>';
+}
+/* Logo: Knotenpunkt – drei verbundene Punkte in einer Squircle-Kachel */
+const NX_LOGO = (sz) => '<svg viewBox="0 0 48 48" width="'+sz+'" height="'+sz+'" role="img" aria-label="Nexus"><defs><linearGradient id="nxl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d8bfd"/><stop offset="1" stop-color="#0b57d0"/></linearGradient></defs>'+
+  '<path d="M24 0C40.4 0 48 7.6 48 24S40.4 48 24 48 0 40.4 0 24 7.6 0 24 0z" fill="url(#nxl)"/>'+
+  '<g stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M15 33V15l18 18V15"/></g>'+
+  '<circle cx="15" cy="15" r="3.6" fill="#fff"/><circle cx="33" cy="33" r="3.6" fill="#fff"/><circle cx="33" cy="15" r="3.6" fill="#a8c7fa"/><circle cx="15" cy="33" r="3.6" fill="#a8c7fa"/></svg>';
+
+/* ---------- Anmeldung (Aufbau wie Google-Anmeldung, Material 3) ---------- */
+function loginView(){
+  const icons = ['kurse','aufgaben','klausuren','kalender','nachrichten','dateien','dokumente','fortschritt'].map(k=>'<span class="lg-ic" title="'+esc(APPS.find(a=>a.id===k)?.name||'')+'">'+appIcon(k)+'</span>').join('');
+  return '<div class="lg"><main class="lg-card">'+
+    '<div class="lg-l">'+NX_LOGO(48)+'<h1>Anmelden</h1><p>Weiter zu Nexus – Unterricht, Aufgaben, Kurse und Dateien an einem Ort.</p><div class="lg-icons" aria-hidden="true">'+icons+'</div></div>'+
+    '<form id="loginForm" class="lg-r" autocomplete="on" novalidate>'+
+      '<div class="of"><input id="lg-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder=" " required><label for="lg-user">Benutzername</label></div>'+
+      '<div class="of"><input id="lg-pw" name="password" type="password" autocomplete="current-password" placeholder=" " required><label for="lg-pw">Passwort</label></div>'+
+      '<label class="lg-show"><input type="checkbox" data-a="pwToggle"> Passwort anzeigen</label>'+
+      '<div class="auth-err" id="auth-err" role="alert"></div>'+
+      '<p class="lg-hint">Passwort vergessen? Deine Lehrkraft kann es in der Benutzerverwaltung zurücksetzen.</p>'+
+      '<div class="lg-act"><button class="nx-btn filled" type="submit" id="lg-btn">Anmelden</button></div>'+
+    '</form></main>'+
+    '<footer class="lg-foot"><span>Deutsch</span><span><a href="#rechtliches">Datenschutz</a><a href="#rechtliches">Impressum</a><a href="#rechtliches">Lizenzen</a></span></footer></div>';
+}
+document.addEventListener('change', e => { if(e.target.dataset?.a==='pwToggle'){ const p = $('#lg-pw'); if(p) p.type = e.target.checked ? 'text' : 'password'; } });
 
 boot();
 })();

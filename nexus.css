@@ -581,3 +581,56 @@ svg.i{stroke:none}
   .nx.navc .nx-nic{width:28px;height:28px;background:none}
   .nx.navc .nx-new{width:auto;height:48px;padding:0 18px 0 14px;justify-content:flex-start}
 }
+
+/* ===== Runde 3: App-Symbole, Anmeldung, Leiste ohne Scrollen, keine Scrollbalken ===== */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{width:0;height:0;display:none}
+/* App-Symbole: farbige Squircle-Kacheln */
+.app-ic{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}
+.st-tile{background:none!important;box-shadow:none!important;backdrop-filter:none;width:auto;height:auto;border-radius:0}
+.st-tile .ai{width:64px;height:64px;filter:drop-shadow(0 4px 10px rgba(20,40,80,.18)) drop-shadow(0 1px 2px rgba(0,0,0,.15))}
+.st-app:hover .st-tile{transform:translateY(-2px)}
+.st-cnt{top:-6px;right:-8px;border:2px solid var(--md-surface)}
+.st-apps{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 4px}
+.wf-app .ai{width:44px;height:44px}
+.nx-nic,.nx-nic .ai{width:26px;height:26px}
+/* Leiste: alles sichtbar, nichts scrollt */
+.nx-nav{overflow:hidden}
+.nx-ni{height:36px}
+.nx-gh{padding:8px 0 2px 18px}
+.nx-new{margin-bottom:4px}
+.nx-foot{padding-top:8px}
+@media (max-height:760px){ .nx-gh{display:none} .nx-ng{border-top:1px solid var(--md-div);margin:4px 0 0;padding-top:4px} .nx-ni{height:34px} }
+.nx.navc .nx-nic .ai{width:28px;height:28px}
+.nx.navc .nx-ni{padding:4px 0 2px}
+/* Dateien: Bereiche als Reiter */
+.dv-tabs{display:flex;gap:4px;border-bottom:1px solid var(--md-div);margin:-6px -20px 10px;padding:0 16px;overflow-x:auto}
+.dv-tabs button{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:0;background:none;border-bottom:3px solid transparent;color:var(--md-on-var);font:500 14px var(--nx-font);cursor:pointer;white-space:nowrap}
+.dv-tabs button:hover{background:var(--md-hover)}
+.dv-tabs button.on{color:var(--md-primary);border-bottom-color:var(--md-primary)}
+/* Kurse: Raster statt Laufband */
+.nr-track{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-auto-columns:auto;overflow:visible;scroll-snap-type:none;gap:16px}
+.nr-more{display:inline-flex;align-items:center;gap:4px;margin-top:4px;border:0;background:none;color:light-dark(#3e8728,#8fd16f);font:500 14px var(--nx-font);cursor:pointer;padding:6px 0}
+/* Anmeldung */
+.lg{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:var(--md-sc)}
+.lg-card{width:min(1040px,100%);background:var(--md-surface);border-radius:28px;padding:40px 40px 36px;display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}
+.lg-l h1{font:400 36px/44px var(--nx-font);margin:20px 0 14px}
+.lg-l p{font-size:16px;line-height:24px;color:var(--md-on);max-width:34ch}
+.lg-icons{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.lg-ic .ai{width:40px;height:40px}
+.lg-r{display:flex;flex-direction:column;gap:18px;padding-top:68px}
+.of{position:relative}
+.of input{width:100%;height:56px;padding:0 15px;border:1px solid var(--md-outline);border-radius:4px;background:transparent;font:400 16px var(--nx-font);color:var(--md-on);outline:none}
+.of input:focus{border:2px solid var(--md-primary);padding:0 14px}
+.of label{position:absolute;left:12px;top:50%;transform:translateY(-50%);padding:0 4px;background:var(--md-surface);color:var(--md-on-var);font:400 16px var(--nx-font);pointer-events:none;transition:all .12s}
+.of input:focus + label,.of input:not(:placeholder-shown) + label{top:0;font-size:12px}
+.of input:focus + label{color:var(--md-primary)}
+.lg-show{display:flex;align-items:center;gap:12px;font-size:14px;cursor:pointer;margin-top:-6px}
+.lg-show input{width:18px;height:18px;accent-color:var(--md-primary);margin:0}
+.lg .auth-err{color:var(--md-error);font-size:14px;min-height:0}
+.lg-hint{font-size:14px;color:var(--md-on-var);line-height:20px}
+.lg-act{display:flex;justify-content:flex-end;margin-top:12px}
+.lg-act .nx-btn{min-width:120px}
+.lg-foot{width:min(1040px,100%);display:flex;justify-content:space-between;padding:12px 8px;font-size:12px;color:var(--md-on-var)}
+.lg-foot a{color:inherit;text-decoration:none;margin-left:24px}.lg-foot a:hover{text-decoration:underline}
+@media (max-width:800px){ .lg{background:var(--md-surface);justify-content:flex-start;padding:24px 8px} .lg-card{grid-template-columns:1fr;padding:16px 16px 24px} .lg-l h1{font-size:28px;line-height:36px;margin:16px 0 8px} .lg-icons{display:none} .lg-r{padding-top:8px} }
