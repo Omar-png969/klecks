@@ -1410,12 +1410,12 @@ function legacyFiles(){
 function navItem(id, name, icon, on, badge){ return '<a href="#'+id+'" class="nx-ni'+(on?' on':'')+'" '+(on?'aria-current="page"':'')+'>'+'<span class="nx-nic">'+icon+'</span><span class="nx-nl">'+esc(name)+'</span>'+(badge?'<span class="nx-nb">'+badge+'</span>':'')+'</a>'; }
 function driveTabs(){
   const dv = S.ui.dv, t = isTeacher();
-  const items = [['ablage','Meine Ablage','folder'],['freigegeben', t?'Geteilt':'Für mich freigegeben','group'],['unterricht','Aus dem Unterricht','school'],['zuletzt','Zuletzt verwendet','schedule'],['markiert','Markiert','star'],['papierkorb','Papierkorb','delete']];
+  const items = [['ablage','Meine Ablage','folder'],['freigegeben', t?'Geteilt':'Für mich freigegeben','group'],['unterricht','Aus dem Unterricht','school'],['zuletzt','Zuletzt verwendet','schedule'],['markiert','Markiert','star'],['papierkorb','Papierkorb','delete']].filter(x=>t||x[0]!=='unterricht');
   return '<div class="dv-tabs" role="tablist">'+items.map(([k,n,i])=>'<button role="tab" aria-selected="'+(dv.sec===k)+'" class="'+(dv.sec===k?'on':'')+'" data-a="dvSec" data-s="'+k+'">'+mi(i,'sm')+'<span>'+n+'</span></button>').join('')+'</div>';
 }
 function driveSubnav(){
   const dv = S.ui.dv, t = isTeacher();
-  const items = [['ablage','Meine Ablage','folder'],['freigegeben', t?'Geteilt':'Für mich freigegeben','group'],['unterricht','Aus dem Unterricht','school'],['zuletzt','Zuletzt verwendet','schedule'],['markiert','Markiert','star'],['papierkorb','Papierkorb','delete']];
+  const items = [['ablage','Meine Ablage','folder'],['freigegeben', t?'Geteilt':'Für mich freigegeben','group'],['unterricht','Aus dem Unterricht','school'],['zuletzt','Zuletzt verwendet','schedule'],['markiert','Markiert','star'],['papierkorb','Papierkorb','delete']].filter(x=>t||x[0]!=='unterricht');
   return '<div class="nx-sub">'+items.map(([k,n,i])=>'<button class="nx-si'+(dv.sec===k?' on':'')+'" data-a="dvSec" data-s="'+k+'">'+mi(i)+'<span>'+n+'</span></button>').join('')+'</div>';
 }
 function render(){
@@ -1546,6 +1546,7 @@ function vStart(){
 function dvList(){
   const dv = S.ui.dv; const all = drive();
   let list;
+  if(!isTeacher() && dv.sec==='unterricht') dv.sec = 'ablage';
   if(dv.sec==='unterricht') list = legacyFiles();
   else if(dv.sec==='papierkorb') list = all.filter(x=>x.trashed && isMine(x));
   else if(dv.sec==='markiert') list = all.filter(x=>!x.trashed && (x.starredBy||[]).includes(myUid()));
@@ -2281,13 +2282,12 @@ function vKursmappe(){
   if(q) rows = rows.filter(x=>((x.e?.thema||'')+' '+(x.e?.inhalt||'')+' '+x.hws.map(h=>h.text).join(' ')).toLowerCase().includes(q));
   const open = S.ui.kmOpenId;
   const list = rows.map(x=>{ const e = x.e; const id = e ? 'e'+e.id : 'h'+x.hws[0].id; const isOpen = open===id; const fach = e ? entryFaecher(e).join(', ') : x.hws[0].fach; const d = parse(x.date);
-    const hw = x.hws.map(h=>{ const n = diffDays(h.due); return '<div class="km-hw"><span class="km-hwl">Hausaufgabe <em class="'+(n<0&&!isDone(h.id,S.session?.id)?'bad':'')+'">bis '+fmt(h.due)+'</em></span><span class="km-hwt">'+(isOpen?esc(h.text).replace(/\n/g,'<br>'):esc(short(h.text.replace(/\n/g,' · '),120)))+'</span>'+(isOpen&&h.files?.length?'<span class="km-files">'+fileLinks(h.files)+'</span>':'')+'<span class="km-act">'+hwStatusHtml(h)+(isOpen&&!t?'<button class="km-st" data-a="hwNote" data-id="'+esc(h.id)+'">Frage stellen</button>':'')+(t?'<button class="nx-ib sm" data-a="editHw" data-id="'+esc(h.id)+'" aria-label="Hausaufgabe bearbeiten">'+mi('edit')+'</button>':'')+'</span>'+(!t&&isOpen&&stOf(h.id,S.session.id)?.feedback?'<span class="km-fb"><b>Rückmeldung:</b> '+esc(stOf(h.id,S.session.id).feedback)+'</span>':'')+'</div>'; }).join('');
+    const hw = x.hws.map(h=>{ const n = diffDays(h.due); return '<div class="km-hw km-sec"><span class="km-hwl km-lab">'+mi('assignment','sm')+'Hausaufgabe <em class="'+(n<0&&!isDone(h.id,S.session?.id)?'bad':'')+'">bis '+fmt(h.due)+'</em></span><span class="km-hwt">'+(isOpen?esc(h.text).replace(/\n/g,'<br>'):esc(short(h.text.replace(/\n/g,' · '),120)))+'</span>'+(h.files?.length?'<span class="km-files km-mat"><span class="km-ml">Material</span>'+fileLinks(h.files)+'</span>':'')+'<span class="km-act">'+hwStatusHtml(h)+(isOpen&&!t?'<button class="km-st" data-a="hwNote" data-id="'+esc(h.id)+'">Frage stellen</button>':'')+(t?'<button class="nx-ib sm" data-a="editHw" data-id="'+esc(h.id)+'" aria-label="Hausaufgabe bearbeiten">'+mi('edit')+'</button>':'')+'</span>'+(!t&&isOpen&&stOf(h.id,S.session.id)?.feedback?'<span class="km-fb"><b>Rückmeldung:</b> '+esc(stOf(h.id,S.session.id).feedback)+'</span>':'')+'</div>'; }).join('');
     return '<article class="km-r'+(isOpen?' open':'')+'">'+
       '<button class="km-hit" data-a="kmToggle" data-id="'+id+'" aria-expanded="'+isOpen+'" aria-label="'+esc(e?e.thema:'Aufgabe')+' '+(isOpen?'zuklappen':'aufklappen')+'"></button>'+
       '<div class="km-d"><b>'+d.getDate()+'.'+(d.getMonth()+1)+'.</b><small>'+['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]+'</small></div>'+
-      '<div class="km-c"><div class="km-h"><span class="km-f">'+esc(fach||'')+'</span><b>'+esc(e?e.thema:'Hausaufgabe')+'</b>'+(t&&e?'<span class="km-w">'+esc(names(e.studentIds))+'</span>':'')+(e?.files?.length&&!isOpen?'<span class="km-clip">'+mi('attach_file','sm')+e.files.length+'</span>':'')+'</div>'+
-        (e?.inhalt?'<div class="km-in">'+(isOpen?esc(e.inhalt).replace(/\n/g,'<br>'):esc(short(e.inhalt.replace(/\n/g,' · '),160)))+'</div>':'')+
-        (isOpen&&e?.files?.length?'<div class="km-files">'+fileLinks(e.files)+'</div>':'')+hw+
+      '<div class="km-c"><div class="km-h"><span class="km-f">'+esc(fach||'')+'</span><b>'+esc(e?e.thema:'Hausaufgabe')+'</b>'+(t&&e?'<span class="km-w">'+esc(names(e.studentIds))+'</span>':'')+''+'</div>'+
+        (e?.inhalt||e?.files?.length?'<div class="km-sec km-u"><span class="km-lab">'+mi('school','sm')+'Im Unterricht</span>'+(e.inhalt?'<div class="km-in">'+(isOpen?esc(e.inhalt).replace(/\n/g,'<br>'):esc(short(e.inhalt.replace(/\n/g,' · '),160)))+'</div>':'')+(e.files?.length?'<div class="km-files km-mat"><span class="km-ml">Material</span>'+fileLinks(e.files)+'</div>':'')+'</div>':'')+hw+
         (isOpen&&t&&e?'<div class="km-tools"><button class="nx-btn outlined sm" data-a="editEntry" data-id="'+esc(e.id)+'">'+mi('edit','sm')+'Stunde bearbeiten</button></div>':'')+
       '</div>'+mi(isOpen?'expand_less' in MS?'expand_less':'chevron_right':'chevron_right','km-chev')+'</article>'; }).join('');
   return '<div class="u-page">'+UI.head('kursmappe','Mein Unterricht', t?'Alle Stunden mit Inhalt, Material und Hausaufgabe – neueste zuerst.':'Was im Unterricht gemacht wurde und deine Hausaufgaben – neueste zuerst.', t?'<button class="nx-btn filled" data-a="newEntry">'+mi('add')+'Stunde eintragen</button>':'')+
@@ -2446,6 +2446,53 @@ function gradeChart2(list){ const el = document.getElementById('gchart2'); if(!e
   new Chart(el, { type:'line', data:{ labels:list.map(e=>(e.fach||'').slice(0,3)+' · '+parse(e.date).toLocaleDateString('de-DE',{day:'numeric',month:'short'})), datasets:[{ data:list.map(e=>gradeNum(e.note)), borderColor:'#2563EB', backgroundColor:g, fill:true, tension:.4, borderWidth:3, pointRadius:5, pointBackgroundColor:'#fff', pointBorderColor:'#2563EB', pointBorderWidth:2.5, pointHoverRadius:7 }] },
     options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{backgroundColor:'rgba(15,23,42,.9)', padding:10, cornerRadius:10, displayColors:false, callbacks:{label:i=>'Note '+fmtN(i.parsed.y)}}},
       scales:{ y:{ reverse:true, min:1, max:6, ticks:{stepSize:1, color:ink}, grid:{color:grid}, border:{display:false} }, x:{ ticks:{color:ink, maxRotation:0, autoSkip:true}, grid:{display:false}, border:{display:false} } } } }); }
+
+
+/* ---------- Fortschritt 2.0 (Vorbild: Abschlussbericht/Fortschrittsliste eines LMS + Aktivitätskalender) ---------- */
+function cProg2(c, sid){ const p = prog(sid || (isTeacher()?null:S.session.id)) || {}; const ls = c.lessons||[]; const done = ls.filter(l=>(p.stars||{})[lessonKey(c,l)]).length; return {total:ls.length, done, stars:courseStars(c,p), max:ls.length*3}; }
+const agoSafe = t => { const n = typeof t==='number' ? t : Date.parse(t); return n && n>0 && n<=Date.now()+6e4 ? ago(n) : (n>Date.now() ? 'gerade eben' : '–'); };
+function progDetail(s){
+  const p = prog(s.id), cs = coursesFor(s), hs = hwStats(s.id), L = level(p.xp), la = lastActive(s.id);
+  const ex = examsFor(s.id).filter(e=>gradeNum(e.note)!=null).sort(by('date'));
+  const avg = ex.length ? ex.reduce((a,e)=>a+gradeNum(e.note),0)/ex.length : null;
+  const allL = cs.reduce((a,c)=>a+(c.lessons||[]).length,0), doneL = cs.reduce((a,c)=>a+cProg2(c,s.id).done,0);
+  const m = (l,v,sub='') => '<div class="ov2-m"><span class="ov2-l">'+l+'</span><span class="ov2-v">'+v+'</span>'+(sub?'<span class="ov2-s">'+sub+'</span>':'')+'</div>';
+  const matrix = cs.length ? '<div class="pm">'+cs.map(c=>{ const cp = cProg2(c,s.id); const ls = c.lessons||[];
+      return '<div class="pm-r"><a class="pm-c" href="#kurse" data-a="openCourse" data-id="'+esc(c.id)+'"><i style="background:'+fColor(c.fach)+'"></i><span><b>'+esc(c.title)+'</b><small>'+esc(c.fach)+' · '+cp.done+' von '+cp.total+' Blättern</small></span></a>'+
+        '<div class="pm-cells">'+ls.map((l,i)=>{ const st = (p.stars||{})[lessonKey(c,l)]||0; return '<span class="pm-x s'+st+'" title="'+esc(l.title)+(st?' · '+st+' von 3 Sternen':' · offen')+'">'+(st?'':'')+'</span>'; }).join('')+'</div>'+
+        '<span class="pm-p">'+(cp.total?Math.round(cp.done/cp.total*100):0)+' %</span></div>'; }).join('')+
+      '<div class="pm-leg"><span><i class="pm-x s0"></i>offen</span><span><i class="pm-x s1"></i>1 Stern</span><span><i class="pm-x s2"></i>2 Sterne</span><span><i class="pm-x s3"></i>3 Sterne</span></div></div>' : UI.empty('school','Keine Kurse zugewiesen');
+  const hw = hwFor(s.id).sort(by('due',-1)).slice(0,8);
+  const hwList = hw.length ? hw.map(h=>{ const st = stOf(h.id,s.id)||{}; const done = !!st.done; const late = !done && h.due && diffDays(h.due)<0;
+      return UI.row({lead:'<span class="pt-dot '+(done?'ok':late?'bad':'')+'"></span>', title:esc(h.title||h.text||'Hausaufgabe'), sub:(h.due?'Fällig '+fmt(h.due):'Ohne Datum')+(st.abgabe?' · abgegeben':''), trail:done?UI.badge('Erledigt','ok'):late?UI.badge('Überfällig','bad'):UI.badge('Offen','warn')}); }).join('') : UI.empty('task_alt','Keine Hausaufgaben');
+  MOUNTS.push(() => gradeChart2(ex));
+  return '<div class="w-kpis ov2">'+m('Kurse abgeschlossen', allL?Math.round(doneL/allL*100)+' %':'–', doneL+' von '+allL+' Blättern')+m('Hausaufgaben', hs.total?Math.round(hs.done/hs.total*100)+' %':'–', hs.done+' von '+hs.total+' erledigt')+m('Notenschnitt', fmtN(avg), ex.length+' Noten')+m('Zuletzt aktiv', agoSafe(la), 'Level '+L.lv+' · '+(p.xp||0)+' Punkte')+'</div>'+
+    '<div class="w-grid2">'+
+      UI.card('Fortschrittsliste', matrix, {cls:'span2'})+
+      UI.card('Lernaktivität', heat2(p.days)+'<p class="u-note">'+streak(p)+' Tage in Folge · '+(p.days||[]).filter(d=>diffDays(d)>-84).length+' Lerntage in 12 Wochen</p>')+
+      UI.card('Notenverlauf', ex.length?'<div class="ch2"><canvas id="gchart2"></canvas></div>':UI.empty('monitoring','Noch keine Noten'))+
+      UI.card('Hausaufgaben', hwList, {cls:'span2'})+
+    '</div>';
+}
+function vFortschritt(){
+  if(!isTeacher()){ const s = me(); return '<div class="u-page wide">'+UI.head('fortschritt','Fortschritt','Dein Lernstand auf einen Blick.')+progDetail(s)+'</div>'; }
+  const studs = students(); if(!studs.length) return '<div class="u-page wide">'+UI.head('fortschritt','Fortschritt')+UI.empty('group','Noch keine Schüler')+'</div>';
+  if(!S.ui.pgS || !byId('students', S.ui.pgS)) S.ui.pgS = studs[0].id;
+  const q = (S.ui.pgQ||'').toLowerCase();
+  const list = studs.filter(s=>!q || s.name.toLowerCase().includes(q)).map(s=>{ const h = hwStats(s.id); const cs = coursesFor(s); const all = cs.reduce((a,c)=>a+(c.lessons||[]).length,0), dn = cs.reduce((a,c)=>a+cProg2(c,s.id).done,0);
+    return '<button class="pl-i'+(s.id===S.ui.pgS?' on':'')+'" data-a="pgSel" data-id="'+esc(s.id)+'">'+ava(s,'sm')+'<span><b>'+esc(s.name)+'</b><small>'+(all?Math.round(dn/all*100)+' % Kurse':'keine Kurse')+' · '+(h.open?h.open+' offen':'alles erledigt')+'</small></span></button>'; }).join('');
+  const s = byId('students', S.ui.pgS);
+  return '<div class="pl">'+
+    '<aside class="pl-side"><h1 class="pl-h">Fortschritt</h1><label class="pl-q">'+mi('search')+'<input id="pg-q" placeholder="Schüler suchen" value="'+esc(S.ui.pgQ||'')+'"></label><div class="pl-l">'+(list||'<p class="u-note">Kein Treffer</p>')+'</div><button class="nx-btn outlined pl-csv" data-a="tblCsv" data-t="prog">'+mi('download','sm')+'Alle als CSV</button></aside>'+
+    '<section class="pl-main"><div class="pl-top"><span class="pl-av">'+ava(s)+'</span><div><h2>'+esc(s.name)+'</h2><span>'+esc([s.klasse?'Klasse '+s.klasse:'', (byId('groups',s.groupId)||{}).name||''].filter(Boolean).join(' · '))+'</span></div><button class="nx-btn outlined" data-a="msgTo" data-id="'+esc(s.id)+'">'+mi('chat','sm')+'Nachricht</button></div>'+progDetail(s)+'</section></div>';
+}
+A.pgSel = el => { S.ui.pgS = el.dataset.id; render(); };
+document.addEventListener('input', e => { if(e.target.id==='pg-q'){ S.ui.pgQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('pg-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
+A.msgTo = el => { const id = el.dataset.id; const c = (data('chats')||[]).find(c=>!c.group && (c.members||[]).length===1 && c.members[0]===id) || (data('chats')||[]).find(c=>(c.members||[]).includes(id)); if(c){ S.ui.chat = c.id; S.chat && (S.chat.stick = true, S.chat.last = null); } location.hash = 'nachrichten'; };
+{ const _csv = A.tblCsv; A.tblCsv = el => { if(el.dataset.t!=='prog' || (typeof progTbl!=='undefined' && progTbl && document.querySelector('.tabulator'))) return _csv(el);
+  const rows = [['Schüler','Kurse %','Hausaufgaben erledigt','Hausaufgaben gesamt','Notenschnitt','Punkte','Serie (Tage)','Zuletzt aktiv']].concat(students().map(s=>{ const p = prog(s.id), h = hwStats(s.id), cs = coursesFor(s); const all = cs.reduce((a,c)=>a+(c.lessons||[]).length,0), dn = cs.reduce((a,c)=>a+cProg2(c,s.id).done,0); const g = examsFor(s.id).map(e=>gradeNum(e.note)).filter(x=>x!=null); const la = lastActive(s.id);
+    return [s.name, all?Math.round(dn/all*100):'', h.done, h.total, g.length?fmtN(g.reduce((a,b)=>a+b,0)/g.length):'', p.xp||0, streak(p), la?new Date(la).toLocaleString('de-DE'):'']; }));
+  const csv = '\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'fortschritt-'+today()+'.csv'; a.click(); }; }
 
 boot();
 })();
