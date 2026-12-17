@@ -1507,3 +1507,32 @@ html{font-size:14px}
 .cp .po-o{height:36px;background:var(--md-surface)}
 .cp-f{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--md-on-var);margin-top:2px}
 .cp-gone{color:var(--md-on-var);font-style:italic}
+/* Farbige App-Kacheln mit feinen weißen Linien */
+.ai.tile{border-radius:22%;box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.ai.tile .tg .a{stroke:#fff;stroke-opacity:.72}
+.ai.tile .tg .af{fill:#fff;stroke:none}
+.rl-ic .ai.tile{width:28px!important;height:28px!important}
+.rl-i.on .rl-ic{background:transparent!important}
+.rl-i.on .ai.tile{box-shadow:0 0 0 2px var(--md-surface),0 0 0 4px color-mix(in srgb,var(--tile,#1A73E8) 45%,transparent)}
+.st-tile{background:none!important;border:0!important;width:48px!important;height:48px!important}
+.st-tile .ai.tile{width:48px!important;height:48px!important}
+.st-app:hover .ai.tile{transform:translateY(-1px);box-shadow:0 4px 10px rgba(16,24,40,.16)}
+.ai.tile{transition:transform .12s,box-shadow .12s}
+.u-hic{background:none!important;border:0!important;width:40px;height:40px}
+.u-hic .ai.tile{width:40px!important;height:40px!important}
+.np-ic{background:none!important}.np-ic .ai.tile{width:30px!important;height:30px!important}
+.mn-i .ai.tile{width:24px!important;height:24px!important}
+.nc-h2 .mi{color:var(--md-primary)}
+/* Kalender im Katalog-Aufbau */
+.cal-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:middle}
+.cal-box{border:1px solid var(--md-outline-var);border-radius:8px;background:var(--md-surface);padding:12px}
+.ncc.ev .ncc-d{-webkit-line-clamp:2}
+.ev-soon{color:#C5221F;font-weight:500}
+.nc .nc-feat .ill-cov,.nc .ncc .ill-cov{background:light-dark(#EEF3FD,#1E2A44)}
+.st-hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center;gap:24px;border:1px solid var(--md-outline-var);border-radius:8px;background:linear-gradient(110deg,var(--md-surface) 45%,light-dark(#EAF1FE,#1B2740));margin-bottom:12px;padding:20px 24px;overflow:hidden}
+.sh-d{font-size:12.5px;color:var(--md-on-var)}
+.st-hero h1{font:400 26px/34px var(--nx-font);margin:2px 0 4px}
+.st-hero p{font-size:14px;color:var(--md-on-var)}
+.sh-a{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sh-ill{height:150px;color:#1A73E8;display:flex;justify-content:flex-end}.sh-ill svg{height:100%;width:auto;max-width:100%}
+@media (max-width:800px){ .st-hero{grid-template-columns:1fr}.sh-ill{display:none} }

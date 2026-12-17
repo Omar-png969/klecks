@@ -2083,7 +2083,7 @@ function mountCal(){
     buttonText:{today:'Heute', month:'Monat', week:'Woche', list:'Liste'}, allDayText:'ganztägig', noEventsText:'Keine Einträge', moreLinkText:n=>'+ '+n+' weitere',
     events:evs, eventClick: info => { const e = info.event.extendedProps; A.calEv({dataset:{k:e.kind, id:e.id||'', l:e.link}}); },
     dateClick: info => { if(isTeacher()) openM('termin', {date:info.dateStr.slice(0,10), time:'', studentIds:preIds(), note:'', weekly:false}); },
-    datesSet: info => { S.ui.calView = info.view.type; S.ui.calDate = info.view.currentStart.toISOString().slice(0,10); } });
+    datesSet: info => { S.ui.calView = info.view.type; S.ui.calDate = ymd(info.view.currentStart); } });
   cal.render();
 }
 A.calKind = () => {};
@@ -2801,6 +2801,58 @@ A.chatPollSend = async () => { const d = S.m.d; const c = byId('chats', d.chat);
   if(!String(d.title||'').trim()) return toast('Bitte eine Frage eingeben.'); if(opts.length<2) return toast('Bitte mindestens zwei Antwortmöglichkeiten eintragen.');
   const pid = uid(); if(!await save('board', pid, {type:'poll', title:d.title.trim(), opts, anon:!!d.anon, studentIds:c.members||[], chat:c.id, at:Date.now(), closed:false})) return;
   if(await save('msgs', uid(), {chat:c.id, from:myId(), text:'', pollId:pid, at:Date.now()})){ closeM(); S.chat.stick = true; } };
+
+
+/* ---------- Kalender im Aufbau des Kurskatalogs ---------- */
+const EV_IC = {hw:'assignment', exam:'quiz', termin:'event', stunde:'school'};
+const EV_T = {hw:'Abgabe', exam:'Klausur', termin:'Termin', stunde:'Stunde'};
+const evTitle = e => String(e.title||'').replace(/^Nachhilfe /,'').replace(/^Abgabe: /,'').replace(/^Stunde: /,'');
+const evWhen = e => { const n = diffDays(e.date); return n===0?'Heute':n===1?'Morgen':n===-1?'Gestern':(n>0?'in '+n+' Tagen':'vor '+(-n)+' Tagen'); };
+function evCard(e){ return '<article class="ncc ev"><button class="ncc-hit" data-a="calEv" data-k="'+e.kind+'" data-id="'+esc(e.id||'')+'" data-l="'+esc(e.link||'')+'" aria-label="'+esc(evTitle(e))+'"></button>'+cCover({id:e.kind+e.title+e.date})+
+  '<div class="ncc-body"><div class="ncc-type">'+mi(EV_IC[e.kind]||'event','sm')+'<span>'+EV_T[e.kind]+(e.fach?' · '+esc(e.fach):'')+'</span></div><h3 class="ncc-t">'+esc(evTitle(e))+'</h3><p class="ncc-d">'+esc(e.sub||'')+'</p>'+
+  '<div class="ncc-f"><span>'+mi('calendar_month','sm')+parse(e.date).toLocaleDateString('de-DE',{weekday:'short', day:'numeric', month:'short'})+'</span><span class="'+(diffDays(e.date)<=1?'ev-soon':'')+'">'+evWhen(e)+'</span></div></div></article>'; }
+function vKalender(){
+  const t = isTeacher(); const hide = S.ui.calHide || {}; const view = S.ui.calV || 'dayGridMonth';
+  const evs = events().filter(e=>!hide[e.kind]);
+  const up = evs.filter(e=>diffDays(e.date)>=0 && !e.done).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const next = up[0]; const soon = up.filter(e=>diffDays(e.date)<=14).slice(0,8);
+  S.ui.calView = view; MOUNTS.push(mountCal);
+  const chk = (k) => '<label class="nc-chk"><input type="checkbox" data-a="calKind" data-k="'+k+'"'+(hide[k]?'':' checked')+' style="accent-color:'+EV_COL[k]+'"><span><i class="cal-dot" style="background:'+EV_COL[k]+'"></i>'+EV_N[k]+'</span></label>';
+  const rad = (v,l) => '<label class="nc-chk"><input type="radio" name="calv" data-a="calV" value="'+v+'"'+(view===v?' checked':'')+'><span>'+l+'</span></label>';
+  return '<div class="nc">'+
+    '<aside class="nc-side"><nav class="nc-bc"><a href="#start">Startseite</a>'+mi('chevron_right','sm')+'<span>Kalender</span></nav><h1 class="nc-h1">Kalender</h1>'+
+      '<h2 class="nc-h2">'+mi('calendar_month')+'Meine Kalender</h2><fieldset class="nc-fs">'+Object.keys(EV_N).map(chk).join('')+'</fieldset>'+
+      '<h2 class="nc-h2">'+mi('filter_list')+'Ansicht</h2><fieldset class="nc-fs">'+rad('dayGridMonth','Monat')+rad('timeGridWeek','Woche')+rad('listMonth','Liste')+'</fieldset>'+
+    '</aside>'+
+    '<div class="nc-main">'+
+      '<div class="nc-top"><h2 class="nc-sec">Als Nächstes</h2>'+(t?'<button class="nx-btn filled" data-a="newTermin">'+mi('add')+'Termin eintragen</button>':'')+'</div>'+
+      (next?'<div class="nc-feat"><button class="ncc-hit" data-a="calEv" data-k="'+next.kind+'" data-id="'+esc(next.id||'')+'" data-l="'+esc(next.link||'')+'" aria-label="'+esc(evTitle(next))+'"></button>'+cCover({id:next.kind+next.title+next.date})+'<div class="nf-b"><div class="ncc-type">'+mi(EV_IC[next.kind]||'event','sm')+'<span>'+EV_T[next.kind]+' · '+evWhen(next)+'</span></div><b class="nf-t">'+esc(evTitle(next))+'</b><p class="ncc-d">'+parse(next.date).toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'})+(next.sub?' · '+esc(next.sub):'')+'</p><span class="nf-more">Öffnen'+mi('chevron_right','sm')+'</span></div></div>'
+        :'<div class="nx-empty big">'+mi('event')+'<b>Nichts geplant</b><span>In den nächsten Wochen steht nichts an.</span></div>')+
+      (soon.length>1?'<section class="nc-row"><div class="nr-h"><h3>Die nächsten zwei Wochen</h3><span class="nr-sep"></span><span class="nr-all muted">'+soon.length+' Einträge</span></div><div class="nr-track">'+soon.slice(1).map(evCard).join('')+'</div></section>':'')+
+      '<section class="nc-row"><div class="nr-h"><h3>Übersicht</h3><span class="nr-sep"></span></div><div class="cal-box"><div id="fc"></div></div></section>'+
+    '</div></div>';
+}
+document.addEventListener('change', e => { if(e.target.dataset?.a==='calV'){ S.ui.calV = e.target.value; S.ui.calView = e.target.value; render(); } });
+{ const _mc = mountCal; mountCal = function(){ const el = document.getElementById('fc'); if(el) S.ui.calView = S.ui.calV || 'dayGridMonth'; _mc(); }; }
+
+
+/* ---------- Arbeitsblätter-App entfernt; farbige App-Kacheln ---------- */
+{ const i = APPS.findIndex(a=>a.id==='blaetter'); if(i>=0) APPS.splice(i,1); ALIAS.blaetter = 'dateien'; ALIAS.glossar = 'dateien'; }
+const ACC2 = {start:['#4F8EF7','#1A5FD6'], kurse:['#4F8EF7','#1A5FD6'], kursmappe:['#FFA53A','#E8710A'], klausuren:['#F2665C','#C5221F'], fortschritt:['#A970F5','#7A2FD6'], kalender:['#2FC1D6','#0B8FA3'], nachrichten:['#3DBA68','#16833A'], dateien:['#FBC23B','#E99A00'], dokumente:['#5A93F5','#1A56C4'], schueler:['#8A94A6','#4F5B6E'], aufgaben:['#3DBA68','#16833A'], einstellungen:['#8A94A6','#4F5B6E']};
+appIcon.n2 = 0;
+function appIcon(k){ const [a,b] = ACC2[k] || ACC2.start; const n = ++appIcon.n2;
+  return '<svg class="ai app-ic tile" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="tg'+n+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#tg'+n+')"/><rect x=".5" y=".5" width="39" height="39" rx="9.5" fill="none" stroke="#fff" stroke-opacity=".18"/>'+
+    '<g transform="translate(8 8)" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="tg">'+(LI[k]||LI.start)+'</g></svg>'; }
+
+
+/* ---------- Startseite: Begrüßung mit Illustration (wie Kurskatalog) ---------- */
+{ const _vs = vStart; vStart = function(){ const html = _vs();
+  const t = isTeacher(); const who = t ? (set().teacherName||'') : me().name.split(' ')[0];
+  const up = events().filter(e=>diffDays(e.date)>=0 && !e.done).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const today0 = up.filter(e=>diffDays(e.date)===0).length, week = up.filter(e=>diffDays(e.date)<=7).length;
+  const hero = '<div class="st-hero"><div class="sh-b"><span class="sh-d">'+new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long', year:'numeric'})+'</span><h1>'+gruss()+(who?', '+esc(who):'')+'</h1><p>'+(today0?today0+' Eintr'+(today0===1?'ag':'äge')+' heute · ':'Heute steht nichts an · ')+week+' in den nächsten 7 Tagen</p>'+
+    '<div class="sh-a"><a class="nx-btn filled" href="#kalender">'+mi('calendar_month','sm')+'Kalender öffnen</a><a class="nx-btn outlined" href="#kursmappe">'+mi('menu_book','sm')+'Mein Unterricht</a></div></div><div class="sh-ill">'+ill('start')+'</div></div>';
+  return html.replace(/<div class="st-top">[\s\S]*?<\/span><\/div>/, hero); }; }
 
 boot();
 })();
