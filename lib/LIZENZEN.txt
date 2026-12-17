@@ -1,0 +1,8 @@
+Verwendete Open-Source-Bibliotheken (unverändert eingebunden):
+- FullCalendar 6.1.15 – MIT-Lizenz – https://fullcalendar.io
+- Tabulator 6.3.1 – MIT-Lizenz – https://tabulator.info
+- Chart.js 4.4.7 – MIT-Lizenz – https://www.chartjs.org
+- KERN UX-Standard @kern-ux/native 2.10.1 – EUPL-1.2 – https://www.kern-ux.de (kern.css)
+- Material Symbols (Google) – Apache-2.0
+- Fluent UI System Icons (Microsoft) – MIT
+- Google Sans Flex – SIL Open Font License 1.1 (fonts.css)
