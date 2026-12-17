@@ -1407,3 +1407,16 @@ html{font-size:14px}
 /* Profilbilder: neutrale Person statt Farbe/Initialen */
 .ava{background:light-dark(#E8EAED,#3C4043)!important;color:transparent!important;font-size:0!important;position:relative;overflow:hidden;border-radius:50%!important}
 .ava::after{content:"";position:absolute;left:0;right:0;bottom:-8%;height:92%;background:light-dark(#9AA0A6,#80868B);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.6'/%3E%3Cpath d='M2.5 24c0-5.8 4.3-9.6 9.5-9.6s9.5 3.8 9.5 9.6z'/%3E%3C/svg%3E") center bottom/86% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.6'/%3E%3Cpath d='M2.5 24c0-5.8 4.3-9.6 9.5-9.6s9.5 3.8 9.5 9.6z'/%3E%3C/svg%3E") center bottom/86% no-repeat}
+/* Mein Unterricht: Dateien dezent, Hausaufgabe als gelbe Fläche ohne Einzel-Überschrift */
+.km-u > .km-lab{display:none!important}
+.km-files,.km-mat{display:flex!important;flex-wrap:wrap;gap:4px 16px!important;margin:6px 0 2px!important}
+.km-file{display:inline-flex!important;align-items:center;gap:6px;height:auto!important;padding:2px 0!important;border:0!important;background:none!important;box-shadow:none!important;width:auto!important;max-width:none!important;font-size:13px!important;color:var(--md-on-var)!important;text-decoration:none}
+.km-file:hover{color:var(--md-primary)!important;text-decoration:underline}
+.km-file svg,.km-file .mi,.km-file img{width:16px!important;height:16px!important;opacity:.85}
+.km-hw{display:block!important;background:light-dark(#FEF7E0,rgba(253,214,99,.10))!important;border:0!important;border-radius:8px;padding:10px 14px!important;margin-top:10px!important}
+.km-hw .km-lab{display:inline!important;background:none!important;padding:0!important;height:auto!important;margin:0 8px 0 0!important;font:500 12.5px var(--nx-font)!important;color:light-dark(#B06000,#FDD663)!important}
+.km-hw .km-lab .mi{display:none!important}
+.km-hw .km-lab em{font-weight:400!important}
+.km-hw .km-hwt{display:inline}
+.km-hw .km-act{margin-top:8px}
+.km-hw .km-act .nx-btn,.km-hw .km-act button{background:var(--md-surface)}
