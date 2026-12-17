@@ -2336,7 +2336,7 @@ function render(){
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
     '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
-    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt','dateien','dokumente','schueler','kurse','start'].includes(S.route)&&!(S.route==='dokumente'&&S.ui.doc)&&!(S.route==='kurse'&&S.ui.course)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
+    '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt','dateien','dokumente','schueler','kurse','start','profil','einstellungen'].includes(S.route)&&!(S.route==='dokumente'&&S.ui.doc)&&!(S.route==='kurse'&&S.ui.course)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
     (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
   '</div>';
   if(activeSearch){ const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -3052,7 +3052,7 @@ function vNachrichten(){
         '<textarea id="chat-in" rows="1" placeholder="Nachricht an '+esc(c.name)+'" aria-label="Nachricht">'+esc(S.chat.draft[cur]||'')+'</textarea>'+
         '<button class="gc-send" data-a="chatSend" aria-label="Senden" '+(S.chat.sending?'disabled':'')+'>'+mi('send')+'</button></div></section>';
   } else mid = '<section class="gc-m gc-none"><div class="gc-empty">'+ill('intro')+'<b>Wähle eine Unterhaltung</b><span>'+(t?'Schreib einem Schüler allein oder der ganzen Gruppe – mit Dateien und Abstimmungen.':'Schreib deiner Lehrkraft oder deiner Gruppe.')+'</span>'+(t?'<button class="nx-btn filled" data-a="newChat">'+mi('add','sm')+'Neuer Chat</button>':'')+'</div></section>';
-  return '<div class="chat gc'+(cur?' open':'')+(panel?' wp':'')+'">'+left+mid+panel+'</div>';
+  return '<div class="chat gc gch'+(cur?' open':'')+(panel?' wp':'')+'">'+left+mid+panel+'</div>';
 }
 document.addEventListener('change', e => { if(e.target.dataset?.a==='chatUpload'){ S.ui.chatPlus = false; } }, true);
 
@@ -3161,7 +3161,7 @@ function vKursmappeG(){
   else { const e = x.e; const d = parse(x.date);
     const hw = x.hws.map(h=>'<div class="gk-hw"><div class="gk-hwh">'+mi('assignment','sm')+'<b>Hausaufgabe</b><span class="'+(diffDays(h.due)<0&&!t&&!isDone(h.id,sid)?'bad':'')+'">bis '+fmt(h.due)+'</span>'+(t?'<button class="nx-ib" data-a="editHw" data-id="'+esc(h.id)+'" aria-label="Hausaufgabe bearbeiten">'+mi('edit','sm')+'</button>':'')+'</div><div class="gk-hwt">'+esc(h.text).replace(/\n/g,'<br>')+'</div>'+(h.files?.length?'<div class="km-files">'+fileLinks(h.files)+'</div>':'')+'<div class="km-act">'+hwStatusHtml(h)+(!t?'<button class="km-st" data-a="hwNote" data-id="'+esc(h.id)+'">Frage stellen</button>':'')+'</div>'+(!t&&stOf(h.id,sid)?.feedback?'<div class="km-fb"><b>Rückmeldung:</b> '+esc(stOf(h.id,sid).feedback)+'</div>':'')+'</div>').join('');
     main = '<section class="gc-m"><header class="gc-h"><div class="gc-ht"><b>'+esc(e?e.thema:'Hausaufgabe')+'</b><small>'+d.toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long', year:'numeric'})+(e?' · '+esc(entryFaecher(e).join(', ')):'')+'</small></div>'+(t&&e?'<div class="gc-ha"><button class="nx-btn outlined" data-a="editEntry" data-id="'+esc(e.id)+'">'+mi('edit','sm')+'Stunde bearbeiten</button></div>':'')+'</header>'+
-      '<div class="gx-b"><div class="gk-card">'+(t&&e?'<div class="gk-who">'+(e.studentIds||[]).map(id=>byId('students',id)).filter(Boolean).map(s=>'<span>'+ava(s)+esc(s.name)+'</span>').join('')+'</div>':'')+
+      '<div class="gx-b">'+(e?'<div class="gk-card">':'<div class="gk-card" hidden>')+(t&&e?'<div class="gk-who">'+(e.studentIds||[]).map(id=>byId('students',id)).filter(Boolean).map(s=>'<span>'+ava(s)+esc(s.name)+'</span>').join('')+'</div>':'')+
         (e?.inhalt?'<h3 class="gk-h">Im Unterricht</h3><div class="gk-in">'+esc(e.inhalt).replace(/\n/g,'<br>')+'</div>':'')+
         (e?.files?.length?'<h3 class="gk-h">Material</h3><div class="km-files">'+fileLinks(e.files)+'</div>':'')+
         (!e?.inhalt && !e?.files?.length && e?'<p class="gc-hint">Für diese Stunde ist kein Inhalt eingetragen.</p>':'')+'</div>'+hw+'</div></section>'; }
@@ -3272,5 +3272,35 @@ A.catPick = el => { S.ui.cat[el.dataset.k] = el.dataset.v; render(); };
   return '<div class="chat gc gst">'+left+'<section class="gc-m"><div class="gx-b gst-b">'+html+'</div></section></div>'; }; }
 A.openChatGo = el => { S.ui.chat = el.dataset.id; location.hash = 'nachrichten'; };
 
+
+/* ---------- Anmeldung wie die Google-Anmeldung ---------- */
+function loginView(){
+  const pics = [['p0','#1A73E8'],['p4','#1E8E3E'],['p1','#F29900'],['p7','#D93025']].map(([k,c])=>'<div class="ill-cov gcov lg3-pic" style="--cc:'+c+'"><span class="gcov-s a"></span><span class="gcov-s b"></span>'+((window.NX_ILL||{})[k]||'')+'</div>').join('');
+  return '<div class="lg2 lg3"><div class="lg3-card">'+
+    '<section class="lg3-l"><div class="lg3-logo">'+logo(64)+'</div><div class="lg3-wm"><span class="wm">teach<b>IO</b></span></div><h1>Anmelden</h1><p>Weiter zu teachIO – Kurse, Unterricht, Hausaufgaben, Klausuren und Nachrichten an einem Ort.</p><div class="lg3-pics" aria-hidden="true">'+pics+'</div></section>'+
+    '<form id="loginForm" class="lg3-r" autocomplete="on" novalidate>'+
+      '<div class="of"><input id="lg-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder=" " required><label for="lg-user">Benutzername</label></div>'+
+      '<div class="of"><input id="lg-pw" name="password" type="password" autocomplete="current-password" placeholder=" " required><label for="lg-pw">Passwort</label></div>'+
+      '<label class="lg-show"><input type="checkbox" data-a="pwToggle"> Passwort anzeigen</label>'+
+      '<div class="auth-err" id="auth-err" role="alert"></div>'+
+      '<p class="lg-hint">Passwort vergessen? Deine Lehrkraft setzt es in der Benutzerverwaltung zurück.</p>'+
+      '<div class="lg3-act"><button class="nx-btn filled lg2-btn" type="submit" id="lg-btn">Weiter</button></div>'+
+    '</form></div><footer class="lg3-f"><span>Deutsch</span><span>Hilfe bei deiner Lehrkraft</span></footer></div>';
+}
+
+
+/* ---------- Profil und Einstellungen im Google-Konto-Aufbau ---------- */
+function acctWrap(cur, inner){ const t = isTeacher(); const who = t ? {id:'teacher', name:set().teacherName||'Lehrkraft'} : me();
+  const it = (h,i,l) => '<a class="gc-i gdv-n'+(cur===h?' on':'')+'" href="#'+h+'">'+mi(i)+'<span class="gc-t"><span class="gc-n"><b>'+l+'</b></span></span></a>';
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Konto</h1></div><div class="gac-who">'+ava(who)+'<span><b>'+esc(who.name)+'</b><small>'+(t?'Lehrkraft':'Schüler')+'</small></span></div><div class="gc-ls">'+
+    it('profil','person','Profil')+it('einstellungen','settings','Einstellungen')+(t?it('schueler','group','Benutzer verwalten'):'')+
+    '<div class="gc-sec">Konto</div><button class="gc-i gdv-n" data-a="logout">'+mi('logout')+'<span class="gc-t"><span class="gc-n"><b>Abmelden</b></span></span></button></div></aside>';
+  return '<div class="chat gc gac">'+left+'<section class="gc-m"><div class="gx-b gac-b">'+inner+'</div></section></div>'; }
+{ const _vp = vProfil; vProfil = function(){ return acctWrap('profil', _vp()); }; }
+{ const _ve = vEinstellungen; vEinstellungen = function(){ return acctWrap('einstellungen', _ve()); }; }
+
+
+/* Handy: nach Auswahl in Listen zur Detailansicht springen */
+['kmSel','exSel','pgSel','goUser'].forEach(n=>{ const f = A[n]; if(!f) return; A[n] = (...a) => { const r = f(...a); if(innerWidth<900) setTimeout(()=>document.querySelector('.gc-m')?.scrollIntoView({behavior:'smooth', block:'start'}), 60); return r; }; });
 boot();
 })();
