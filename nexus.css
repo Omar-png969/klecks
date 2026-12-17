@@ -1331,3 +1331,14 @@ html{font-size:14px}
 .pr-s h2 + .pr-r{border-top:0}
 .pr-k{font-size:13px;color:var(--md-on-var)}.pr-v{font-size:13.5px}
 @media (max-width:700px){ .pr-r{grid-template-columns:1fr auto}.pr-k{grid-column:1/-1} .nx-pop.np{right:8px;left:8px;width:auto} }
+/* Leiste: immer mit Beschriftung, nicht eingeengt */
+.nx2{grid-template-columns:84px minmax(0,1fr)!important}
+.rl{padding:8px 0!important;gap:2px!important;scrollbar-width:none}
+.rl-i{width:76px!important;padding:7px 0 6px!important;font-size:11px!important;gap:3px!important}
+.rl-l{display:block!important;max-width:74px!important}
+.rl-ic{width:40px!important;height:30px!important}
+.rl-ic .ai{width:26px!important;height:26px!important}
+.rl-i.on .rl-ic{background:var(--md-sec-c)!important;border-radius:15px!important;width:52px!important}
+.rl-i.on::before{display:none}
+.pv{left:84px!important}
+@media (max-height:700px){ .rl-i{padding:4px 0 3px!important} .rl-ic{height:26px!important} .rl-ic .ai{width:23px!important;height:23px!important} }
