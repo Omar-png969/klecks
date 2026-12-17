@@ -1734,7 +1734,7 @@ function cCover(c, big){ const col = fcov(c.fach); return '<div class="ncc-img'+
 function cCard(c){
   const pr = courseProg(c); const n = (c.lessons||[]).length; const q = (c.lessons||[]).reduce((a,l)=>a+(l.questions||[]).length,0);
   return '<article class="ncc"><button class="ncc-hit" data-a="openCourse" data-id="'+esc(c.id)+'" aria-label="'+esc(c.title)+' öffnen"></button>'+cCover(c)+
-    '<div class="ncc-body"><div class="ncc-prov">Nexus <b>Kurse</b></div><div class="ncc-type">'+mi('menu_book','sm')+'<span>Kurs · '+esc(c.fach||'')+'</span></div><h3 class="ncc-t">'+esc(c.title)+'</h3><p class="ncc-d">'+esc(c.desc||'')+'</p>'+
+    '<div class="ncc-body"><div class="ncc-type">'+mi('menu_book','sm')+'<span>Kurs · '+esc(c.fach||'')+'</span></div><h3 class="ncc-t">'+esc(c.title)+'</h3><p class="ncc-d">'+esc(c.desc||'')+'</p>'+
     '<div class="ncc-f"><span>'+mi('schedule','sm')+n+' Blätter</span><span>'+mi('quiz','sm')+q+' Aufgaben</span>'+(pr?'<span class="ncc-pr">'+(pr.done===pr.total&&pr.total?mif('check_circle','sm ok'):'')+pr.done+'/'+pr.total+'</span>':(c.studentIds?.length?'<span>'+mi('group','sm')+c.studentIds.length+'</span>':'<span>'+mi('lock','sm')+'Frei</span>'))+'</div>'+
     (pr&&pr.total?'<div class="ncc-bar"><i style="width:'+(pr.done/pr.total*100)+'%"></i></div>':'')+'</div></article>';
 }
@@ -1779,7 +1779,7 @@ function vCourse(){
   const ziele = '<ul class="ncz">'+ls.filter(l=>!l.test).map(l=>'<li>'+mi('check','sm ok')+esc(l.title)+'</li>').join('')+'</ul>';
   return '<div class="ncd">'+
     '<div class="ncd-l"><nav class="nc-bc"><button data-a="closeCourse">Katalog</button>'+mi('chevron_right','sm')+'<span>'+esc(c.title)+'</span></nav>'+
-      '<div class="ncd-prov">Nexus <b>Kurse</b><span class="ncd-type">Kurs</span></div><h1 class="ncd-h1">'+esc(c.title)+'</h1>'+(c.desc?'<p class="ncd-d">'+esc(c.desc)+'</p>':'')+
+      '<div class="ncd-prov"><span class="ncd-type">'+esc(c.fach||'Kurs')+'</span></div><h1 class="ncd-h1">'+esc(c.title)+'</h1>'+(c.desc?'<p class="ncd-d">'+esc(c.desc)+'</p>':'')+
       '<div class="ncd-box"><div class="ncd-tabs"><div class="on">'+mi('menu_book')+'<div><b>Selbstlernen</b><span>Arbeitsblätter im eigenen Tempo</span></div></div><div>'+mi('school')+'<div><b>Mit Lehrkraft</b><span>Im Unterricht besprochen</span></div></div></div>'+
         '<div class="ncd-cta">'+(t?'<button class="nx-btn green" data-a="editCourse" data-id="'+esc(c.id)+'">'+mi('edit','sm')+'Kurs bearbeiten</button><button class="nx-btn outlined" data-a="courseProgress" data-id="'+esc(c.id)+'">'+mi('monitoring','sm')+'Fortschritt</button><span class="ncd-n">'+(c.studentIds?.length?c.studentIds.length+' Schüler zugewiesen':'Für alle freigegeben')+'</span>'
           :(ls.length?'<button class="nx-btn green" data-a="play" data-i="'+next+'">'+(pr.done?'Weiterlernen':'Kurs starten')+'</button>':'')+'<span class="ncd-n">'+pr.done+' von '+pr.total+' Blättern · '+pr.stars+' von '+pr.max+' Sternen</span>')+'</div></div>'+
@@ -2222,6 +2222,24 @@ M.examView = d => { const e = byId('exams', d.id); const g = gradeNum(e.note);
     (e.themen?'<div class="pf-r"><span class="pf-k">Themen</span><span class="pf-v">'+esc(e.themen).replace(/\n/g,'<br>')+'</span><span></span></div>':'')+'</div>'+
     '<p class="u-note">Klausuren und Noten trägt deine Lehrkraft ein. Falls etwas fehlt oder falsch ist, schreib ihr eine Nachricht.</p>',
     foot:'<button class="btn ghost" data-a="closeM">Schließen</button><a class="btn primary" href="#nachrichten" data-a="closeM">Nachricht an Lehrkraft</a>' }; };
+
+
+/* ---------- Illustrationen statt Farbklecksen (Kurse & Lernmodus) ---------- */
+const ill = k => (window.NX_ILL||{})[k] || (window.NX_ILL||{})._ || '';
+function cCover(c, big){ const pool = Object.keys(window.NX_ILL||{}).filter(k=>/^p\d+$/.test(k)); let h = 0; for(const ch of String(c.id||c.title)) h = (h*31 + ch.charCodeAt(0))>>>0; const k = pool.length ? pool[h % pool.length] : '_'; return '<div class="ncc-img ill-cov'+(big?' big':'')+'" style="--cc:'+fColor(c.fach)+'">'+ill(k)+'</div>'; }
+const _renderP = renderP;
+renderP = function(){
+  _renderP(); const p = S.p, el = $('#player .play'); if(!p || !el) return;
+  el.classList.add('np'); el.style.setProperty('--cc', fColor(p.c.fach));
+  const fcls = el.querySelector('.p-foot')?.className || '';
+  const k = p.phase==='intro' ? (p.l.test?'test':'intro') : p.phase==='end' ? 'end' : /right/.test(fcls) ? 'right' : /wrong|part/.test(fcls) ? 'wrong' : (p.c.fach in (window.NX_ILL||{}) ? p.c.fach : '_');
+  const total = p.qs.length;
+  const aside = document.createElement('aside'); aside.className = 'p-ill';
+  aside.innerHTML = '<div class="pi-top"><span class="pi-f">'+esc(p.c.fach||'')+'</span><b>'+esc(p.c.title)+'</b><span>'+esc(p.l.title)+'</span></div><div class="pi-art">'+ill(k)+'</div>'+
+    (p.phase==='q'||p.phase==='fb' ? '<div class="pi-steps">'+p.qs.map((q,i)=>'<i class="'+(i<p.i||(i===p.i&&p.phase==='fb')?(p.wrong.includes(i)?'bad':'ok'):i===p.i?'cur':'')+'"></i>').join('')+'</div><div class="pi-n">Aufgabe '+(p.i+1)+' von '+total+'</div>' : '');
+  el.insertBefore(aside, el.querySelector('.p-main'));
+  el.querySelectorAll('.ws-h .brand').forEach(n=>n.remove());
+};
 
 boot();
 })();
