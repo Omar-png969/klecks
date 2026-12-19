@@ -3434,5 +3434,41 @@ function loginView(){
       '<div class="lgg-act"><button class="nx-btn filled lg2-btn" type="submit" id="lg-btn">Weiter</button></div></form></div>';
 }
 
+
+/* ---------- Konto im Stil der Apple-Systemeinstellungen ---------- */
+const ACCT = () => { const t = isTeacher(); return [
+  [['profil','Persönliche Daten','person','#0A84FF'],['sicherheit','Anmeldung & Sicherheit','lock' in MS?'lock':'key','#8E8E93']],
+  [['darstellung','Darstellung','palette' in MS?'palette':'settings','#5E5CE6'],['bedienung','Bedienungshilfen','visibility' in MS?'visibility':'person','#0A84FF'],['mitteilungen','Mitteilungen','notifications','#FF3B30']],
+  t?[['benutzer','Benutzer verwalten','group','#34C759'],['daten','Daten & Datenschutz','shield' in MS?'shield':'lock','#8E8E93']]:[['lernstand','Mein Lernstand','monitoring','#34C759'],['daten','Daten & Datenschutz','shield' in MS?'shield':'lock','#8E8E93']] ]; };
+const aIc = (i,c) => '<span class="ac-ic" style="background:'+c+'">'+mi(i)+'</span>';
+A.acSel = el => { const k = el.dataset.k; if(k==='benutzer'){ location.hash = 'schueler'; return; } S.ui.acct = k; if(S.route!=='profil') location.hash = 'profil'; else render(); };
+function acRow(label, val, opts={}){ return '<'+(opts.a?'button data-a="'+opts.a+'"'+(opts.k?' data-k="'+opts.k+'"':''):'div')+' class="ac-r'+(opts.a?' tap':'')+'">'+(opts.ic?aIc(opts.ic[0],opts.ic[1]):'')+'<span class="ac-l">'+label+(opts.sub?'<small>'+opts.sub+'</small>':'')+'</span><span class="ac-v">'+(val||'')+'</span>'+(opts.a&&!opts.noChev?mi('chevron_right','sm ac-ch'):'')+(opts.ctl||'')+'</'+(opts.a?'button':'div')+'>'; }
+const acGroup = (rows, head, foot) => (head?'<div class="ac-gh">'+head+'</div>':'')+'<div class="ac-g">'+rows.join('')+'</div>'+(foot?'<div class="ac-gf">'+foot+'</div>':'');
+const acSw = (k) => '<label class="ios-sw"><input type="checkbox" role="switch" data-a="stSw" data-k="'+k+'"'+(pref(k)!=='0'?' checked':'')+'><i></i></label>';
+function acctSection(k){ const t = isTeacher(); const who = t ? {id:'teacher', name:set().teacherName||'Lehrkraft'} : me();
+  if(k==='profil'){ const grp = t ? [] : groups().filter(g=>(g.memberIds||[]).includes(who.id));
+    return '<div class="ac-hero"><span class="ac-av">'+ava(who)+'</span><h2>'+esc(who.name)+'</h2><p>'+(t?'Lehrkraft · Administrator':'Schüler'+(who.klasse?' · Klasse '+esc(who.klasse):''))+'</p></div>'+
+      acGroup([acRow('Name', esc(who.name), t?{a:'pfEditName'}:{}), acRow('Benutzername', t?'Lehrkraft-Zugang':esc(who.username||'–')), acRow('Rolle', t?'Lehrkraft':'Schüler')].concat(t?[]:[acRow('Klasse', esc(who.klasse||'–')), acRow('Schule', esc(who.schule||'–')), acRow('Lerngruppe', grp.length?grp.map(g=>esc(g.name)).join(', '):'–')]), 'Persönliche Daten', t?'':'Änderungen an deinen Daten nimmt deine Lehrkraft vor.'); }
+  if(k==='sicherheit') return acGroup([acRow('Passwort ändern','', {a:'pfPw', ic:['key' in MS?'key':'lock','#8E8E93']}), acRow('Anmeldeverfahren','Benutzername + Passwort', {ic:['person','#0A84FF']})], 'Anmeldung', 'Wähle ein Passwort mit mindestens 8 Zeichen. Gib es nie weiter.')+acGroup([acRow('<span class="ac-bad">Abmelden</span>','', {a:'logout', noChev:true})]);
+  if(k==='darstellung'){ const th = pref('theme')||'system'; const tile = (v,l) => '<label class="ac-th'+(th===v?' on':'')+'"><input type="radio" name="theme" data-a="stSet" data-k="theme" value="'+v+'"'+(th===v?' checked':'')+'><span class="ac-pv '+v+'"><i></i><b></b><b></b></span><span>'+l+'</span></label>';
+    return acGroup(['<div class="ac-thr">'+tile('light','Hell')+tile('dark','Dunkel')+tile('system','Automatisch')+'</div>'], 'Erscheinungsbild', '„Automatisch“ folgt dem hellen oder dunklen Modus deines Geräts.'); }
+  if(k==='bedienung'){ const fs = pref('fsize')||'normal'; const seg = '<div class="ios-seg">'+[['normal','Normal'],['gross','Groß'],['sehrgross','Sehr groß']].map(([v,l])=>'<label class="'+(fs===v?'on':'')+'"><input type="radio" name="fsize" data-a="stSet" data-k="fsize" value="'+v+'"'+(fs===v?' checked':'')+'>'+l+'</label>').join('')+'</div>';
+    return acGroup([acRow('Schriftgröße', seg)], 'Text')+acGroup([acRow('Bewegung reduzieren','', {ctl:'<label class="ios-sw"><input type="checkbox" role="switch" data-a="acMotion"'+(pref('motion')==='reduce'?' checked':'')+'><i></i></label>'})], 'Bewegung', 'Weniger Animationen und Übergänge.'); }
+  if(k==='mitteilungen') return acGroup([acRow('Hausaufgaben','', {sub:'Neue Aufgaben und Erinnerungen', ic:['assignment','#FF9500'], ctl:acSw('n-hw')}), acRow('Klausuren','', {sub:'Erinnerungen in der Woche davor', ic:['quiz','#FF3B30'], ctl:acSw('n-exam')}), acRow('Nachrichten','', {sub:'Neue Chat-Nachrichten', ic:['chat','#34C759'], ctl:acSw('n-msg')}), acRow('Dateien','', {sub:'Neu freigegebene Dateien', ic:['folder','#0A84FF'], ctl:acSw('n-file')})], 'In der Glocke anzeigen');
+  if(k==='lernstand' && !t){ const hs = hwStats(who.id), p = prog(who.id); return acGroup([acRow('Hausaufgaben', hs.done+' von '+hs.total+' erledigt', {a:'ctxGo', k:''}), acRow('Punkte', String(p.xp||0)+' · Level '+level(p.xp).lv), acRow('Lernserie', streak(p)+' Tage')], 'Überblick')+acGroup([acRow('Fortschritt öffnen','', {a:'acGoProg'})]); }
+  if(k==='daten') return acGroup([acRow('Meine Daten herunterladen','', {a:'pfExport', sub:'Alles, was über dich gespeichert ist, als Datei', ic:['download','#0A84FF']})], 'Deine Daten', 'Gespeichert in einem Rechenzentrum in Frankfurt am Main (EU). Keine Werbung, kein Tracking.');
+  return '';
+}
+A.acMotion = () => {}; A.acGoProg = () => { location.hash = 'fortschritt'; };
+document.addEventListener('change', e => { if(e.target.dataset?.a==='acMotion'){ pref('motion', e.target.checked?'reduce':'system'); applyPrefs(); toast('Gespeichert'); } });
+function vKonto(defSec){ const t = isTeacher(); const who = t ? {id:'teacher', name:set().teacherName||'Lehrkraft'} : me();
+  const sec = S.ui.acct || defSec; const all = ACCT().flat(); const cur = all.find(x=>x[0]===sec) || all[0];
+  const left = '<aside class="gc-l ac-side"><div class="gc-lh"><h1>Konto</h1></div><button class="ac-me'+(cur[0]==='profil'?' on':'')+'" data-a="acSel" data-k="profil">'+ava(who)+'<span><b>'+esc(who.name)+'</b><small>teachIO-Konto · '+(t?'Lehrkraft':'Schüler')+'</small></span></button>'+
+    ACCT().map(g=>'<div class="ac-sg">'+g.map(([k,l,i,c])=>'<button class="ac-si'+(cur[0]===k?' on':'')+'" data-a="acSel" data-k="'+k+'">'+aIc(i,c)+'<span>'+l+'</span></button>').join('')+'</div>').join('')+'</aside>';
+  return '<div class="chat gc gac ac">'+left+'<section class="gc-m"><div class="gx-b ac-b"><div class="ac-in"><h1 class="ac-t">'+cur[1]+'</h1>'+acctSection(cur[0])+'</div></div></section></div>'; }
+vProfil = () => vKonto('profil');
+vEinstellungen = () => vKonto('darstellung');
+
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if(h==='einstellungen') S.ui.acct = null; }, true);
 boot();
 })();
