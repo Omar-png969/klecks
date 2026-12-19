@@ -96,7 +96,9 @@ const avSvg = s => { const h = avHash(s), bg = AV_BG[h%8], sh = AV_SHIRT[(h>>>3)
     '<path d="M12.4 16.4c0-5 3.4-8.6 7.6-8.6 3 0 5.2 1.4 6.4 3.4 1.2.4 1.8 1.6 1.4 3.6-.2 1-.4 1.6-.6 2-1-2.4-3.8-3.6-7.6-3.2-3.2.4-5.6 1.4-7.2 2.8z" fill="'+hr+'"/>',
     '<circle cx="20" cy="11.4" r="5" fill="'+hr+'"/><path d="M12.6 17.6c-.2-5 3.2-8.4 7.4-8.4s7.6 3.4 7.4 8.4c-1.4-2.2-3.8-3.4-7.4-3.4s-6 1.2-7.4 3.4z" fill="'+hr+'"/>'][st];
   return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="'+bg+'"/><path d="M6.5 36.5c1.6-6.2 7-9.6 13.5-9.6s11.9 3.4 13.5 9.6A19.9 19.9 0 0 1 20 40a19.9 19.9 0 0 1-13.5-3.5z" fill="'+sh+'"/><path d="M17.2 24.6h5.6v3.6a2.8 2.8 0 0 1-5.6 0z" fill="'+sk+'" opacity=".9"/><ellipse cx="20" cy="18.4" rx="7.2" ry="7.8" fill="'+sk+'"/>'+hair+'</svg>'; };
-const ava = (s,cls='') => '<span class="ava av2 '+cls+'" title="'+esc(s?.name||'')+'">'+avSvg(s)+'</span>';
+const AV_CACHE = new Map(), AV_PASTEL = ['#C7D4FF','#FFCFC8','#E2CCF7','#BDEBDF','#FFE3A3','#FBC6D4','#BDE6FA','#C6EBCF'];
+const avNew = s => { const seed = String(s?.id||s?.name||'x'); if(AV_CACHE.has(seed)) return AV_CACHE.get(seed); let v = ''; try{ v = window.NX_AV ? window.NX_AV(seed, AV_PASTEL[avHash(s)%8]).replace(/<metadata[\s\S]*?<\/metadata>/,'').replace(/viewboxMask/g,'vm'+avHash(s)) : ''; }catch(e){} if(v) AV_CACHE.set(seed, v); return v || avSvg(s); };
+const ava = (s,cls='') => '<span class="ava av2 av3 '+cls+'" title="'+esc(s?.name||'')+'">'+avNew(s)+'</span>';
 
 /* ---------- 3D-App-Symbole ---------- */
 /* App-Symbole: Microsoft Fluent UI System Icons (Color), MIT-Lizenz – github.com/microsoft/fluentui-system-icons */
@@ -305,7 +307,7 @@ function render(){
   syncFaecher();
   const app = $('#app');
   if(!S.ready) return;
-  if(!S.session){ if($('#app .lg2')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
+  if(!S.session){ if($('#app .lg2,#app .lgs')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
   if(S.session.role==='student' && !me()){ logout(); return; }
   if(S.route!=='start' && !appsFor().some(a=>a.id===S.route)) S.route = 'start';
   const b = badges(); const nb = unread(), rem = reminders().length;
@@ -1434,7 +1436,7 @@ function render(){
   syncFaecher();
   const app = $('#app');
   if(!S.ready) return;
-  if(!S.session){ if($('#app .lg2')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
+  if(!S.session){ if($('#app .lg2,#app .lgs')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
   if(S.session.role==='student' && !me()){ logout(); return; }
   if(S.route!=='start' && !PAGES.includes(S.route) && !appsFor().some(a=>a.id===S.route)) S.route = 'start';
   const b = badges(); const nb = unread(), rem = reminders().length;
@@ -2238,7 +2240,9 @@ M.examView = d => { const e = byId('exams', d.id); const g = gradeNum(e.note);
 
 
 /* ---------- Illustrationen statt Farbklecksen (Kurse & Lernmodus) ---------- */
-const ill = k => k==='start' ? '' : (['intro','test','empty'].includes(k) ? '<span class="sx-empty">'+sxSvg(SX[S.route]?S.route:'start')+'</span>' : ((window.NX_ILL||{})[k] || (window.NX_ILL||{})._ || ''));
+const UD_PAGE = {start:'BackToSchool', nachrichten:'Messaging', kursmappe:'ToDoList', aufgaben:'ToDoList', klausuren:'DataReport', fortschritt:'Report', kalender:'Events', dateien:'FileSearching', dokumente:'TakingNotes', schueler:'Together', kurse:'Studying', profil:'Welcome', einstellungen:'Welcome'};
+const udSvg = (n, cls='') => { const v = (window.NX_UD||{})[n]; return v ? '<span class="udi '+cls+'">'+v+'</span>' : ''; };
+const ill = k => { const n = ({start:'BackToSchool', right:'HighFive', wrong:'Thoughts', part:'Thoughts', end:'Celebration'})[k] || UD_PAGE[S.route] || 'Welcome'; return udSvg(n) || ''; };
 function cCover(c, big){ const pool = Object.keys(window.NX_ILL||{}).filter(k=>/^p\d+$/.test(k)); let h = 0; for(const ch of String(c.id||c.title)) h = (h*31 + ch.charCodeAt(0))>>>0; const k = pool.length ? pool[h % pool.length] : '_'; return '<div class="ncc-img ill-cov'+(big?' big':'')+'" style="--cc:'+fColor(c.fach)+'">'+ill(k)+'</div>'; }
 const _renderP = renderP;
 renderP = function(){
@@ -2321,7 +2325,7 @@ function render(){
   syncFaecher();
   const app = $('#app');
   if(!S.ready) return;
-  if(!S.session){ if($('#app .lg2')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
+  if(!S.session){ if($('#app .lg2,#app .lgs')) return; app.innerHTML = loginView(); $('#lg-user')?.focus(); return; }
   if(S.session.role==='student' && !me()){ logout(); return; }
   if(S.route!=='start' && !PAGES.includes(S.route) && !appsFor().some(a=>a.id===S.route)) S.route = 'start';
   const b = badges(); b.kursmappe = (b.kursmappe||0) + (b.aufgaben||0);
@@ -3034,8 +3038,8 @@ function vNachrichten(){
         (imgs.length?'<div class="b-imgs">'+imgs.map(f=>'<a href="#" data-a="openFile" data-p="'+esc(f.path)+'"><img class="lazy" data-path="'+esc(f.path)+'" alt="'+esc(f.name)+'"'+(S.chat.urls[f.path]?' src="'+esc(S.chat.urls[f.path].u)+'"':'')+'></a>').join('')+'</div>':'')+
         (docs.length?'<div class="gm-f">'+docs.map(f=>'<a class="gm-fc" href="#" data-a="openFile" data-p="'+esc(f.path)+'">'+kIcon({name:f.name, mime:f.type})+'<span>'+esc(f.name)+'</span></a>').join('')+'</div>':'')+(m.pollId?pollCard(m.pollId):'');
       const acts = '<span class="gm-a">'+(m.text?'<button class="nx-ib" data-a="ctxCopy" data-t="'+esc(m.text)+'" aria-label="Kopieren" title="Kopieren">'+mi('content_copy','sm')+'</button>':'')+((t||mine)?'<button class="nx-ib" data-a="delMsg" data-id="'+esc(m.id)+'" aria-label="Löschen" title="Löschen">'+mi('delete','sm')+'</button>':'')+'</span>';
-      h += mine ? '<div class="gm me'+(cont?' cont':'')+'">'+acts+'<div class="gm-b">'+(cont?'':'<div class="gm-h"><small>'+timeOf(m.at||Date.now())+'</small></div>')+'<div class="gm-bub">'+content+'</div></div></div>'
-        : '<div class="gm'+(cont?' cont':'')+'">'+(cont?'<span class="gm-sp"></span>':ava(m.from==='teacher'?{id:'teacher', name:set().teacherName||'Lehrkraft'}:(byId('students',m.from)||{name:who})))+'<div class="gm-b">'+(cont?'':'<div class="gm-h"><b>'+esc(who)+'</b><small>'+timeOf(m.at||Date.now())+'</small></div>')+content+'</div>'+acts+'</div>';
+      const wObj = m.from==='teacher' ? {id:'teacher', name:set().teacherName||'Lehrkraft'} : (byId('students',m.from)||{name:who});
+      h += '<div class="gm sl'+(mine?' mine':'')+(cont?' cont':'')+'">'+(cont?'<span class="gm-sp"></span>':ava(wObj))+'<div class="gm-b">'+(cont?'':'<div class="gm-h"><b>'+esc(who||'Du')+(mine?' <span class="gm-you">Du</span>':'')+'</b><small>'+timeOf(m.at||Date.now())+'</small></div>')+content+'</div>'+acts+'</div>';
       return h; }).join('');
     const pend = S.chat.pend[cur]||[];
     const files = ms.flatMap(m=>(m.files||[]).map(f=>({...f, at:m.at}))).reverse(); const polls = ms.filter(m=>m.pollId).map(m=>byId('board',m.pollId)).filter(Boolean);
@@ -3514,6 +3518,79 @@ function sideNav(b, who){
   const rest = apps.filter(a=>!used.has(a.id)); if(rest.length) h += '<div class="sb-g"><div class="sb-h">Weitere</div>'+rest.map(item).join('')+'</div>';
   h += '<span class="sb-sp"></span><a class="sb-me'+(['profil','einstellungen'].includes(S.route)?' on':'')+'" href="#profil">'+ava(who,'sm')+'<span><b>'+esc(who.name||'')+'</b><small>'+(isTeacher()?'Lehrkraft':'Schüler')+'</small></span>'+mi('settings','sm')+'</a>';
   return h; }
+
+
+/* ---------- nx52: Kurs-Cover als geometrische Muster (statt Illustrationen) ---------- */
+const FACH_C = {Mathe:'#3E63DD', Deutsch:'#FF5A4E', Englisch:'#8E4EC6', Biologie:'#12A594', Physik:'#0EA5E9', Chemie:'#E54666', Geschichte:'#FFB224', Erdkunde:'#30A46C'};
+function cCover(c, big){ let h = 0; for(const ch of String(c.id||c.title||'')) h = (h*31 + ch.charCodeAt(0))>>>0;
+  const pal = ['#3E63DD','#FF5A4E','#8E4EC6','#12A594','#FFB224','#E54666','#0EA5E9','#30A46C'];
+  const base = FACH_C[c.fach] || pal[h % pal.length]; const others = pal.filter(x=>x!==base);
+  const a = others[(h>>>3) % others.length], b = others[(h>>>7) % others.length] === a ? others[((h>>>7)+1) % others.length] : others[(h>>>7) % others.length];
+  const v = (h>>>11) % 4; let g = '';
+  if(v===0) g = '<circle cx="250" cy="40" r="70" fill="'+a+'"/><rect x="196" y="78" width="120" height="120" rx="26" fill="'+b+'" opacity=".92"/>'+[0,1,2,3].map(i=>[0,1,2].map(j=>'<circle cx="'+(26+i*18)+'" cy="'+(30+j*18)+'" r="4" fill="#fff" opacity=".55"/>').join('')).join('');
+  if(v===1) g = '<path d="M320 0v140H180A140 140 0 0 1 320 0z" fill="'+a+'"/><circle cx="196" cy="54" r="28" fill="'+b+'"/><rect x="24" y="96" width="96" height="14" rx="7" fill="#fff" opacity=".5"/><rect x="24" y="116" width="60" height="14" rx="7" fill="#fff" opacity=".3"/>';
+  if(v===2) g = [0,1,2,3,4].map(i=>'<rect x="'+(170+i*30)+'" y="'+(110-i*22)+'" width="22" height="'+(40+i*22)+'" rx="11" fill="'+(i%2?a:b)+'"/>').join('')+'<circle cx="40" cy="34" r="14" fill="#fff" opacity=".55"/>';
+  if(v===3) g = '<rect x="180" y="-30" width="120" height="120" rx="60" fill="'+a+'"/><rect x="230" y="60" width="120" height="120" rx="60" fill="'+b+'" opacity=".92"/><path d="M24 118l30-30 22 22 40-48" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>';
+  return '<div class="ncc-img gcov sxc'+(big?' big':'')+'" style="--cc:'+base+'"><svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="140" fill="'+base+'"/>'+g+'</svg></div>'; }
+
+/* ---------- nx53: Anmeldung im SaaS-Stil ---------- */
+function loginView(){
+  const nav = ['start','kurse','kursmappe','klausuren','kalender','nachrichten','dateien'].map((k,i)=>'<span class="lgs-ni'+(i===3?' on':'')+'">'+sxSvg(k)+'<i></i></span>').join('');
+  const rows = [['Mathe – Brüche','Klausur · Fr','#3E63DD','2,0'],['Deutsch – Nominalisierung','Hausaufgabe · heute','#FF5A4E','7/9'],['Biologie – Wirbeltiere','Kurs · 6 Blätter','#12A594','64 %']].map(([t,s,c,v])=>'<div class="lgs-row"><span class="lgs-dot" style="background:'+c+'"></span><span><b>'+t+'</b><small>'+s+'</small></span><em>'+v+'</em></div>').join('');
+  const chart = '<svg viewBox="0 0 260 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62 C30 58 46 40 74 44 S118 60 150 36 S210 14 260 18" fill="none" stroke="#3E63DD" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+[0,1,2,3].map(i=>'<line x1="0" x2="260" y1="'+(10+i*22)+'" y2="'+(10+i*22)+'" stroke="currentColor" stroke-opacity=".08" vector-effect="non-scaling-stroke"/>').join('')+'</svg>';
+  return '<div class="lgs"><section class="lgs-l"><div class="lgs-brand">'+logo(32)+'<span class="wm">teach<b>IO</b></span></div>'+
+    '<form id="loginForm" class="lgs-f" autocomplete="on" novalidate><h1>Willkommen zurück</h1><p class="lgs-sub">Melde dich mit deinem teachIO-Zugang an.</p>'+
+      '<label class="lgs-lb" for="lg-user">Benutzername</label><input class="lgs-in" id="lg-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="z. B. amira" required>'+
+      '<label class="lgs-lb" for="lg-pw">Passwort</label><input class="lgs-in" id="lg-pw" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>'+
+      '<label class="lgs-show"><input type="checkbox" data-a="pwToggle"> Passwort anzeigen</label>'+
+      '<div class="auth-err" id="auth-err" role="alert"></div>'+
+      '<button class="nx-btn filled lgs-btn" type="submit" id="lg-btn">Anmelden</button>'+
+      '<p class="lgs-hint">Passwort vergessen? Deine Lehrkraft setzt es in der Benutzerverwaltung zurück.</p></form>'+
+    '<div class="lgs-foot">© '+new Date().getFullYear()+' teachIO</div></section>'+
+    '<section class="lgs-r" aria-hidden="true"><div class="lgs-txt"><h2>Kurse, Unterricht und Klausuren.<br><span>An einem Ort.</span></h2><p>Für Lehrkräfte und Schüler – Hausaufgaben, Noten, Nachrichten und Dateien ohne Chaos.</p></div>'+
+      '<div class="lgs-win"><div class="lgs-bar"><i></i><i></i><i></i></div><div class="lgs-app"><nav>'+nav+'</nav><div class="lgs-main">'+
+        '<div class="lgs-kpis"><div><small>Notenschnitt</small><b>1,8</b></div><div><small>Erledigt</small><b>86 %</b></div><div><small>Diese Woche</small><b>4</b></div></div>'+
+        '<div class="lgs-card"><div class="lgs-ch"><b>Notenverlauf</b><small>Sept. – Dez.</small></div>'+chart+'</div>'+
+        '<div class="lgs-card">'+rows+'</div></div></div></div>'+
+      '<svg class="lgs-deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="150" cy="50" r="50" fill="#FFB224"/><rect x="40" y="90" width="100" height="100" rx="30" fill="#FF5A4E" style="mix-blend-mode:multiply"/></svg>'+
+    '</section></div>'; }
+
+
+/* ---------- nx54: Kurs-Cover mit Menschen passend zum Thema ---------- */
+const UD_TOPIC = [[/bruch|brüche|prozent|diagramm|statistik/i,'PieChart'],[/fläche|umfang/i,'Wireframing'],[/geometr|körper|winkel|form/i,'BuildingBlocks'],[/größe|einheit|gewicht|geld|rechn|zahl|plus|minus|mal|teil|einmaleins/i,'Calculator'],[/gleichung|term|funktion/i,'Wireframing'],
+  [/lesen|buch|lektüre|gedicht|märchen|geschichte erz/i,'BookLover'],[/rechtschreib|schreib|aufsatz|nominal|grammatik|wortart|diktat/i,'TakingNotes'],[/ausflug|reise|see|klassenfahrt/i,'Trip'],
+  [/wirbel|tier|hund|katze|vogel|fisch/i,'GoodDoggy'],[/pflanze|blume|baum|wald|natur|ökolog/i,'Gardening'],[/zelle|körper des|mensch|organ|experiment|labor|chemie|physik/i,'Science'],
+  [/vocab|vokabel|english|englisch|speak|dialog/i,'Hello'],[/kunst|mal|zeichn/i,'ArtLover'],[/musik|lied|song/i,'Music'],[/sport|lauf|ball/i,'Workout'],[/informatik|programm|code|computer/i,'Programming'],[/geschichte|antike|mittelalter/i,'BackInTheDay']];
+const UD_FACH = {Mathe:['Calculator','PieChart','BuildingBlocks','Wireframing'], Deutsch:['BookLover','Bibliophile','TakingNotes','ReadingList'], Englisch:['Hello','Messaging','Presentation','Trip'], Biologie:['Science','Gardening','Exploring','GoodDoggy'], Physik:['AlienScience','Science'], Chemie:['Science','AlienScience'], Geschichte:['BackInTheDay'], Kunst:['ArtLover'], Musik:['Music'], Sport:['Workout','Goal'], Informatik:['Programming','Coding']};
+function udFor(c){ const txt = (c.title||'')+' '+(c.desc||c.beschreibung||''); for(const [re,n] of UD_TOPIC) if(re.test(c.title||'')) return n; for(const [re,n] of UD_TOPIC) if(re.test(txt)) return n;
+  let h = 0; for(const ch of String(c.id||c.title||'')) h = (h*31 + ch.charCodeAt(0))>>>0; const list = UD_FACH[c.fach] || ['Studying','ReadingList','Presentation','Goal']; return list[h % list.length]; }
+function cCover(c, big){ const base = FACH_C[c.fach] || ['#3E63DD','#FF5A4E','#8E4EC6','#12A594','#E5A000','#E54666'][(avHash(c))%6];
+  return '<div class="ncc-img gcov udc'+(big?' big':'')+'" style="--cc:'+base+'"><span class="udc-b"></span>'+udSvg(udFor(c),'udc-i')+'</div>'; }
+
+/* ---------- nx55: Anmeldung – groß, Bento mit Menschen und Diagrammen ---------- */
+function loginView(){
+  const av = (n,i) => '<span class="lgb-av">'+avNew({id:'demo'+i, name:n})+'</span>';
+  const chart = '<svg viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lgbg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3E63DD" stop-opacity=".28"/><stop offset="1" stop-color="#3E63DD" stop-opacity="0"/></linearGradient></defs><path d="M0 88 C40 82 60 52 100 58 S160 86 200 50 S260 18 300 20 V110 H0Z" fill="url(#lgbg)"/><path d="M0 88 C40 82 60 52 100 58 S160 86 200 50 S260 18 300 20" fill="none" stroke="#3E63DD" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>';
+  const bars = '<div class="lgb-bars">'+[[40,'#FFB224'],[64,'#FF5A4E'],[48,'#12A594'],[82,'#3E63DD'],[70,'#8E4EC6'],[92,'#1C2024']].map(([h,c])=>'<i style="height:'+h+'%;background:'+c+'"></i>').join('')+'</div>';
+  return '<div class="lgs lgb"><section class="lgs-l"><div class="lgs-brand">'+logo(34)+'<span class="wm">teach<b>IO</b></span></div>'+
+    '<form id="loginForm" class="lgs-f" autocomplete="on" novalidate><h1>Willkommen zurück</h1><p class="lgs-sub">Melde dich mit deinem teachIO-Zugang an.</p>'+
+      '<label class="lgs-lb" for="lg-user">Benutzername</label><input class="lgs-in" id="lg-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="z. B. amira" required>'+
+      '<label class="lgs-lb" for="lg-pw">Passwort</label><input class="lgs-in" id="lg-pw" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>'+
+      '<label class="lgs-show"><input type="checkbox" data-a="pwToggle"> Passwort anzeigen</label>'+
+      '<div class="auth-err" id="auth-err" role="alert"></div>'+
+      '<button class="nx-btn filled lgs-btn" type="submit" id="lg-btn">Anmelden</button>'+
+      '<p class="lgs-hint">Passwort vergessen? Deine Lehrkraft setzt es in der Benutzerverwaltung zurück.</p></form>'+
+    '<div class="lgs-foot">© '+new Date().getFullYear()+' teachIO</div></section>'+
+    '<section class="lgb-r" aria-hidden="true"><h2>Lernen, das man <span>sieht.</span></h2>'+
+      '<div class="lgb-grid">'+
+        '<div class="lgb-t t1" style="--c:#3E63DD">'+udSvg('Studying')+'<b class="lgb-tag">'+sxSvg('kursmappe')+'Mein Unterricht</b></div>'+
+        '<div class="lgb-t t2 dark"><small>Notenschnitt</small><strong>1,8</strong><span class="lgb-up">▲ 0,4 seit September</span></div>'+
+        '<div class="lgb-t t3"><div class="lgb-h">'+sxSvg('fortschritt')+'<b>Notenverlauf</b></div>'+chart+'</div>'+
+        '<div class="lgb-t t4" style="--c:#E5A000">'+udSvg('HighFive')+'<b class="lgb-tag">'+sxSvg('klausuren')+'Klausur bestanden</b></div>'+
+        '<div class="lgb-t t5"><div class="lgb-h">'+sxSvg('nachrichten')+'<b>Nachrichten</b></div><div class="lgb-msg">'+av('Amira',1)+'<p><b>Amira</b>Ich hab Aufgabe 4 geschafft!</p></div><div class="lgb-msg">'+av('Lehrkraft',2)+'<p><b>Frau Kaya</b>Super, weiter so!</p></div><div class="lgb-msg">'+av('Nourhanne',3)+'<p><b>Nourhanne</b>Wann ist die Mathe-Klausur?</p></div><div class="lgb-poll"><b>Abstimmung · Lerntermin</b><span><i style="width:72%"></i><em>Freitag</em><small>72 %</small></span><span><i style="width:28%"></i><em>Montag</em><small>28 %</small></span></div></div>'+
+        '<div class="lgb-t t6" style="--c:#12A594">'+udSvg('Science')+'<b class="lgb-tag">'+sxSvg('kurse')+'Biologie</b></div>'+
+        '<div class="lgb-t t7"><div class="lgb-h">'+sxSvg('kalender')+'<b>Lernzeit pro Woche</b></div>'+bars+'</div>'+
+      '</div></section></div>'; }
 
 boot();
 })();
