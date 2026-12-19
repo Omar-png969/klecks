@@ -3500,13 +3500,15 @@ appIcon = function(k){ return sxSvg(k, 'ai app-ic'); };
 
 
 /* ---------- nx51: SaaS-Seitenleiste ---------- */
+A.sbToggle = () => { pref('sb', pref('sb')==='mini' ? 'full' : 'mini'); render(); };
 const SB_GROUPS = [['Lernen',['kurse','kursmappe','aufgaben','klausuren','fortschritt']],['Organisation',['kalender','nachrichten','dateien','dokumente']],['Verwaltung',['schueler']]];
 const sbName = a => a.id==='kursmappe' ? 'Unterricht' : a.id==='schueler' ? 'Klassen' : a.name;
 function sideNav(b, who){
   const apps = appsFor(), used = new Set();
   const item = a => { used.add(a.id); const on = S.route===a.id || (a.id==='profil' && S.route==='einstellungen');
-    return '<a href="#'+a.id+'" class="rl-i sb-i'+(on?' on':'')+'"'+(on?' aria-current="page"':'')+'>'+sxSvg(a.id,'sb-ic')+'<span class="sb-l">'+esc(sbName(a))+'</span>'+(b[a.id]?'<span class="sb-b">'+b[a.id]+'</span>':'')+'</a>'; };
-  let h = '<a class="sb-brand" href="#start">'+logo(28)+'<span class="wm">teach<b>IO</b></span></a>';
+    return '<a href="#'+a.id+'" class="rl-i sb-i'+(on?' on':'')+'"'+(on?' aria-current="page"':'')+' title="'+esc(sbName(a))+'">'+sxSvg(a.id,'sb-ic')+'<span class="sb-l">'+esc(sbName(a))+'</span>'+(b[a.id]?'<span class="sb-b">'+b[a.id]+'</span>':'')+'</a>'; };
+  document.documentElement.dataset.sb = pref('sb')==='mini' ? 'mini' : '';
+  let h = '<div class="sb-top"><a class="sb-brand" href="#start" title="Start">'+logo(28)+'<span class="wm">teach<b>IO</b></span></a><button class="sb-tg" data-a="sbToggle" aria-label="Seitenleiste ein- oder ausklappen" title="Seitenleiste ein-/ausklappen">'+'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M9.5 4.5v15"/></svg>'+'</button></div>';
   h += '<div class="sb-g">'+item({id:'start', name:'Start'})+'</div>';
   SB_GROUPS.forEach(([g, ids]) => { const xs = ids.map(id=>apps.find(a=>a.id===id)).filter(Boolean); if(xs.length) h += '<div class="sb-g"><div class="sb-h">'+g+'</div>'+xs.map(item).join('')+'</div>'; });
   const rest = apps.filter(a=>!used.has(a.id)); if(rest.length) h += '<div class="sb-g"><div class="sb-h">Weitere</div>'+rest.map(item).join('')+'</div>';
