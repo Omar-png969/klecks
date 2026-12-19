@@ -2028,3 +2028,51 @@ a.gc-i{text-decoration:none}
 .u-hic .ai.gmi{width:28px!important;height:28px!important}
 .np-ic .ai.gmi{width:22px!important;height:22px!important}
 .lgx .of input:focus,.lgx .of input:focus-visible{outline:none!important;box-shadow:none!important}
+/* ===== Anmeldung hell & groß (Google-Stil mit Menschen und Diagrammen) ===== */
+.lgg{min-height:100vh;display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(420px,.6fr);background:#fff!important}
+.lgg-l{position:relative;overflow:hidden;background:#F8FAFD;padding:40px 56px 0;display:flex;flex-direction:column;min-height:100vh}
+.lgg-top{display:flex;align-items:center;gap:12px}.lgg-top .wm{font-size:28px!important}
+.lgg-hero{margin-top:48px;max-width:720px;position:relative;z-index:2}
+.lgg-hero h1{font:400 clamp(38px,4.4vw,64px)/1.1 var(--nx-font);letter-spacing:-.02em;color:#1F1F1F;margin:0 0 16px}
+.lgg-hero h1 span{color:#1A73E8}
+.lgg-hero p{font-size:18px;line-height:28px;color:#5F6368;max-width:560px}
+.lgg-stage{position:relative;flex:1;min-height:380px;margin-top:20px}
+.lgg-dot{position:absolute;border-radius:50%}
+.lgg-dot.d1{width:340px;height:340px;background:#E8F0FE;left:22%;bottom:-60px}
+.lgg-dot.d2{width:90px;height:90px;background:#FEF7E0;right:14%;top:6%}
+.lgg-dot.d3{width:48px;height:48px;background:#FCE8E6;left:6%;top:18%}
+.lgg-dot.d4{width:120px;height:120px;background:#E6F4EA;right:-30px;bottom:30px}
+.lgg-ill{position:absolute;color:#1A73E8}
+.lgg-ill.main{left:24%;bottom:0;width:44%;height:88%}
+.lgg-ill.side{right:2%;bottom:0;width:26%;height:52%}
+.lgg-ill svg{width:100%;height:100%}
+.lgg-card{position:absolute;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 3px rgba(60,64,67,.15),0 8px 24px rgba(60,64,67,.12);animation:lggF 6s ease-in-out infinite alternate}
+.lgg-card.k1{left:0;top:4%;width:230px}
+.lgg-card.k2{right:4%;top:0;width:250px;animation-delay:-2s}
+.lgg-card.k3{left:2%;bottom:16%;width:200px;animation-delay:-3.5s}
+.lgg-card.k4{right:24%;bottom:42%;width:210px;animation-delay:-1s}
+@keyframes lggF{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.lgg-ch{display:flex;align-items:center;gap:8px;font:500 12.5px var(--nx-font);color:#5F6368;margin-bottom:6px}.lgg-ch .mi{color:#1A73E8}.lgg-ch b{margin-left:auto;font:500 20px var(--nx-font);color:#1F1F1F}
+.lgg-ln{width:100%;height:60px;display:block}
+.lgg-flow{width:100%;height:auto;display:block}
+.lgg-bars{display:flex;align-items:flex-end;gap:10px;height:70px;padding:4px 4px 0;border-bottom:1px solid #E8EAED}.lgg-bars i{flex:1;border-radius:6px 6px 0 0}
+.lgg-ev{display:flex;align-items:center;gap:10px;padding:5px 0}.lgg-ev i{width:4px;height:30px;border-radius:2px}.lgg-ev span{display:flex;flex-direction:column}.lgg-ev b{font-weight:500;font-size:13.5px;color:#1F1F1F}.lgg-ev small{font-size:12px;color:#5F6368}
+.lgg-r{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:48px 56px;max-width:520px;width:100%;margin:0 auto}
+.lgg-fh svg{width:48px;height:48px}.lgg-fh h2{font:400 36px var(--nx-font);color:#1F1F1F;margin:18px 0 6px}.lgg-fh p{color:#5F6368;font-size:16px;margin-bottom:10px}
+.lgg .of input{height:56px;border-radius:4px!important;font-size:16px;background:#fff!important;color:#1F1F1F}
+.lgg .of label{background:#fff!important}
+.lgg .of input:focus,.lgg .of input:focus-visible{outline:none!important;box-shadow:none!important}
+.lgg .lg-show{display:flex;align-items:center;gap:10px;font-size:14px;color:#3C4043}
+.lgg .lg-hint{font-size:13px;color:#5F6368}
+.lgg-act{display:flex;justify-content:flex-end;margin-top:12px}
+.lgg .lg2-btn{width:auto!important;height:44px!important;padding:0 32px!important;border-radius:22px!important;font-size:15px!important}
+@media (prefers-reduced-motion:reduce){ .lgg-card{animation:none!important} }
+@media (max-width:1100px){ .lgg-card.k4,.lgg-ill.side{display:none} }
+@media (max-width:900px){
+  .lgg{grid-template-columns:1fr}
+  .lgg-l{min-height:auto;padding:24px 20px 0}
+  .lgg-hero{margin-top:22px}.lgg-hero h1{font-size:34px}.lgg-hero p{font-size:15px;line-height:22px}
+  .lgg-stage{min-height:220px}.lgg-card{display:none}.lgg-ill.main{left:18%;width:64%;height:100%}.lgg-dot.d1{width:220px;height:220px;left:22%}
+  .lgg-r{padding:24px 20px 40px}.lgg-fh svg{display:none}.lgg-fh h2{font-size:28px;margin-top:0}
+}
+@media (max-width:900px){.lgg-dot.d2,.lgg-dot.d4{display:none}}

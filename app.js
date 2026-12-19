@@ -3400,5 +3400,38 @@ function loginView(){
       '<p class="lg-hint">Passwort vergessen? Deine Lehrkraft setzt es in der Benutzerverwaltung zurück.</p></form></div>';
 }
 
+
+/* ---------- Anmeldung hell und groß wie Google: Menschen, Diagramme, Ablauf ---------- */
+function loginView(){
+  const I = window.NX_ILL||{};
+  const chart = '<svg viewBox="0 0 200 64" class="lgg-ln" aria-hidden="true"><defs><linearGradient id="lggg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4285F4" stop-opacity=".25"/><stop offset="1" stop-color="#4285F4" stop-opacity="0"/></linearGradient></defs><path d="M0 50 C25 46 38 28 64 32 S100 48 128 26 S172 8 200 12 L200 64 L0 64Z" fill="url(#lggg)"/><path d="M0 50 C25 46 38 28 64 32 S100 48 128 26 S172 8 200 12" fill="none" stroke="#1A73E8" stroke-width="2.6" stroke-linecap="round"/><circle cx="200" cy="12" r="4" fill="#1A73E8"/></svg>';
+  const bars = '<div class="lgg-bars">'+[[38,'#FBBC04'],[56,'#EA4335'],[44,'#34A853'],[72,'#4285F4'],[60,'#4285F4']].map(([h,c])=>'<i style="height:'+h+'%;background:'+c+'"></i>').join('')+'</div>';
+  const flow = '<svg viewBox="0 0 220 120" class="lgg-flow" aria-hidden="true"><g font-family="Google Sans Flex,Arial" font-size="10" font-weight="500" text-anchor="middle">'+
+    '<rect x="70" y="2" width="80" height="22" rx="11" fill="#E8F0FE"/><text x="110" y="17" fill="#1967D2">Aufgabe lesen</text>'+
+    '<path d="M110 24v12" stroke="#9AA0A6" stroke-width="1.5" marker-end="url(#ar)"/>'+
+    '<path d="M110 40 136 54 110 68 84 54Z" fill="#FEF7E0" stroke="#F9AB00"/><text x="110" y="57" fill="#B06000">Klar?</text>'+
+    '<path d="M136 54h30v14" stroke="#9AA0A6" stroke-width="1.5" fill="none"/><path d="M84 54H54v14" stroke="#9AA0A6" stroke-width="1.5" fill="none"/>'+
+    '<rect x="14" y="70" width="80" height="22" rx="6" fill="#FCE8E6"/><text x="54" y="85" fill="#C5221F">Frage stellen</text>'+
+    '<rect x="126" y="70" width="80" height="22" rx="6" fill="#E6F4EA"/><text x="166" y="85" fill="#137333">Lösen</text>'+
+    '<path d="M166 92v10H110v4" stroke="#9AA0A6" stroke-width="1.5" fill="none"/><path d="M54 92v10h56" stroke="#9AA0A6" stroke-width="1.5" fill="none"/>'+
+    '<rect x="78" y="104" width="64" height="16" rx="8" fill="#1A73E8"/><text x="110" y="115.5" fill="#fff">Abgeben</text></g></svg>';
+  return '<div class="lg2 lgg"><section class="lgg-l"><div class="lgg-top">'+logo(48)+'<span class="wm">teach<b>IO</b></span></div>'+
+    '<div class="lgg-hero"><h1>Gemeinsam lernen.<br><span>Einfach organisiert.</span></h1><p>Kurse, Unterricht, Hausaufgaben, Klausuren und Nachrichten – für Lehrkräfte und Schüler an einem Ort.</p></div>'+
+    '<div class="lgg-stage" aria-hidden="true"><span class="lgg-dot d1"></span><span class="lgg-dot d2"></span><span class="lgg-dot d3"></span><span class="lgg-dot d4"></span>'+
+      '<div class="lgg-ill main">'+(I.p3||'')+'</div><div class="lgg-ill side">'+(I.p14||'')+'</div>'+
+      '<div class="lgg-card k1"><div class="lgg-ch">'+mi('monitoring','sm')+'Notenverlauf<b>1,8</b></div>'+chart+'</div>'+
+      '<div class="lgg-card k2"><div class="lgg-ch">'+mi('account_tree' in MS?'account_tree':'list','sm')+'Lösungsweg</div>'+flow+'</div>'+
+      '<div class="lgg-card k3"><div class="lgg-ch">'+mi('bar_chart' in MS?'bar_chart':'monitoring','sm')+'Lernzeit pro Woche</div>'+bars+'</div>'+
+      '<div class="lgg-card k4"><div class="lgg-ev"><i style="background:#4285F4"></i><span><b>Mathe – Brüche</b><small>Heute, 16:00</small></span></div><div class="lgg-ev"><i style="background:#34A853"></i><span><b>Hausaufgabe erledigt</b><small>7 von 9</small></span></div></div>'+
+    '</div></section>'+
+    '<form id="loginForm" class="lgg-r" autocomplete="on" novalidate><div class="lgg-fh">'+logo(44)+'<h2>Anmelden</h2><p>Weiter zu teachIO</p></div>'+
+      '<div class="of"><input id="lg-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder=" " required><label for="lg-user">Benutzername</label></div>'+
+      '<div class="of"><input id="lg-pw" name="password" type="password" autocomplete="current-password" placeholder=" " required><label for="lg-pw">Passwort</label></div>'+
+      '<label class="lg-show"><input type="checkbox" data-a="pwToggle"> Passwort anzeigen</label>'+
+      '<div class="auth-err" id="auth-err" role="alert"></div>'+
+      '<p class="lg-hint">Passwort vergessen? Deine Lehrkraft setzt es in der Benutzerverwaltung zurück.</p>'+
+      '<div class="lgg-act"><button class="nx-btn filled lg2-btn" type="submit" id="lg-btn">Weiter</button></div></form></div>';
+}
+
 boot();
 })();
