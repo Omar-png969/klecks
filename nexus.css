@@ -2857,3 +2857,9 @@ html body .ss-apps .st-app:hover .st-tile{box-shadow:none!important}
 .hwc-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:12px;background:var(--md-surface);box-shadow:0 0 0 1px light-dark(rgba(229,160,0,.3),rgba(255,178,36,.3));font:700 13px var(--nx-font);color:var(--md-on);text-decoration:none}
 .hwc-chip .hwc-ic{width:22px;height:22px}
 .kc-next{background:color-mix(in srgb,#3E63DD 8%,transparent)!important}
+.nb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nb input,.nb textarea{-webkit-user-select:text;user-select:text}
+.nbn-up{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--md-sc-low)!important;box-shadow:inset 0 0 0 1.5px var(--md-div)!important;cursor:pointer;font:700 10px var(--nx-font);color:var(--md-on-var)}
+.nb-empty .nb-ill{width:min(280px,70%);height:180px;margin:0 auto 14px;color:#F2621C}
+.nb-doc .dh-sub span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.nb-doc .dh-meta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
