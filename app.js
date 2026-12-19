@@ -2428,7 +2428,7 @@ function vStart(){
   const who = t ? (set().teacherName||'') : me().name.split(' ')[0];
   const rem = reminders();
   const ev = events().filter(e=>{ const n = diffDays(e.date); return n>=0 && n<=21 && !e.done; }).sort((a,c)=>String(a.date).localeCompare(String(c.date))).slice(0,5);
-  const KIND = {hw:'Abgabe', exam:'Klausur', termin:'Termin', stunde:'Stunde'};
+  const KIND = {hw:'Abgabe', exam:'Klausur', termin:'Termin', stunde:'Stunde', skl:'Schulklausur'};
   const anst = ev.length ? ev.map(e=>UI.row({href:e.link==='termin'?'kalender':e.link==='aufgaben'?'kursmappe':e.link, lead:UI.date(e.date), title:esc(e.title.replace(/^Abgabe: /,'')), sub:KIND[e.kind]||'', trail:(diffDays(e.date)<=1?UI.badge(rel(e.date),'bad'):'')+mi('chevron_right','u-chev')})).join('') : UI.empty('event','Nichts in den nächsten drei Wochen');
   const apps = '<section class="st-panel"><div class="st-apps">'+appsFor().map(a=>'<a class="st-app" href="#'+a.id+'"><span class="st-tile" style="--tile:'+(ACC[a.id]||'#1A73E8')+'">'+appIcon(a.id)+(b[a.id]?'<span class="st-cnt">'+b[a.id]+'</span>':'')+'</span><span class="st-an">'+esc(a.name)+'</span></a>').join('')+'</div></section>';
   const metric = (label, value, extra='') => '<div class="ov2-m"><span class="ov2-l">'+label+'</span><span class="ov2-v">'+value+'</span>'+extra+'</div>';
@@ -2823,7 +2823,7 @@ A.chatPollSend = async () => { const d = S.m.d; const c = byId('chats', d.chat);
 
 /* ---------- Kalender im Aufbau des Kurskatalogs ---------- */
 const EV_IC = {hw:'assignment', exam:'quiz', termin:'event', stunde:'school'};
-const EV_T = {hw:'Abgabe', exam:'Klausur', termin:'Termin', stunde:'Stunde'};
+const EV_T = {hw:'Abgabe', exam:'Klausur', termin:'Termin', stunde:'Stunde', skl:'Schulklausur'};
 const evTitle = e => String(e.title||'').replace(/^Nachhilfe /,'').replace(/^Abgabe: /,'').replace(/^Stunde: /,'');
 const evWhen = e => { const n = diffDays(e.date); return n===0?'Heute':n===1?'Morgen':n===-1?'Gestern':(n>0?'in '+n+' Tagen':'vor '+(-n)+' Tagen'); };
 function evCard(e){ return '<article class="ncc ev"><button class="ncc-hit" data-a="calEv" data-k="'+e.kind+'" data-id="'+esc(e.id||'')+'" data-l="'+esc(e.link||'')+'" aria-label="'+esc(evTitle(e))+'"></button>'+cCover({id:e.kind+e.title+e.date})+
@@ -3077,7 +3077,7 @@ function vKalender(){
   const t = isTeacher(); const hide = S.ui.calHide || {}; const view = S.ui.calV || 'dayGridMonth'; S.ui.calView = view;
   const up = events().filter(e=>!hide[e.kind] && diffDays(e.date)>=0 && !e.done).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,6);
   MOUNTS.push(mountCal);
-  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Kalender</h1></div>'+(t?'<div class="gcal-cr"><button class="gcal-new" data-a="newTermin">'+mi('add')+'<span>Erstellen</span></button></div>':'')+
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Kalender</h1></div>'+(t?'<div class="gcal-cr"><button class="gcal-new" data-a="newTermin">'+mi('add')+'<span>Erstellen</span></button></div>':'<div class="gcal-cr"><button class="gcal-new" data-a="sklNew">'+mi('add')+'<span>Klausur melden</span></button></div>')+sklPending()+
     '<div class="gc-ls">'+miniMonth()+
     '<div class="gc-sec">Meine Kalender</div>'+Object.keys(EV_N).map(k=>'<label class="gcal-k"><input type="checkbox" data-a="calKind" data-k="'+k+'"'+(hide[k]?'':' checked')+' style="accent-color:'+EV_COL[k]+'"><span>'+EV_N[k]+'</span></label>').join('')+
     '<div class="gc-sec">Als Nächstes</div>'+(up.length?up.map(e=>'<button class="gc-i" data-a="calEv" data-k="'+e.kind+'" data-id="'+esc(e.id||'')+'" data-l="'+esc(e.link||'')+'"><span class="gcal-dt"><small>'+parse(e.date).toLocaleDateString('de-DE',{weekday:'short'})+'</small><b>'+parse(e.date).getDate()+'</b></span><span class="gc-t"><span class="gc-n"><b>'+esc(evTitle(e))+'</b></span><span class="gc-p"><i class="cal-dot" style="background:'+EV_COL[e.kind]+'"></i>'+EV_T[e.kind]+' · '+evWhen(e)+'</span></span></button>').join(''):'<p class="gc-hint">In den nächsten Wochen steht nichts an.</p>')+
@@ -4050,6 +4050,37 @@ window.addEventListener('beforeunload', () => { if(NB.dirty) nbFlush(); });
 /* ---------- nx62: Hell/Dunkel-Schalter, Dateien für Schüler, Kennzahlen als Widget ---------- */
 A.themeToggle = () => { pref('theme', isDark() ? 'light' : 'dark'); applyPrefs(); AV_CACHE.clear(); render(); };
 { const _dl = dvList; dvList = function(){ if(isTeacher()) return _dl(); S.ui.dv.sec = 'unterricht'; const dv = S.ui.dv; let list = legacyFiles().concat(drive().filter(x=>!x.trashed && x.kind!=='folder' && !isMine(x))); if(dv.type && dv.type!=='alle') list = list.filter(x=>kindOf(x)===dv.type); return list.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)); }; }
+
+
+/* ---------- nx63: Schüler melden Klausuren ihrer Schule (nur Termine, keine Noten) ---------- */
+if(!COLS.includes('skl')) COLS.push('skl'); if(!S.d.skl) S.d.skl = [];
+EV_COL.skl = '#E54666'; EV_N.skl = 'Schulklausuren';
+const sklFor = () => (data('skl')||[]).filter(x=>isTeacher() ? byId('students',x.studentId) : x.studentId===S.session?.id);
+{ const _ev = events; events = function(){ const t = isTeacher(); const ev = _ev();
+    sklFor().forEach(x=>{ const s = byId('students',x.studentId); ev.push({date:x.date, kind:'skl', color:'#E54666', title:'Schulklausur'+(t&&s?' · '+s.name:'')+': '+(x.fach||'')+(x.title?' – '+x.title:''), sub:(x.ack?'zur Kenntnis genommen':'neu gemeldet')+(x.note?' · '+x.note:''), id:x.id, link:'skl'}); });
+    return ev; }; }
+{ const _ce = A.calEv; A.calEv = el => { if(el.dataset.k==='skl') return A.sklOpen(el); return _ce(el); }; }
+const sklPending = () => { if(!isTeacher()) return ''; const n = sklFor().filter(x=>!x.ack); return n.length ? '<div class="skl-p" data-a="sklList"><span class="skl-dot"></span><b>'+n.length+' neue Schulklausur'+(n.length>1?'en':'')+'</b><small>Zur Kenntnis nehmen</small></div>' : ''; };
+M.sklNew = d => ({ title:'Klausur an deiner Schule melden', body:
+  '<p class="muted small" style="margin:0 0 12px">Trag ein, wann du in der Schule eine Klausur oder Arbeit schreibst. Deine Lehrkraft sieht den Termin im Kalender und kann dich gezielt vorbereiten.</p>'+
+  fld('Fach', segF('fach', d.fach, ['Mathe','Deutsch','Englisch','Biologie','Physik','Chemie','Geschichte','Erdkunde','Sonstiges']))+
+  fld('Datum', '<input class="inp" type="date" data-k="date" value="'+esc(d.date)+'" min="'+today()+'">')+
+  fld('Thema (optional)', inp('title', d.title, 'placeholder="z. B. Bruchrechnung"'))+
+  fld('Notiz (optional)', inp('note', d.note, 'placeholder="z. B. Seiten 40–52"')),
+  foot:'<button class="btn ghost" data-a="closeM">Abbrechen</button><button class="btn primary" data-a="sklSave">Melden</button>' });
+A.sklNew = () => openM('sklNew', {fach:'Mathe', date:addDays(today(),7), title:'', note:''});
+A.sklSave = async () => { const d = S.m.d; if(!d.date) return toast('Bitte ein Datum wählen.'); const sid = S.session.id;
+  if(await save('skl', uid(), {studentId:sid, fach:d.fach, date:d.date, title:(d.title||'').trim(), note:(d.note||'').trim(), ack:false, at:Date.now()})){
+    notify('teacher', (me()?.name||'Ein Schüler')+' hat eine Klausur gemeldet: '+d.fach+' am '+fmt(d.date), 'kalender', 'exam'); closeM(); toast('Klausur gemeldet – deine Lehrkraft wird benachrichtigt'); } };
+M.sklView = d => { const x = byId('skl', d.id); if(!x) return {title:'Klausur', body:'<p>Nicht gefunden.</p>'}; const s = byId('students', x.studentId); const t = isTeacher();
+  return { title:'Schulklausur: '+esc(x.fach||''), body:
+    '<div class="skl-v"><div>'+dbox(x.date,'#E54666')+'</div><div><b>'+esc(x.fach||'')+(x.title?' – '+esc(x.title):'')+'</b><span class="muted small">'+fmt(x.date)+' · gemeldet von '+esc(s?.name||'')+'</span>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+
+    '<span class="skl-st '+(x.ack?'ok':'new')+'">'+(x.ack?'Zur Kenntnis genommen':'Noch nicht bestätigt')+'</span></div></div>',
+    foot:(t && !x.ack ? '<button class="btn primary" data-a="sklAck" data-id="'+esc(x.id)+'">Zur Kenntnis nehmen</button>' : '')+((t || !x.ack) ? '<button class="btn bad" data-a="sklDel" data-id="'+esc(x.id)+'">Löschen</button>' : '')+'<button class="btn ghost" data-a="closeM">Schließen</button>' }; };
+A.sklOpen = el => openM('sklView', {id:el.dataset.id});
+A.sklAck = async el => { const x = byId('skl', el.dataset.id); if(!x) return; if(await save('skl', x.id, {...strip(x), ack:true, ackAt:Date.now()})){ notify(x.studentId, 'Deine Lehrkraft hat die '+x.fach+'-Klausur am '+fmt(x.date)+' zur Kenntnis genommen', 'kalender', 'exam'); closeM(); toast('Zur Kenntnis genommen'); } };
+A.sklDel = el => { const id = el.dataset.id; ask('Gemeldete Klausur löschen?', 'Der Termin verschwindet aus dem Kalender.', async () => { if(await del('skl', id)){ closeM(); toast('Gelöscht'); } }, 'Löschen'); };
+A.sklList = () => { const n = sklFor().filter(x=>!x.ack).sort((a,b)=>a.date.localeCompare(b.date))[0]; if(n) openM('sklView', {id:n.id}); };
 
 boot();
 })();

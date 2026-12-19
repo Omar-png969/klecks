@@ -22,6 +22,7 @@
       case 'drive': return { readers: arr(d.shared), public_read: false };
       case 'board': return { readers: arr(d.studentIds), public_read: false };
       case 'reacts': return { readers: arr(d.readers), public_read: false };
+      case 'skl': return { readers: arr([d.studentId]), public_read: false };
       default: return { readers: [], public_read: false }; // groups u. a.: nur Lehrkraft
     }
   }

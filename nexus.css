@@ -2795,3 +2795,12 @@ html[data-sb=mini] .sb-me .ava{display:block!important;width:36px!important;heig
 .ss-side .ss-kpi .ov2-m{box-shadow:none!important;background:var(--md-sc-low)!important;border-radius:16px!important;padding:12px!important;min-width:0}
 .ss-side .ss-kpi .ov2-v,.ss-side .ss-kpi .ov2-m b{font-size:22px!important}
 .ss-side .ss-kpi .ov2-m small,.ss-side .ss-kpi .ov2-l{font-size:11.5px!important;white-space:normal}
+/* Schulklausuren */
+.fc .k-skl,.fc-event.k-skl{background:#E54666!important;border-color:#E54666!important;color:#fff!important;font-weight:700!important;box-shadow:0 2px 6px rgba(229,70,102,.35)}
+.fc .k-skl *{color:#fff!important}
+.skl-p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 12px 10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,#E54666 10%,var(--md-surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,#E54666 25%,transparent);cursor:pointer}
+.skl-p b{font:700 13px var(--nx-font);color:var(--md-on)}.skl-p small{width:100%;padding-left:16px;font-size:12px;color:#C4364F}
+.skl-dot{width:8px;height:8px;border-radius:50%;background:#E54666;box-shadow:0 0 0 4px rgba(229,70,102,.18)}
+.skl-v{display:flex;gap:14px;align-items:flex-start}.skl-v b{display:block;font:700 16px var(--nx-font)}.skl-v p{margin:8px 0 0}
+.skl-st{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;font:700 12px var(--nx-font)}
+.skl-st.ok{background:color-mix(in srgb,#12A594 14%,transparent);color:#0B7F70}.skl-st.new{background:color-mix(in srgb,#E54666 14%,transparent);color:#C4364F}
