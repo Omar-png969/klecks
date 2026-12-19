@@ -2826,3 +2826,14 @@ html body .ss-apps .st-app:hover .st-tile{box-shadow:none!important}
 .nbn-c{width:44px}
 .nbn-tp{grid-template-columns:repeat(5,64px)!important;gap:10px!important}
 .nbn-t span{font-size:11px}
+/* Start: Widgets nie gequetscht */
+.ss-side > *{flex:none!important}
+.ss-side{gap:14px}
+.ss-greet .sh-a{flex-wrap:wrap}
+@media (min-width:901px) and (max-width:1180px){
+  html body .ss-grid{grid-template-columns:290px minmax(0,1fr)!important}
+  html body .ss-side{display:flex!important;flex-direction:column!important;position:sticky!important;top:0;align-self:start;max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:none}
+  .ss-side .ss-gi{display:none}
+  .ss-side .ss-gt h1{max-width:none}
+  .ss{padding:16px!important}
+}
