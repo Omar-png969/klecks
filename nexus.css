@@ -2837,3 +2837,23 @@ html body .ss-apps .st-app:hover .st-tile{box-shadow:none!important}
   .ss-side .ss-gt h1{max-width:none}
   .ss{padding:16px!important}
 }
+/* Kalender: Filter als Chips */
+.gcal-chips{display:flex;flex-direction:column;gap:4px;padding:0 4px 6px}
+.gcal-k2{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;cursor:pointer;font:600 13.5px var(--nx-font);color:var(--md-on);transition:background .15s,opacity .15s}
+.gcal-k2:hover{background:light-dark(#EFEFEC,#1E1F22)}
+.gcal-k2 input{position:absolute;opacity:0;pointer-events:none}
+.gcal-k2 i{width:12px;height:12px;border-radius:4px;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent);flex:none}
+.gcal-k2 span{flex:1}
+.gcal-k2 b{min-width:22px;height:20px;border-radius:10px;background:var(--md-sc);font:700 11px/20px var(--nx-font);text-align:center;color:var(--md-on-var)}
+.gcal-k2.off{opacity:.45}.gcal-k2.off i{background:none;box-shadow:inset 0 0 0 2px var(--c)}
+/* Hausaufgabe: Kurse */
+.hwc-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:240px;overflow:auto;margin:8px 0 6px;padding:2px}
+.hwc-c{display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:12px;background:var(--md-sc-low);box-shadow:0 0 0 1px var(--md-div);text-align:left;cursor:pointer;color:var(--md-on)}
+.hwc-c.on{box-shadow:0 0 0 2px var(--tio-ink);background:var(--md-surface)}
+.hwc-c span{flex:1;min-width:0;display:flex;flex-direction:column}.hwc-c b{font:700 13px var(--nx-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hwc-c small{font-size:11.5px;color:var(--md-on-var)}
+.hwc-ic{width:26px;height:26px;flex:none}
+.hwc-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}
+.hwc-chips > span{font:700 11px var(--nx-font);letter-spacing:.05em;text-transform:uppercase;color:light-dark(#8A5A00,#FFCF70);margin-right:2px}
+.hwc-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:12px;background:var(--md-surface);box-shadow:0 0 0 1px light-dark(rgba(229,160,0,.3),rgba(255,178,36,.3));font:700 13px var(--nx-font);color:var(--md-on);text-decoration:none}
+.hwc-chip .hwc-ic{width:22px;height:22px}
+.kc-next{background:color-mix(in srgb,#3E63DD 8%,transparent)!important}

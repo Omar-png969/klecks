@@ -159,7 +159,7 @@ const isDone = (hid,sid) => !!stOf(hid,sid)?.done;
 const entriesFor = sid => data('entries').filter(e=>(e.studentIds||[]).includes(sid));
 const examsFor = sid => data('exams').filter(e=>e.studentId===sid);
 const termineFor = sid => data('termine').filter(x=>(x.studentIds||[]).includes(sid));
-const coursesFor = s => data('courses').filter(c => !c.draft && (c.studentIds?.length ? c.studentIds.includes(s.id) : (!c.klasse || c.klasse==='alle' || c.klasse===s.klasse || (c.klassen||[]).includes(s.klasse))));
+const coursesFor = s => { if(!s) return []; const viaHw = new Set((data('homework')||[]).filter(h=>(h.studentIds||[]).includes(s.id)).flatMap(h=>h.courseIds||[])); return data('courses').filter(c => !c.draft && ((c.studentIds||[]).includes(s.id) || viaHw.has(c.id))); };
 const prog = sid => byId('progress', sid) || {xp:0, stars:{}, weekXp:0, days:[]};
 const level = xp => ({lv:Math.floor((xp||0)/100)+1, pct:((xp||0)%100)});
 const lessonKey = (c,l) => c.id+'__'+l.id;
@@ -1198,11 +1198,11 @@ A.editHw = el => { const h = byId('homework', el.dataset.id); openM('hw', {id:h.
 A.saveHw = async () => { const d = S.m.d;
   if(!d.studentIds.length) return toast('Bitte mindestens einen Schüler auswählen.');
   if(d.per && !d.id && d.studentIds.length>1){ const miss = d.studentIds.find(id=>!String((d.texts||{})[id]||'').trim()); if(miss) return toast('Bitte die Aufgabe für '+byId('students',miss)?.name+' eintragen.');
-    for(const sid of d.studentIds){ if(!await save('homework', uid(), {fach:d.fach, studentIds:[sid], text:d.texts[sid].trim(), due:d.due||addDays(today(),7), files:d.files||[], entryId:null, abgabe:!!d.abgabe, createdAt:Date.now()})) return; await notify(sid, 'Neue Hausaufgabe bis '+fmt(d.due), 'aufgaben', 'hw'); }
+    for(const sid of d.studentIds){ if(!await save('homework', uid(), {fach:d.fach, studentIds:[sid], text:d.texts[sid].trim(), due:d.due||addDays(today(),7), files:d.files||[], courseIds:d.courseIds||[], entryId:null, abgabe:!!d.abgabe, createdAt:Date.now()})) return; await notify(sid, 'Neue Hausaufgabe bis '+fmt(d.due), 'aufgaben', 'hw'); }
     closeM(); toast(d.studentIds.length+' Hausaufgaben verteilt'); return; }
   if(!String(d.text||'').trim()) return toast('Bitte die Aufgabe beschreiben.');
   const id = d.id || uid(); const prev = d.id ? byId('homework', d.id) : null;
-  if(!await save('homework', id, {fach:d.fach, studentIds:d.studentIds, text:d.text.trim(), due:d.due||addDays(today(),7), files:(d.files||[]).map(f=>({...f, name:String(f.name||'').trim()||'Datei'})), entryId:d.entryId||null, abgabe:!!d.abgabe, createdAt:d.createdAt||Date.now()})) return;
+  if(!await save('homework', id, {fach:d.fach, studentIds:d.studentIds, text:d.text.trim(), due:d.due||addDays(today(),7), files:(d.files||[]).map(f=>({...f, name:String(f.name||'').trim()||'Datei'})), entryId:d.entryId||null, courseIds:d.courseIds||[], abgabe:!!d.abgabe, createdAt:d.createdAt||Date.now()})) return; await hwCourseAccess(d);
   await syncNames(Object.fromEntries((d.files||[]).map(f=>[f.path, String(f.name||'').trim()||'Datei'])));
   await notifyMany(d.studentIds.filter(x=>!(prev?.studentIds||[]).includes(x)), 'Neue Hausaufgabe bis '+fmt(d.due), 'aufgaben', 'hw');
   closeM(); toast('Hausaufgabe gespeichert'); };
@@ -2082,7 +2082,7 @@ render = function(){ _render(); mountWidgets(); };
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /* ---------- KALENDER (FullCalendar, MIT – Aufbau wie Google Kalender) ---------- */
-const EV_COL = {hw:'#188038', exam:'#c5221f', termin:'#0b57d0', stunde:'#e8710a'};
+const EV_COL = {hw:'#12A594', exam:'#8E4EC6', termin:'#3E63DD', stunde:'#F2621C'};
 const EV_N = {hw:'Abgaben', exam:'Klausuren', termin:'Termine', stunde:'Stunden'};
 function vKalender(){
   const t = isTeacher(); const hide = S.ui.calHide || {};
@@ -3079,7 +3079,7 @@ function vKalender(){
   MOUNTS.push(mountCal);
   const left = '<aside class="gc-l"><div class="gc-lh"><h1>Kalender</h1></div>'+(t?'<div class="gcal-cr"><button class="gcal-new" data-a="newTermin">'+mi('add')+'<span>Erstellen</span></button></div>':'<div class="gcal-cr"><button class="gcal-new" data-a="sklNew">'+mi('add')+'<span>Klausur melden</span></button></div>')+sklPending()+
     '<div class="gc-ls">'+miniMonth()+
-    '<div class="gc-sec">Meine Kalender</div>'+Object.keys(EV_N).map(k=>'<label class="gcal-k"><input type="checkbox" data-a="calKind" data-k="'+k+'"'+(hide[k]?'':' checked')+' style="accent-color:'+EV_COL[k]+'"><span>'+EV_N[k]+'</span></label>').join('')+
+    '<div class="gc-sec">Anzeigen</div><div class="gcal-chips">'+Object.keys(EV_N).map(k=>'<label class="gcal-k2'+(hide[k]?' off':'')+'" style="--c:'+EV_COL[k]+'"><input type="checkbox" data-a="calKind" data-k="'+k+'"'+(hide[k]?'':' checked')+'><i></i><span>'+EV_N[k]+'</span><b>'+events().filter(e=>e.kind===k && diffDays(e.date)>=0).length+'</b></label>').join('')+'</div>'+
     '<div class="gc-sec">Als Nächstes</div>'+(up.length?up.map(e=>'<button class="gc-i" data-a="calEv" data-k="'+e.kind+'" data-id="'+esc(e.id||'')+'" data-l="'+esc(e.link||'')+'"><span class="gcal-dt"><small>'+parse(e.date).toLocaleDateString('de-DE',{weekday:'short'})+'</small><b>'+parse(e.date).getDate()+'</b></span><span class="gc-t"><span class="gc-n"><b>'+esc(evTitle(e))+'</b></span><span class="gc-p"><i class="cal-dot" style="background:'+EV_COL[e.kind]+'"></i>'+EV_T[e.kind]+' · '+evWhen(e)+'</span></span></button>').join(''):'<p class="gc-hint">In den nächsten Wochen steht nichts an.</p>')+
     '</div></aside>';
   const seg = [['dayGridMonth','Monat'],['timeGridWeek','Woche'],['listMonth','Liste']];
@@ -3166,7 +3166,7 @@ function vKursmappeG(){
   const x = rows.find(r=>idOf(r)===S.ui.kmSel); let main;
   if(!x) main = '<section class="gc-m gc-none"><div class="gc-empty">'+ill('intro')+'<b>'+(t?'Noch keine Stunden':'Noch nichts eingetragen')+'</b><span>'+(t?'Trag deine erste Stunde mit Inhalt, Material und Hausaufgabe ein.':'Hier erscheint, was im Unterricht gemacht wurde und deine Hausaufgaben.')+'</span>'+(t?'<button class="nx-btn filled" data-a="newEntry">'+mi('add','sm')+'Stunde eintragen</button>':'')+'</div></section>';
   else { const e = x.e; const d = parse(x.date);
-    const hw = x.hws.map(h=>'<div class="gk-hw"><div class="gk-hwh">'+mi('assignment','sm')+'<b>Hausaufgabe</b><span class="'+(diffDays(h.due)<0&&!t&&!isDone(h.id,sid)?'bad':'')+'">bis '+fmt(h.due)+'</span>'+(t?'<button class="nx-ib" data-a="editHw" data-id="'+esc(h.id)+'" aria-label="Hausaufgabe bearbeiten">'+mi('edit','sm')+'</button>':'')+'</div><div class="gk-hwt">'+esc(h.text).replace(/\n/g,'<br>')+'</div>'+(h.files?.length?'<div class="km-files">'+fileLinks(h.files)+'</div>':'')+'<div class="km-act">'+hwStatusHtml(h)+(!t?'<button class="km-st" data-a="hwNote" data-id="'+esc(h.id)+'">Frage stellen</button>':'')+'</div>'+(!t&&stOf(h.id,sid)?.feedback?'<div class="km-fb"><b>Rückmeldung:</b> '+esc(stOf(h.id,sid).feedback)+'</div>':'')+'</div>').join('');
+    const hw = x.hws.map(h=>'<div class="gk-hw"><div class="gk-hwh">'+mi('assignment','sm')+'<b>Hausaufgabe</b><span class="'+(diffDays(h.due)<0&&!t&&!isDone(h.id,sid)?'bad':'')+'">bis '+fmt(h.due)+'</span>'+(t?'<button class="nx-ib" data-a="editHw" data-id="'+esc(h.id)+'" aria-label="Hausaufgabe bearbeiten">'+mi('edit','sm')+'</button>':'')+'</div><div class="gk-hwt">'+esc(h.text).replace(/\n/g,'<br>')+'</div>'+hwCourseChips(h)+(h.files?.length?'<div class="km-files">'+fileLinks(h.files)+'</div>':'')+'<div class="km-act">'+hwStatusHtml(h)+(!t?'<button class="km-st" data-a="hwNote" data-id="'+esc(h.id)+'">Frage stellen</button>':'')+'</div>'+(!t&&stOf(h.id,sid)?.feedback?'<div class="km-fb"><b>Rückmeldung:</b> '+esc(stOf(h.id,sid).feedback)+'</div>':'')+'</div>').join('');
     main = '<section class="gc-m"><header class="gc-h"><div class="gc-ht"><b>'+esc(e?e.thema:'Hausaufgabe')+'</b><small>'+d.toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long', year:'numeric'})+(e?' · '+esc(entryFaecher(e).join(', ')):'')+'</small></div>'+(t&&e?'<div class="gc-ha"><button class="nx-btn outlined" data-a="editEntry" data-id="'+esc(e.id)+'">'+mi('edit','sm')+'Stunde bearbeiten</button></div>':'')+'</header>'+
       '<div class="gx-b">'+(e?'<div class="gk-card">':'<div class="gk-card" hidden>')+(t&&e?'<div class="gk-who">'+(e.studentIds||[]).map(id=>byId('students',id)).filter(Boolean).map(s=>'<span>'+ava(s)+esc(s.name)+'</span>').join('')+'</div>':'')+
         (e?.inhalt?'<h3 class="gk-h">Im Unterricht</h3><div class="gk-in">'+esc(e.inhalt).replace(/\n/g,'<br>')+'</div>':'')+
@@ -3249,7 +3249,7 @@ function cCover(c, big){ const pool = Object.keys(window.NX_ILL||{}).filter(k=>/
   const fc = {Mathe:'#1A73E8', Deutsch:'#D93025', Englisch:'#9334E6', Biologie:'#1E8E3E'}[c.fach] || COV_PAL[h % COV_PAL.length];
   return '<div class="ncc-img ill-cov gcov'+(big?' big':'')+'" style="--cc:'+fc+'"><span class="gcov-s a"></span><span class="gcov-s b"></span>'+ill(k)+'</div>'; }
 { const _vk = vKurse; vKurse = function(){ if(S.ui.course) return _vk();
-  const t = isTeacher(); const cat = S.ui.cat; const all = myCourses(); const fs = FAECHER.filter(f=>all.some(c=>c.fach===f));
+  const t = isTeacher(); if(!t) Object.assign(S.ui.cat,{fach:'Alle',klasse:'alle',typ:'alle'}); const cat = S.ui.cat; const all = myCourses(); const fs = FAECHER.filter(f=>all.some(c=>c.fach===f));
   const ks = [...new Set(all.map(c=>c.klasse).filter(k=>k&&k!=='alle'))].sort((a,b)=>a-b);
   const cnt = f => all.filter(c=>f==='Alle'||c.fach===f).length;
   const FI = {Alle:'school', Mathe:'calculate', Deutsch:'menu_book', Englisch:'language', Biologie:'eco'};
@@ -3259,6 +3259,12 @@ function cCover(c, big){ const pool = Object.keys(window.NX_ILL||{}).filter(k=>/
     '<div class="gc-ls">'+nav+(ks.length?'<div class="gc-sec">Klasse</div><div class="gk-f">'+chip('klasse','alle','Alle',cat.klasse)+ks.map(k=>chip('klasse',k,'Klasse '+k,cat.klasse)).join('')+'</div>':'')+
     (!t?'<div class="gc-sec">Fortschritt</div><div class="gk-f">'+[['alle','Alle'],['offen','Nicht begonnen'],['laufend','Begonnen'],['fertig','Abgeschlossen']].map(([v,n])=>chip('typ',v,n,cat.typ)).join('')+'</div>':'')+'</div></aside>';
   let html = _vk().replace(/<aside class="nc-side">[\s\S]*?<\/aside>/, '');
+  if(!t){ const p = prog(S.session.id); const mine = all; const pct = c => { const ls = c.lessons||[]; return ls.length ? Math.round(ls.filter(l=>(p.stars||{})[lessonKey(c,l)]).length/ls.length*100) : 0; };
+    const next = mine.filter(c=>pct(c)<100).sort((a,b)=>pct(b)-pct(a));
+    const leftS = '<aside class="gc-l"><div class="gc-lh"><h1>Kurse</h1></div><div class="gc-ls"><div class="gc-sec">Meine Kurse · '+mine.length+'</div>'+
+      (mine.length ? mine.map(c=>'<button class="gc-i" data-a="openCourse" data-id="'+esc(c.id)+'">'+ring(pct(c), 34, 4)+'<span class="gc-t"><span class="gc-n"><b>'+esc(c.title)+'</b></span><span class="gc-p">'+esc(c.fach||'')+' · '+pct(c)+' % geschafft</span></span></button>').join('') : '<p class="ss-e">Deine Lehrkraft hat dir noch keine Kurse zugewiesen.</p>')+
+      (next[0]?'<div class="gc-sec">Weitermachen</div><button class="gc-i kc-next" data-a="openCourse" data-id="'+esc(next[0].id)+'">'+sxSvg('kurse','gc-sx')+'<span class="gc-t"><span class="gc-n"><b>'+esc(next[0].title)+'</b></span><span class="gc-p">Als Nächstes dran</span></span></button>':'')+'</div></aside>';
+    return '<div class="chat gc gku">'+leftS+'<section class="gc-m"><div class="gx-b gku-b">'+html+'</div></section></div>'; }
   return '<div class="chat gc gku">'+left+'<section class="gc-m"><div class="gx-b gku-b">'+html+'</div></section></div>'; }; }
 A.catPick = el => { S.ui.cat[el.dataset.k] = el.dataset.v; render(); };
 
@@ -4092,9 +4098,50 @@ A.sklList = () => { const n = sklFor().filter(x=>!x.ack).sort((a,b)=>a.date.loca
 
 const SXT = {"start": ["#5B6470", "#14171B", "#fff", "<path d=\"M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5h-6v5.5H5.5A1.5 1.5 0 0 1 4 19z\"/>"], "kurse": ["#5EB1FF", "#4C4BE0", "#fff", "<path d=\"M12 4 1.8 9 12 14l8.2-4V16h1.8V9z\"/><path d=\"M6 12.6V16c0 1.9 2.7 3.5 6 3.5s6-1.6 6-3.5v-3.4L12 15.6z\"/>"], "kursmappe": ["#FFB36B", "#F2425E", "#fff", "<path d=\"M11 6.2C9.3 5 6.9 4.5 3.5 4.6V18c3.3-.1 5.7.4 7.5 1.7zM13 6.2c1.7-1.2 4.1-1.7 7.5-1.6V18c-3.3-.1-5.7.4-7.5 1.7z\"/>"], "aufgaben": ["#5BE08F", "#0E9F8A", "#fff", "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/><path d=\"m8 12.2 2.6 2.6L16.2 9\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"], "klausuren": ["#5BE08F", "#0E9F8A", "#fff", "<path d=\"M9 3.5h6a1 1 0 0 1 1 1V6H8V4.5a1 1 0 0 1 1-1z\"/><path d=\"M6.5 5H7v2.5h10V5h.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5zm2 8.4 2.4 2.4 4.6-4.6-1.3-1.3-3.3 3.3-1.1-1.1z\" fill-rule=\"evenodd\"/>"], "fortschritt": ["#3FE0F0", "#2563EB", "#fff", "<rect x=\"4\" y=\"13\" width=\"4\" height=\"7\" rx=\"1.5\"/><rect x=\"10\" y=\"9\" width=\"4\" height=\"11\" rx=\"1.5\"/><rect x=\"16\" y=\"4\" width=\"4\" height=\"16\" rx=\"1.5\"/>"], "kalender": ["#FF9A6B", "#E5266A", "#fff", "<path d=\"M8 3v3M16 3v3\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M6 5h12a2.5 2.5 0 0 1 2.5 2.5V9h-17V7.5A2.5 2.5 0 0 1 6 5zM3.5 10.5h17v8A2.5 2.5 0 0 1 18 21H6a2.5 2.5 0 0 1-2.5-2.5zM7 13.5v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2z\" fill-rule=\"evenodd\"/>"], "nachrichten": ["#D38BFF", "#6A3DF0", "#fff", "<path d=\"M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-.9 0-1.8-.1-2.6-.3L5 20l1.1-3.6C4.5 15 3.5 13.1 3.5 11c0-3.9 3.8-7 8.5-7z\"/>"], "dateien": ["#FFE16B", "#F59E0B", "#1C2024", "<path d=\"M3.5 7A2.5 2.5 0 0 1 6 4.5h3.6l2 2H18A2.5 2.5 0 0 1 20.5 9v8.5A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z\"/>"], "dokumente": ["#4CC9FF", "#1E4FE0", "#fff", "<path d=\"M7 3h6.5L19 8.5v10A2.5 2.5 0 0 1 16.5 21h-9.5A2.5 2.5 0 0 1 4.5 18.5v-13A2.5 2.5 0 0 1 7 3zm6 1.2V9h4.8zM8 12.5v1.6h8v-1.6zm0 3.4v1.6h5.5v-1.6z\" fill-rule=\"evenodd\"/>"], "schueler": ["#6EF2D6", "#0A8FB8", "#fff", "<circle cx=\"9\" cy=\"8\" r=\"3.3\"/><path d=\"M2.8 19.5c.4-3.6 3-5.8 6.2-5.8s5.8 2.2 6.2 5.8z\"/><circle cx=\"16.5\" cy=\"9\" r=\"2.7\"/><path d=\"M15.8 13.6c3 .1 5.1 2.2 5.4 5.9h-4.3c-.2-2.3-1-4.3-2.6-5.6z\"/>"], "notizen": ["#FFC56B", "#F2621C", "#fff", "<path d=\"M15.6 3.9a2.1 2.1 0 0 1 3 0l1.5 1.5a2.1 2.1 0 0 1 0 3L9.3 19.2 4 20.5l1.3-5.3z\"/><path d=\"M3.5 22h17\" stroke=\"#fff\" stroke-width=\"0\" />"], "profil": ["#5EB1FF", "#4C4BE0", "#fff", "<circle cx=\"12\" cy=\"8.2\" r=\"4\"/><path d=\"M4.5 20c.5-4.2 3.6-6.6 7.5-6.6s7 2.4 7.5 6.6z\"/>"], "sicherheit": ["#9CA3AF", "#4B5563", "#fff", "<path d=\"M7.5 10V8a4.5 4.5 0 0 1 9 0v2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\"/><rect x=\"5\" y=\"10\" width=\"14\" height=\"10.5\" rx=\"2.5\"/>"], "darstellung": ["#D38BFF", "#6A3DF0", "#fff", "<path d=\"M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 2-.8 2-1.8 0-1.4-1.2-1.5-1.2-2.7 0-1 .8-1.6 1.8-1.6h2c2.2 0 3.9-1.7 3.9-4C20.5 6.6 16.7 3.5 12 3.5zM7.5 12.5a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zm2.3-3.8a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zm4.4 0a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zm2.6 3.6a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8z\" fill-rule=\"evenodd\"/>"], "bedienung": ["#4CC9FF", "#1E4FE0", "#fff", "<path d=\"M4 7h7M15 7h5M4 17h3M11 17h9\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"13\" cy=\"7\" r=\"2.6\"/><circle cx=\"9\" cy=\"17\" r=\"2.6\"/>"], "mitteilungen": ["#FF9A6B", "#E5266A", "#fff", "<path d=\"M12 3.5a6 6 0 0 0-6 6v3.7L4.3 16v1h15.4v-1L18 13.2V9.5a6 6 0 0 0-6-6zM9.6 18.5a2.4 2.4 0 0 0 4.8 0z\"/>"], "daten": ["#9CA3AF", "#4B5563", "#fff", "<ellipse cx=\"12\" cy=\"6\" rx=\"7.5\" ry=\"2.8\"/><path d=\"M4.5 8.6c1.4 1.3 4.3 2 7.5 2s6.1-.7 7.5-2v3.9c-1.4 1.3-4.3 2-7.5 2s-6.1-.7-7.5-2zM4.5 14.6c1.4 1.3 4.3 2 7.5 2s6.1-.7 7.5-2V18c0 1.6-3.4 2.9-7.5 2.9S4.5 19.6 4.5 18z\"/>"], "einstellungen": ["#4CC9FF", "#1E4FE0", "#fff", "<path d=\"M4 7h7M15 7h5M4 17h3M11 17h9\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"13\" cy=\"7\" r=\"2.6\"/><circle cx=\"9\" cy=\"17\" r=\"2.6\"/>"], "lernstand": ["#3FE0F0", "#2563EB", "#fff", "<rect x=\"4\" y=\"13\" width=\"4\" height=\"7\" rx=\"1.5\"/><rect x=\"10\" y=\"9\" width=\"4\" height=\"11\" rx=\"1.5\"/><rect x=\"16\" y=\"4\" width=\"4\" height=\"16\" rx=\"1.5\"/>"], "benutzer": ["#6EF2D6", "#0A8FB8", "#fff", "<circle cx=\"9\" cy=\"8\" r=\"3.3\"/><path d=\"M2.8 19.5c.4-3.6 3-5.8 6.2-5.8s5.8 2.2 6.2 5.8z\"/><circle cx=\"16.5\" cy=\"9\" r=\"2.7\"/><path d=\"M15.8 13.6c3 .1 5.1 2.2 5.4 5.9h-4.3c-.2-2.3-1-4.3-2.6-5.6z\"/>"]};
 /* ---------- nx64: App-Icons im Apple-Stil (Squircle, Ton-in-Ton-Verlauf, klares Symbol) ---------- */
-sxSvg = function(k, cls=''){ const d = SXT[k] || SXT.start; const [a,b,fg,g] = d; const id = 'sxg-'+(SXT[k]?k:'start');
-  return '<svg class="sx sxa '+cls+'" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#'+id+')"/><rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".16"/><g transform="translate(14 15.5) scale(1.5)" fill="#000" opacity=".14">'+g.replace(/stroke="#fff"/g,'stroke="#000"')+'</g><g transform="translate(14 14) scale(1.5)" fill="'+fg+'">'+g+'</g></svg>'; };
+sxSvg = function(k, cls=''){ const d = SXT[k] || SXT.start; const [a,b,fg,g] = d; const kk = SXT[k]?k:'start'; const id = 'sxg-'+kk;
+  const dark = fg!=='#fff';
+  return '<svg class="sx sxa '+cls+'" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'+
+    '<radialGradient id="'+id+'h" cx=".25" cy=".1" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+    '<linearGradient id="'+id+'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="'+(dark?.55:.32)+'"/><stop offset="1" stop-color="#fff" stop-opacity="'+(dark?.25:.08)+'"/></linearGradient></defs>'+
+    '<rect width="64" height="64" rx="15" fill="url(#'+id+')"/><rect width="64" height="64" rx="15" fill="url(#'+id+'h)"/>'+
+    '<rect x="10" y="10" width="44" height="44" rx="13" fill="url(#'+id+'p)" stroke="#fff" stroke-opacity="'+(dark?.6:.35)+'" stroke-width="1"/>'+
+    '<g transform="translate(14.5 16) scale(1.46)" fill="#000" opacity=".16">'+g.replace(/stroke="#fff"/g,'stroke="#000"')+'</g><g transform="translate(14.5 14.5) scale(1.46)" fill="'+fg+'">'+g+'</g>'+
+    '<rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".22"/></svg>'; };
+
 appIcon = function(k){ return sxSvg(k, 'ai app-ic'); };
+
+
+/* ---------- nx65: Kurse in Hausaufgaben ---------- */
+const allCourses = () => (data('courses')||[]).slice().sort((a,b)=>String(a.fach||'').localeCompare(String(b.fach||''),'de') || String(a.title).localeCompare(String(b.title),'de'));
+{ const mh2 = M.hw; M.hw = d => { if(!Array.isArray(d.courseIds)) d.courseIds = []; const r = mh2(d); const cs = allCourses(); if(!isTeacher() || !cs.length) return r;
+    const q = (d.cQ||'').toLowerCase(); const fl = cs.filter(c=>!q || (c.title+' '+(c.fach||'')).toLowerCase().includes(q) || d.courseIds.includes(c.id));
+    r.body += '<div class="fld hwc"><span>Kurse zur Bearbeitung'+(d.courseIds.length?' · '+d.courseIds.length+' gewählt':'')+'</span><input class="inp" data-k="cQ" value="'+esc(d.cQ||'')+'" placeholder="Kurs suchen …"><div class="hwc-l">'+
+      fl.slice(0,40).map(c=>'<button type="button" class="hwc-c'+(d.courseIds.includes(c.id)?' on':'')+'" data-a="multiToggle" data-k="courseIds" data-v="'+esc(c.id)+'">'+sxSvg('kurse','hwc-ic')+'<span><b>'+esc(c.title)+'</b><small>'+esc(c.fach||'')+' · '+((c.lessons||[]).length)+' Blätter</small></span>'+(d.courseIds.includes(c.id)?mi('check','sm'):'')+'</button>').join('')+'</div><small>Die Schüler sehen die Kurse direkt bei der Hausaufgabe und können sie öffnen.</small></div>';
+    return r; }; }
+document.addEventListener('input', e => { if(e.target.dataset?.k==='cQ' && S.m?.type==='hw'){ S.m.d.cQ = e.target.value; clearTimeout(window.__cq); window.__cq = setTimeout(()=>{ rerenderM(); const i = document.querySelector('#modal [data-k=cQ]'); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); } });
+async function hwCourseAccess(d){ for(const cid of (d.courseIds||[])){ const c = byId('courses', cid); if(!c || !(c.studentIds||[]).length) continue; const add = d.studentIds.filter(id=>!c.studentIds.includes(id)); if(add.length) await save('courses', c.id, {...strip(c), studentIds:[...c.studentIds, ...add]}); } }
+function hwCourseChips(h){ const cs = (h.courseIds||[]).map(id=>byId('courses',id)).filter(Boolean); if(!cs.length) return '';
+  return '<div class="hwc-chips"><span>Kurse dazu</span>'+cs.map(c=>'<a class="hwc-chip" href="#" data-a="openCourseId" data-id="'+esc(c.id)+'">'+sxSvg('kurse','hwc-ic')+esc(c.title)+mi('chevron_right','sm')+'</a>').join('')+'</div>'; }
+A.openCourseId = (el, ev) => { ev?.preventDefault?.(); A.openCourse(el); };
+
+
+/* ---------- nx66: Rechtsklick überall ---------- */
+{ const _ci2 = ctxItems; ctxItems = function(el){ if(el.closest?.('#nb-root,#modal,.nx-cm')) return []; const t = isTeacher(); let r = _ci2(el); const it = []; const add = (icon, label, a, data={}, cls='') => it.push({icon, label, a, data, cls}); const sep = () => it.length && it[it.length-1].a!=='-' && it.push({a:'-'});
+    if(!r.length){ const g = el.closest('[data-a]'); const a = g?.dataset.a, id = g?.dataset.id;
+      if(a==='nbOpen' && id){ const x = dItem(id); add('open_in_new','Öffnen','nbOpen',{id}); if(x && (isMine(x)||t)){ add('person_add','Freigeben','dvShare',{id}); add('edit','Umbenennen','dvRename',{id}); sep(); add('delete','In den Papierkorb','dvTrash',{id},'bad'); } }
+      else if(a==='nbQuick') add('add','Notizbuch mit dieser Vorlage','nbQuick',{t:g.dataset.t});
+      else if(a==='openCourseId' || a==='catFach') { if(id) add('open_in_new','Kurs öffnen','openCourse',{id}); }
+      else if(a==='sklList' && t) add('done_all' in MS?'done_all':'check','Gemeldete Klausur ansehen','sklList');
+      else if(a==='nbF' || a==='docOwnSet' || a==='dvSec') add('open_in_new','Öffnen',a,{...g.dataset});
+    }
+    if(!r.length && !it.length){ // freie Fläche: passende „Neu“-Aktionen
+      if(t){ const R = S.route; const pri = {kursmappe:['newEntry','newHw'], klausuren:['newExam'], kalender:['newTermin','newExam'], kurse:['newCourse'], schueler:['newStud','newGroup'], notizen:['nbNewOpen'], dokumente:['docNew'], nachrichten:['newChat'], dateien:['newMenu']}[R] || [];
+        const L = {newEntry:['edit_note' in MS?'edit_note':'edit','Stunde eintragen'], newHw:['assignment','Hausaufgabe aufgeben'], newExam:['quiz','Klausur eintragen'], newTermin:['event' in MS?'event':'calendar_month','Termin anlegen'], newCourse:['school','Kurs erstellen'], newStud:['person_add','Schüler anlegen'], newGroup:['groups' in MS?'groups':'group','Lerngruppe anlegen'], nbNewOpen:['add','Neues Notizbuch'], docNew:['description','Neues Dokument'], newChat:['chat','Neuer Chat'], newMenu:['upload' in MS?'upload':'add','Neu / Hochladen']};
+        const all = [...new Set([...pri, 'newEntry','newHw','newExam','newTermin','newChat','nbNewOpen'])];
+        all.forEach((k,i)=>{ if(i===pri.length && pri.length) sep(); add(L[k][0], L[k][1], k, k==='docNew'?{t:'leer'}:{}); }); }
+      else { if(S.route==='kalender') add('add','Klausur melden','sklNew'); add('chat','Nachricht an die Lehrkraft','newChat'); }
+    }
+    return r.length ? r : it; }; }
 
 boot();
 })();
