@@ -2331,3 +2331,68 @@ html body .st-app .st-tile .sx{width:40px!important;height:40px!important}
 html body .ac-me,html body .ac-me.on{border:0!important;outline:0!important;box-shadow:var(--ap-shadow)!important}
 .btn.primary svg,.nx-btn.filled svg,.gcal-new svg{color:inherit!important;fill:currentColor}
 .rl-b,.gc-badge,.cnt{background:var(--sx-co,#E54666)!important}
+
+/* =====================================================================
+   SAAS-GERÜST: Seitenleiste wie Linear/Notion, ruhige Kopfzeile
+   ===================================================================== */
+html{font-size:14px}
+.wm{color:var(--tio-ink)!important}
+.wm b{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--md-on-var)!important;font-weight:500!important}
+@media (min-width:901px){
+  .nx2{grid-template-columns:248px minmax(0,1fr)!important;grid-template-rows:52px minmax(0,1fr)!important}
+  .nx2 > .rl{grid-column:1!important;grid-row:1 / span 2!important;position:static!important;transform:none!important;width:auto!important;height:100vh!important}
+  .nx2 > .tb{grid-column:2!important;grid-row:1!important}
+  .nx2 > .mn{grid-column:2!important;grid-row:2!important}
+  .tb-brand,.tb-burger{display:none!important}
+}
+.rl.sb2{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:10px 10px 12px!important;overflow-y:auto;background:light-dark(#FAFAF9,#141517)!important;border-right:1px solid var(--md-div)!important;backdrop-filter:none!important}
+.sb-brand{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;margin-bottom:10px;text-decoration:none}
+.sb-brand .nx-logo{width:26px!important;height:26px!important}
+.sb-brand .wm{font-size:18px!important}
+.sb-g{display:flex;flex-direction:column;gap:1px;margin-bottom:14px}
+.sb-h{font:600 11.5px var(--nx-font);color:var(--md-on-var);padding:4px 10px 6px;letter-spacing:.01em}
+.rl.sb2 .sb-i{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;height:34px!important;padding:0 10px!important;border-radius:8px!important;font:500 14px var(--nx-font)!important;color:var(--md-on)!important;text-decoration:none;width:auto!important;margin:0!important;background:none}
+.rl.sb2 .sb-i:hover{background:light-dark(#EFEFEC,#1E1F22)!important}
+.rl.sb2 .sb-i.on{background:var(--md-surface)!important;box-shadow:0 0 0 1px var(--md-div),0 1px 2px rgba(28,32,36,.05)!important;font-weight:600!important}
+:root[data-theme=dark] .rl.sb2 .sb-i.on{background:#232428!important}
+.sb-ic{width:18px!important;height:18px!important}
+.sb-l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:light-dark(#E8E8E5,#2B2D31);color:var(--md-on);font:600 11px/18px var(--nx-font);text-align:center}
+.sb-sp{flex:1}
+.sb-me{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--md-on)}
+.sb-me:hover,.sb-me.on{background:light-dark(#EFEFEC,#1E1F22)}
+.sb-me span{flex:1;min-width:0;display:flex;flex-direction:column}.sb-me b{font:600 13.5px var(--nx-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-me small{font-size:12px;color:var(--md-on-var)}
+.sb-me .mi{color:var(--md-on-var)}
+/* Kopfzeile ruhig */
+.tb{height:52px!important;background:var(--md-bg)!important;backdrop-filter:none!important;border-bottom:1px solid var(--md-div)!important;padding:0 16px!important}
+.tb-search{max-width:420px!important;height:34px!important}
+.tb-search input{font-size:13.5px!important}
+.tb-r .nx-ib{width:34px!important;height:34px!important;border-radius:8px!important;color:var(--md-on-var)!important}
+.tb-r .nx-ib:hover{background:var(--md-sc)!important;color:var(--md-on)!important}
+/* Titel: kompakter wie in SaaS-Tools */
+.gc-lh h1{font:700 21px/1.25 var(--nx-font)!important}
+.ac-t{font-size:24px!important;font-weight:700!important}
+.st-hero h1{font-size:26px!important}
+.gc-ht b{font-size:16px!important}
+/* Start: ohne Illustration und Verlauf */
+.st-hero{background:var(--md-surface)!important;background-image:none!important;min-height:0!important;padding:24px 28px!important}
+.st-hero .sh-ill{display:none!important}
+
+/* leere Zustände */
+.sx-empty{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--md-surface);box-shadow:var(--ap-shadow);margin-bottom:8px}
+.sx-empty .sx{width:34px;height:34px}
+.gc-empty b{font:600 16px var(--nx-font)!important}
+/* Handy: Seitenleiste als Schublade */
+@media (max-width:900px){
+  .rl.sb2{width:272px!important;top:52px!important;padding-top:12px!important}
+  .rl.sb2 .sb-brand{display:none}
+  .tb-brand{display:flex!important}.tb-brand .wm b{color:var(--md-on-var)!important}
+}
+
+.rl.sb2 .sb-i{justify-content:flex-start!important;text-align:left!important}
+.rl.sb2 .sb-l{text-align:left!important;max-width:none!important;display:block!important}
+.nx-alert{background:var(--md-surface)!important;box-shadow:var(--ap-shadow)!important;border:0!important;color:var(--md-on)!important;border-radius:14px!important;font-weight:500}
+.nx-alert.warn .mi:first-child{color:#E5A000!important}.nx-alert.bad .mi:first-child{color:#E54666!important}.nx-alert.info .mi:first-child{color:#3E63DD!important}
+.gc-badge,.gc-un,.gc-i .cnt,.gc-i [class*="badge"]{background:var(--tio-ink)!important;color:light-dark(#fff,#111113)!important}
+.gc-b{background:var(--tio-ink)!important;color:light-dark(#fff,#111113)!important}
+.st-hero::before,.st-hero::after{display:none!important;content:none!important}html body .st-hero{background:var(--md-surface)!important}

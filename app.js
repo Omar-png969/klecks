@@ -2238,7 +2238,7 @@ M.examView = d => { const e = byId('exams', d.id); const g = gradeNum(e.note);
 
 
 /* ---------- Illustrationen statt Farbklecksen (Kurse & Lernmodus) ---------- */
-const ill = k => (window.NX_ILL||{})[k] || (window.NX_ILL||{})._ || '';
+const ill = k => k==='start' ? '' : (['intro','test','empty'].includes(k) ? '<span class="sx-empty">'+sxSvg(SX[S.route]?S.route:'start')+'</span>' : ((window.NX_ILL||{})[k] || (window.NX_ILL||{})._ || ''));
 function cCover(c, big){ const pool = Object.keys(window.NX_ILL||{}).filter(k=>/^p\d+$/.test(k)); let h = 0; for(const ch of String(c.id||c.title)) h = (h*31 + ch.charCodeAt(0))>>>0; const k = pool.length ? pool[h % pool.length] : '_'; return '<div class="ncc-img ill-cov'+(big?' big':'')+'" style="--cc:'+fColor(c.fach)+'">'+ill(k)+'</div>'; }
 const _renderP = renderP;
 renderP = function(){
@@ -2329,13 +2329,13 @@ function render(){
   const who = isTeacher() ? {name:set().teacherName||'Lehrkraft', color:'#1D4ED8'} : me();
   const activeSearch = document.activeElement?.id==='q';
   S.chat.focus = document.activeElement?.id==='chat-in';
-  const rail = [{id:'start', name:'Start'}, ...appsFor()].map(a=>'<a href="#'+a.id+'" class="rl-i'+(S.route===a.id?' on':'')+'" '+(S.route===a.id?'aria-current="page"':'')+' title="'+esc(a.name)+'"><span class="rl-ic" style="--tile:'+(ACC[a.id]||'#1A73E8')+'">'+appIcon(a.id)+(b[a.id]?'<span class="rl-b">'+b[a.id]+'</span>':'')+'</span><span class="rl-l">'+esc(a.id==='kursmappe'?'Unterricht':a.id==='schueler'?'Klassen':a.name)+'</span></a>').join('');
+  const rail = sideNav(b, who);
   app.innerHTML =
   '<div class="nx2'+(S.ui.drawer?' drawer':'')+'">'+
     '<header class="tb"><button class="nx-ib tb-burger" data-a="drawer" aria-label="Menü">'+mi('menu')+'</button><a class="tb-brand" href="#start">'+logo(34)+'<span class="wm">teach<b>IO</b></span></a>'+
       '<div class="nx-search search tb-search">'+mi('search','s-ic')+'<input id="q" placeholder="In teachIO suchen" value="'+esc(S.ui.q)+'" autocomplete="off" aria-label="Suchen">'+(S.ui.q?'<button class="nx-ib s-x" data-a="clearSearch" aria-label="Suche löschen">'+mi('close')+'</button>':'')+searchResults()+'</div>'+
       '<div class="tb-r"><button class="nx-ib" data-a="newMenu" aria-label="Neu erstellen" title="Neu">'+mi('add')+'</button><a class="nx-ib" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">'+mi('settings')+'</a><button class="nx-ib ib" data-a="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">'+mi('notifications')+(nb?'<span class="dotn">'+nb+'</span>':(rem?'<span class="dotw"></span>':''))+'</button><button class="nx-av" data-a="acct" aria-label="Konto: '+esc(who.name)+'">'+ava(who,'sm')+'</button></div></header>'+
-    '<nav class="rl" aria-label="Apps">'+rail+'</nav>'+
+    '<nav class="rl sb2" aria-label="Navigation">'+rail+'</nav>'+
     '<div class="nx-scrim" data-a="drawer"></div>'+
     '<main class="mn'+(['nachrichten','kalender','klausuren','kursmappe','fortschritt','dateien','dokumente','schueler','kurse','start','profil','einstellungen'].includes(S.route)&&!(S.route==='dokumente'&&S.ui.doc)&&!(S.route==='kurse'&&S.ui.course)?' full':'')+'"><div class="sf r-'+S.route+'">'+(S.slow?'<div class="nx-banner">'+mi('warning')+'Verbindung langsam – Daten sind evtl. nicht aktuell</div>':'')+view()+'</div></main>'+
     (S.m && !SMALL_M.has(S.m.type) ? '' : '')+popover()+
@@ -3497,6 +3497,21 @@ const SX = (() => { const c = SXC, I = 'class="sx-ink"', MB = 'class="sx-mb"';
   return r; })();
 const sxSvg = (k, cls='') => '<svg class="sx '+cls+'" viewBox="0 0 64 64" aria-hidden="true">'+(SX[k]||SX.start)+'</svg>';
 appIcon = function(k){ return sxSvg(k, 'ai app-ic'); };
+
+
+/* ---------- nx51: SaaS-Seitenleiste ---------- */
+const SB_GROUPS = [['Lernen',['kurse','kursmappe','aufgaben','klausuren','fortschritt']],['Organisation',['kalender','nachrichten','dateien','dokumente']],['Verwaltung',['schueler']]];
+const sbName = a => a.id==='kursmappe' ? 'Unterricht' : a.id==='schueler' ? 'Klassen' : a.name;
+function sideNav(b, who){
+  const apps = appsFor(), used = new Set();
+  const item = a => { used.add(a.id); const on = S.route===a.id || (a.id==='profil' && S.route==='einstellungen');
+    return '<a href="#'+a.id+'" class="rl-i sb-i'+(on?' on':'')+'"'+(on?' aria-current="page"':'')+'>'+sxSvg(a.id,'sb-ic')+'<span class="sb-l">'+esc(sbName(a))+'</span>'+(b[a.id]?'<span class="sb-b">'+b[a.id]+'</span>':'')+'</a>'; };
+  let h = '<a class="sb-brand" href="#start">'+logo(28)+'<span class="wm">teach<b>IO</b></span></a>';
+  h += '<div class="sb-g">'+item({id:'start', name:'Start'})+'</div>';
+  SB_GROUPS.forEach(([g, ids]) => { const xs = ids.map(id=>apps.find(a=>a.id===id)).filter(Boolean); if(xs.length) h += '<div class="sb-g"><div class="sb-h">'+g+'</div>'+xs.map(item).join('')+'</div>'; });
+  const rest = apps.filter(a=>!used.has(a.id)); if(rest.length) h += '<div class="sb-g"><div class="sb-h">Weitere</div>'+rest.map(item).join('')+'</div>';
+  h += '<span class="sb-sp"></span><a class="sb-me'+(['profil','einstellungen'].includes(S.route)?' on':'')+'" href="#profil">'+ava(who,'sm')+'<span><b>'+esc(who.name||'')+'</b><small>'+(isTeacher()?'Lehrkraft':'Schüler')+'</small></span>'+mi('settings','sm')+'</a>';
+  return h; }
 
 boot();
 })();
