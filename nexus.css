@@ -2636,3 +2636,68 @@ html body .ss-apps .st-app:hover .st-tile{transform:translateY(-3px);box-shadow:
 .av-o svg{width:100%;height:100%;display:block}.av-o:hover{transform:scale(1.06)}
 .av-o.on{box-shadow:0 0 0 3px var(--md-surface),0 0 0 5px var(--tio-ink)}
 @media (max-width:1180px){ .ss-grid{grid-template-columns:1fr!important} .ss-side{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))} }
+/* Kennzahlen im SaaS-/Apple-Stil */
+.w-kpis.ov2{gap:12px!important;background:none!important;box-shadow:none!important;padding:0!important}
+.ov2-m{background:var(--md-surface)!important;border-radius:20px!important;box-shadow:var(--ap-shadow)!important;padding:16px 18px!important;border:0!important}
+.ov2-v,.ov2-m b{font:800 28px/1.1 var(--nx-font)!important;letter-spacing:-.03em!important;color:var(--md-on)!important}
+.ov2-l,.ov2-m small,.ov2-m > span:first-child{font:600 12.5px var(--nx-font)!important;color:var(--md-on-var)!important}
+.exa-k b{font:800 26px var(--nx-font)!important;letter-spacing:-.03em!important}
+.exa-k{border-radius:20px!important}
+.ring-t{font:800 13px var(--nx-font);fill:var(--md-on)}
+.sp2{display:block}
+/* Fortschritt: ruhige Farben */
+.hm2-g i,.hm2-l i{border-radius:5px!important;background:var(--md-sc)!important}
+.hm2-g i.on,.hm2-l i.on{background:#12A594!important}
+.hm2-g i.now{box-shadow:0 0 0 2px var(--tio-ink)!important}
+.hm2-g i.fut{opacity:.35}
+.pm-x{border-radius:6px!important}
+.pm-x.s0{background:var(--md-sc)!important}.pm-x.s1{background:color-mix(in srgb,#3E63DD 28%,var(--md-surface))!important}.pm-x.s2{background:color-mix(in srgb,#3E63DD 60%,var(--md-surface))!important}.pm-x.s3{background:#3E63DD!important}
+.pm-r{border-left-width:3px!important;border-radius:2px}
+.pm-p,.pm-r .pm-p{font:800 14px var(--nx-font)!important}
+/* SaaS-Diagramme */
+.ch-hd{display:flex;align-items:flex-end;gap:10px;margin:2px 0 -4px}
+.ch-hd small{display:block;font:600 12px var(--nx-font);color:var(--md-on-var)}
+.ch-hd b{font:800 30px/1.1 var(--nx-font);letter-spacing:-.035em;color:var(--md-on)}
+.ch-dl{font:700 12px var(--nx-font);padding:3px 9px;border-radius:999px;margin-bottom:5px}
+.ch-dl.up{background:color-mix(in srgb,#12A594 14%,transparent);color:#0B7F70}.ch-dl.dn{background:color-mix(in srgb,#FF5A4E 14%,transparent);color:#C4362B}
+:root[data-theme=dark] .ch-dl.up{color:#5EE0C8}:root[data-theme=dark] .ch-dl.dn{color:#FF9B93}
+.hb-host{height:auto!important;min-height:0!important}
+.hb{display:flex;flex-direction:column;gap:14px;padding:8px 2px 2px}
+.hb-r{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;align-items:center;gap:12px}
+.hb-l{font:700 13.5px var(--nx-font);color:var(--md-on);display:flex;flex-direction:column}.hb-l small{font:500 11.5px var(--nx-font);color:var(--md-on-var)}
+.hb-t{height:12px;border-radius:999px;background:var(--md-sc);overflow:hidden}.hb-t i{display:block;height:100%;border-radius:999px}
+.hb-r b{font:800 15px var(--nx-font);text-align:right;color:var(--md-on)}
+.hb-ax{display:flex;justify-content:space-between;margin-left:122px;margin-right:56px;font:600 11px var(--nx-font);color:var(--md-on-var);border-top:1px dashed var(--md-div);padding-top:6px}
+.dist{display:flex;flex-direction:column;gap:16px;padding:8px 2px 2px}
+.dist-bar{display:flex;gap:3px;height:12px}.dist-bar i{border-radius:999px}
+.dist-cols{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;height:150px}
+.dist-c{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0}
+.dist-v{font:800 14px var(--nx-font);color:var(--md-on)}
+.dist-k{flex:1;width:100%;max-width:44px;display:flex;align-items:flex-end;background:var(--md-sc-low);border-radius:12px;box-shadow:inset 0 0 0 1px var(--md-div);overflow:hidden}
+.dist-k i{width:100%;border-radius:10px}
+.dist-n{font:700 12px var(--nx-font);color:var(--md-on-var)}
+.dist-f{display:flex;justify-content:space-between;font-size:12.5px;color:var(--md-on-var);border-top:1px solid var(--md-div);padding-top:10px}.dist-f b{color:var(--md-on);font-weight:800}
+/* Unterricht: feiner, gleiches Format */
+.gk-card{border-radius:22px!important;padding:20px 24px!important}
+.gk-card h3,.gk-card .gk-l,.gk-card [class*="-lbl"]{font:700 11.5px var(--nx-font)!important;letter-spacing:.04em;text-transform:uppercase;color:var(--md-on-var)!important}
+.gk-hw{border-radius:22px!important;background:light-dark(#FFF8E6,#2A2414)!important;box-shadow:inset 0 0 0 1px light-dark(rgba(229,160,0,.25),rgba(255,178,36,.2))!important;border:0!important;padding:18px 22px!important}
+.gk-hwh b{color:light-dark(#8A5A00,#FFCF70)!important;font-weight:800!important}
+.gk-hwh > span:not(.mi):not(.nx-ib){display:inline-block;padding:2px 9px;border-radius:999px;background:light-dark(rgba(229,160,0,.16),rgba(255,178,36,.16));color:light-dark(#8A5A00,#FFCF70)!important;font:700 12px var(--nx-font)}
+.gk-hwt{line-height:1.65;font-size:15px;color:var(--md-on)}
+.km-st{border-radius:999px!important;background:var(--md-surface)!important;box-shadow:0 0 0 1px light-dark(rgba(229,160,0,.3),rgba(255,178,36,.3))!important;font-weight:700!important}
+.gk-h{font:700 11.5px var(--nx-font)!important;letter-spacing:.05em;text-transform:uppercase;color:var(--md-on-var)!important;margin:16px 0 8px!important;display:flex;align-items:center;gap:8px}
+.gk-h::after{content:"";flex:1;height:1px;background:var(--md-div)}
+.gk-who{padding-bottom:4px}
+.gk-in{font-size:15px;line-height:1.7;color:var(--md-on)}
+.km-files{display:flex!important;flex-wrap:wrap;gap:8px!important}
+.km-files a,.km-files > *{display:inline-flex!important;align-items:center;gap:8px;padding:7px 12px 7px 9px!important;border-radius:12px!important;background:var(--md-sc-low)!important;box-shadow:0 0 0 1px var(--md-div)!important;font:600 13px var(--nx-font)!important;color:var(--md-on)!important;text-decoration:none}
+.km-files a:hover{background:var(--md-sc)!important}
+/* Start: Widgets links bleiben stehen */
+@media (min-width:1181px){
+  html body .ss-side{position:sticky!important;top:0;align-self:start;max-height:calc(100vh - 52px - 40px);overflow-y:auto;scrollbar-width:none}
+  .ss-side::-webkit-scrollbar{display:none}
+}
+/* Notenverlauf: Platz für Kopfzahl */
+*:has(> #ex-line){height:260px!important;position:relative}
+.ds:has(#ex-line),.u-card:has(#ex-line),.exa-c:has(#ex-line),section:has(> * > #ex-line){height:auto!important;min-height:0!important}
+.exa-g{grid-template-rows:none!important;grid-auto-rows:auto!important}.exa-c{height:auto!important;min-height:0!important}.exa-c:has(#ex-bar),.exa-c:has(.hb){min-height:300px!important}

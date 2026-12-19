@@ -3623,7 +3623,7 @@ const APP_TINT = {start:'#3E63DD', kurse:'#3E63DD', kursmappe:'#FF5A4E', aufgabe
     const hb = hero.querySelector('.sh-b'), hi = hero.querySelector('.sh-ill');
     const greet = '<section class="ss-w ss-greet"><div class="ss-gt">'+(hb?hb.innerHTML:'')+'</div><div class="ss-gi">'+(hi?hi.innerHTML:'')+'</div></section>';
     const appsHtml = apps ? apps.innerHTML.replace(/<a class="st-app" href="#([a-z]+)">/g, (m,k)=>'<a class="st-app" href="#'+k+'" style="--t:'+(APP_TINT[k]||'#3E63DD')+'">') : '';
-    return '<div class="ss"><div class="ss-grid"><aside class="ss-side">'+greet+side+ssQuick()+'</aside><div class="ss-main">'+(alerts?alerts.outerHTML:'')+(apps?'<section class="ss-apps">'+appsHtml+'</section>':'')+(kpis?kpis.outerHTML:'')+(grid?grid.outerHTML:'')+'</div></div></div>'; }; }
+    return '<div class="ss"><div class="ss-grid"><aside class="ss-side">'+greet+side+'</aside><div class="ss-main">'+(alerts?alerts.outerHTML:'')+(apps?'<section class="ss-apps">'+appsHtml+'</section>':'')+(kpis?kpis.outerHTML:'')+(grid?grid.outerHTML:'')+'</div></div></div>'; }; }
 
 
 /* ---------- nx58: eigenes Profilbild wählen ---------- */
@@ -3636,6 +3636,81 @@ A.avPick = async el => { const sd = el.dataset.s; AV_CACHE.clear();
   else { const id = S.session.id; const cur = byId('progress', id) || {}; if(await save('progress', id, {...strip(cur), avatarSeed:sd})) toast('Profilbild gespeichert'); }
   render(); };
 { const _as = acctSection; acctSection = function(k){ const h = _as(k); return k==='profil' ? h + avPicker() : h; }; }
+
+
+/* ---------- nx59: Diagramme im SaaS-/Apple-Stil ---------- */
+const CH2 = ['#3E63DD','#12A594','#FFB224','#FF5A4E','#8E4EC6','#0EA5E9','#E54666','#30A46C'];
+const GRADE_C = n => n<=1.5 ? '#12A594' : n<=2.5 ? '#30A46C' : n<=3.5 ? '#3E63DD' : n<=4.5 ? '#FFB224' : '#FF5A4E';
+const chF2 = {family:'Plus Jakarta Sans', size:11.5, weight:'500'};
+const chTip2 = {backgroundColor:'#1C2024', titleColor:'#fff', bodyColor:'rgba(255,255,255,.82)', borderWidth:0, padding:{x:12,y:10}, cornerRadius:12, caretSize:0, caretPadding:10, displayColors:false, titleFont:{family:'Plus Jakarta Sans', weight:'700', size:12.5}, bodyFont:{family:'Plus Jakarta Sans', size:12}};
+const chInk = () => isDark() ? 'rgba(237,238,240,.55)' : 'rgba(28,32,36,.45)';
+const chGrid = () => isDark() ? 'rgba(237,238,240,.07)' : 'rgba(28,32,36,.06)';
+const chLeg2 = {position:'bottom', align:'start', labels:{usePointStyle:true, pointStyle:'rectRounded', boxWidth:10, boxHeight:10, padding:16, get color(){ return isDark()?'#EDEEF0':'#1C2024'; }, font:{family:'Plus Jakarta Sans', size:12, weight:'600'}}};
+const yGrade = () => ({reverse:true, min:1, max:6, ticks:{stepSize:1, color:chInk(), font:chF2, padding:10}, grid:{color:chGrid(), drawTicks:false}, border:{display:false, dash:[4,4]}});
+if(window.Chart){ Chart.defaults.font.family = 'Plus Jakarta Sans'; Chart.defaults.animation.duration = 500; Chart.defaults.animation.easing = 'easeOutQuart'; }
+const areaFill = (ctx, col) => { const c = ctx.chart.ctx, a = ctx.chart.chartArea; if(!a) return 'transparent'; const g = c.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0, col+'2E'); g.addColorStop(1, col+'00'); return g; };
+const centerText = (big, small) => ({ id:'ct', afterDraw(ch){ const {ctx, chartArea:a} = ch; if(!a) return; const x = (a.left+a.right)/2, y = (a.top+a.bottom)/2; ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle = isDark()?'#EDEEF0':'#1C2024'; ctx.font = '800 26px Plus Jakarta Sans'; ctx.fillText(big, x, y-8); ctx.fillStyle = chInk(); ctx.font = '600 11.5px Plus Jakarta Sans'; ctx.fillText(small, x, y+14); ctx.restore(); } });
+
+function ring(pct, size=40, w=5, col, label){ const r = (size-w)/2, c = 2*Math.PI*r, p = Math.max(0,Math.min(100,pct||0));
+  const cc = col && col!=='var(--md-primary)' ? col : (p>=80?'#12A594':p>=40?'#3E63DD':p>0?'#FFB224':'#3E63DD');
+  return '<svg class="ring" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+(label||Math.round(p)+' Prozent')+'"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--md-sc-high)" stroke-width="'+w+'"/>'+(p>0?'<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+cc+'" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+Math.max(.01,c*p/100)+' '+c+'" transform="rotate(-90 '+size/2+' '+size/2+')"/>':'')+(size>=56?'<text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" class="ring-t">'+Math.round(p)+'%</text>':'')+'</svg>'; }
+function spark(vals, w=110, h=30){ if(!vals.length) return ''; const mx = Math.max(1,...vals); const bw = Math.max(2, w/vals.length - 2);
+  return '<svg class="spark sp2" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+vals.map((v,i)=>{ const bh = v ? Math.max(3,(v/mx)*(h-2)) : 2; return '<rect x="'+(i*(w/vals.length)+1)+'" y="'+(h-bh)+'" width="'+bw+'" height="'+bh+'" rx="'+Math.min(2,bw/2)+'" fill="'+(v?'#3E63DD':'var(--md-sc-high)')+'" opacity="'+(v? .35+.65*(v/mx) : 1)+'"/>'; }).join('')+'</svg>'; }
+function gradeChart2(list){ const el = document.getElementById('gchart2'); if(!el || !window.Chart) return;
+  new Chart(el, { type:'line', data:{ labels:list.map(e=>parse(e.date).toLocaleDateString('de-DE',{day:'numeric',month:'short'})), datasets:[{ data:list.map(e=>gradeNum(e.note)), borderColor:'#3E63DD', backgroundColor:c=>areaFill(c,'#3E63DD'), fill:'start', tension:.35, borderWidth:2.5, pointRadius:list.length<14?3.5:0, pointHoverRadius:6, pointBackgroundColor:'#fff', pointBorderColor:'#3E63DD', pointBorderWidth:2 }] },
+    options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:8,right:10}}, interaction:{mode:'index', intersect:false}, plugins:{legend:{display:false}, tooltip:{...chTip2, callbacks:{ title:i=>list[i[0].dataIndex].fach+' · '+i[0].label, label:i=>'Note '+list[i.dataIndex].note }}},
+      scales:{ y:yGrade(), x:{ ticks:{color:chInk(), font:chF2, maxRotation:0, autoSkip:true, padding:8}, grid:{display:false}, border:{display:false} } } } }); }
+function examCharts(graded, by){
+  if(!window.Chart || !graded.length) return;
+  const keyOf = e => by==='student' ? (byId('students',e.studentId)?.name||'–') : (e.fach||'Sonstiges');
+  const keys = [...new Set(graded.map(keyOf))];
+  const pt = e => ({x:parse(e.date).getTime(), y:gradeNum(e.note), n:e.note, f:examName(e)});
+  const el1 = document.getElementById('ex-line'); if(el1){ const one = by==='fach' || keys.length===1;
+    new Chart(el1, { type:'line', data:{ datasets: one ? [{ label:'Noten', data:graded.map(pt), borderColor:'#3E63DD', backgroundColor:c=>areaFill(c,'#3E63DD'), fill:'start', tension:.35, borderWidth:2.5, pointRadius:4, pointHoverRadius:7, pointBackgroundColor:'#fff', pointBorderColor:graded.map(e=>GRADE_C(gradeNum(e.note))), pointBorderWidth:2.5 }]
+      : keys.map((k,i)=>({ label:k, data:graded.filter(e=>keyOf(e)===k).map(pt), borderColor:CH2[i%8], backgroundColor:CH2[i%8], tension:.35, borderWidth:2.5, pointRadius:3, pointHoverRadius:6, pointBackgroundColor:'#fff', pointBorderWidth:2 })) },
+      options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:8,right:10}}, interaction:{mode:'nearest', intersect:false}, plugins:{legend:one?{display:false}:chLeg2, tooltip:{...chTip2, callbacks:{title:i=>i[0].raw.f, label:i=>new Date(i.parsed.x).toLocaleDateString('de-DE',{day:'numeric',month:'long'})+' · Note '+i.raw.n}}},
+        scales:{ y:yGrade(), x:{type:'linear', ticks:{color:chInk(), font:chF2, maxTicksLimit:6, padding:8, callback:v=>new Date(v).toLocaleDateString('de-DE',{month:'short'})}, grid:{display:false}, border:{display:false}} } } }); }
+  const fs = [...new Set(graded.map(e=>e.fach||'Sonstiges'))];
+  const avg = f => { const gs = graded.filter(e=>(e.fach||'Sonstiges')===f).map(e=>gradeNum(e.note)); return gs.length ? +(gs.reduce((a,b)=>a+b,0)/gs.length).toFixed(2) : null; };
+  const el2 = document.getElementById('ex-bar'); if(el2){ const vals = fs.map(avg);
+    new Chart(el2, { type:'bar', data:{ labels:fs, datasets:[{ label:'Ø', data:vals.map(v=>v==null?null:+(7-v).toFixed(2)), real:vals, backgroundColor:vals.map(v=>GRADE_C(v||3)), borderRadius:10, borderSkipped:false, maxBarThickness:40, categoryPercentage:.62, barPercentage:1 }] },
+      options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:22}}, plugins:{legend:{display:false}, tooltip:{...chTip2, callbacks:{label:i=>'Ø Note '+String(vals[i.dataIndex]).replace('.',',')}}},
+        scales:{ y:{min:0, max:6, ticks:{display:false}, grid:{color:chGrid(), drawTicks:false}, border:{display:false}}, x:{ticks:{color:isDark()?'#EDEEF0':'#1C2024', font:{...chF2, weight:'600', size:12}}, grid:{display:false}, border:{display:false}} } },
+      plugins:[{ id:'vl', afterDatasetsDraw(ch){ const {ctx} = ch; const meta = ch.getDatasetMeta(0); ctx.save(); ctx.textAlign='center'; ctx.font='800 13px Plus Jakarta Sans'; ctx.fillStyle = isDark()?'#EDEEF0':'#1C2024'; meta.data.forEach((b,i)=>{ if(vals[i]!=null) ctx.fillText(String(vals[i]).replace('.',','), b.x, b.y-8); }); ctx.restore(); } }] }); }
+  const el3 = document.getElementById('ex-pie'); if(el3){ const cnt = [1,2,3,4,5,6].map(n=>graded.filter(e=>Math.round(gradeNum(e.note))===n).length);
+    const all = graded.map(e=>gradeNum(e.note)); const av = all.reduce((a,b)=>a+b,0)/all.length;
+    new Chart(el3, { type:'doughnut', data:{ labels:['Note 1','Note 2','Note 3','Note 4','Note 5','Note 6'], datasets:[{ data:cnt, backgroundColor:['#12A594','#30A46C','#3E63DD','#FFB224','#FF5A4E','#E54666'], borderWidth:0, spacing:3, borderRadius:6, hoverOffset:4 }] },
+      options:{ responsive:true, maintainAspectRatio:false, cutout:'76%', plugins:{legend:{...chLeg2, position:'right', align:'center'}, tooltip:{...chTip2, callbacks:{label:i=>i.label+': '+i.raw+'×'}}} }, plugins:[centerText(String(av.toFixed(1)).replace('.',','), 'Ø Note')] }); }
+}
+
+
+/* ---------- nx60: Diagramme wie in SaaS-Tools (Kopfzahl, Referenzlinie, Balken mit Spur, Verteilung) ---------- */
+const crosshair = { id:'xh', afterDatasetsDraw(ch){ const a = ch.tooltip?.getActiveElements?.(); if(!a || !a.length) return; const x = a[0].element.x, {ctx, chartArea:c} = ch; ctx.save(); ctx.strokeStyle = isDark()?'rgba(237,238,240,.25)':'rgba(28,32,36,.18)'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(x,c.top); ctx.lineTo(x,c.bottom); ctx.stroke(); ctx.restore(); } };
+const refLine = (val, label) => ({ id:'rl', afterDatasetsDraw(ch){ const y = ch.scales.y.getPixelForValue(val), {ctx, chartArea:c} = ch; ctx.save(); ctx.strokeStyle = '#FFB224'; ctx.lineWidth = 1.5; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(c.left,y); ctx.lineTo(c.right,y); ctx.stroke(); ctx.setLineDash([]); ctx.font = '700 11px Plus Jakarta Sans'; const w = ctx.measureText(label).width + 14; ctx.fillStyle = '#FFB224'; ctx.beginPath(); ctx.roundRect(c.right-w, y-10, w, 20, 10); ctx.fill(); ctx.fillStyle = '#1C2024'; ctx.textBaseline='middle'; ctx.fillText(label, c.right-w+7, y+.5); ctx.restore(); } });
+const lastPill = { id:'lp', afterDatasetsDraw(ch){ const ds = ch.data.datasets[0]; const m = ch.getDatasetMeta(0); const p = m.data[m.data.length-1]; if(!p) return; const raw = ds.data[ds.data.length-1]; const txt = 'Note '+(raw.n||raw); const {ctx} = ch; ctx.save(); ctx.beginPath(); ctx.arc(p.x,p.y,7,0,Math.PI*2); ctx.fillStyle='rgba(62,99,221,.18)'; ctx.fill(); ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2); ctx.fillStyle='#3E63DD'; ctx.fill(); ctx.font='700 11px Plus Jakarta Sans'; const w = ctx.measureText(txt).width+14; const x = Math.min(p.x-w/2, ch.chartArea.right-w), y = p.y-28; ctx.fillStyle='#1C2024'; ctx.beginPath(); ctx.roundRect(x,y,w,20,10); ctx.fill(); ctx.fillStyle='#fff'; ctx.textBaseline='middle'; ctx.fillText(txt, x+7, y+10.5); ctx.restore(); } };
+function chHead(el, big, label, delta, good){ const box = el.closest('.exa-c,.ds,.u-card') || el.parentElement.parentElement; if(!box || box.querySelector('.ch-hd')) return; const h = document.createElement('div'); h.className = 'ch-hd';
+  h.innerHTML = '<div><small>'+label+'</small><b>'+big+'</b></div>'+(delta?'<span class="ch-dl '+(good?'up':'dn')+'">'+(good?'▲ ':'▼ ')+delta+'</span>':'');
+  box.insertBefore(h, el.parentElement.parentElement===box ? el.parentElement : box.firstChild?.nextSibling || null); }
+function examCharts(graded, by){
+  if(!window.Chart || !graded.length) return;
+  const g = graded.slice().sort((a,b)=>parse(a.date)-parse(b.date)); const nums = g.map(e=>gradeNum(e.note)); const av = nums.reduce((a,b)=>a+b,0)/nums.length;
+  const fmtN = v => String(Math.round(v*10)/10).replace('.',',');
+  const el1 = document.getElementById('ex-line'); if(el1){ const d = nums.length>1 ? nums[0]-nums[nums.length-1] : 0;
+    chHead(el1, fmtN(nums[nums.length-1]), 'Letzte Note', d ? fmtN(Math.abs(d))+' seit '+parse(g[0].date).toLocaleDateString('de-DE',{month:'short'}) : '', d>0);
+    new Chart(el1, { type:'line', data:{ datasets:[{ label:'Noten', data:g.map(e=>({x:parse(e.date).getTime(), y:gradeNum(e.note), n:e.note, f:examName(e)})), borderColor:'#3E63DD', backgroundColor:c=>areaFill(c,'#3E63DD'), fill:'start', tension:.4, borderWidth:2.5, pointRadius:0, pointHoverRadius:6, pointHoverBackgroundColor:'#fff', pointHoverBorderColor:'#3E63DD', pointHoverBorderWidth:3 }] },
+      options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:34,right:12,left:4}}, interaction:{mode:'index', intersect:false}, plugins:{legend:{display:false}, tooltip:{...chTip2, callbacks:{title:i=>i[0].raw.f, label:i=>new Date(i.parsed.x).toLocaleDateString('de-DE',{day:'numeric',month:'long'})+' · Note '+i.raw.n}}},
+        scales:{ y:{...yGrade(), position:'right'}, x:{type:'linear', ticks:{color:chInk(), font:chF2, maxTicksLimit:6, padding:8, callback:v=>new Date(v).toLocaleDateString('de-DE',{month:'short'})}, grid:{display:false}, border:{display:false}} } },
+      plugins:[crosshair, refLine(av, 'Ø '+fmtN(av)), lastPill] }); }
+  const fs = [...new Set(g.map(e=>e.fach||'Sonstiges'))];
+  const el2 = document.getElementById('ex-bar'); if(el2){ const rows = fs.map(f=>{ const gs = g.filter(e=>(e.fach||'Sonstiges')===f).map(e=>gradeNum(e.note)); return {f, v:gs.reduce((a,b)=>a+b,0)/gs.length, n:gs.length}; }).sort((a,b)=>a.v-b.v);
+    const host = el2.parentElement; host.classList.add('hb-host');
+    host.innerHTML = '<div class="hb">'+rows.map(r=>'<div class="hb-r"><span class="hb-l">'+esc(r.f)+'<small>'+r.n+' Klausur'+(r.n>1?'en':'')+'</small></span><span class="hb-t"><i style="width:'+Math.max(6,(6.5-r.v)/5.5*100)+'%;background:'+GRADE_C(r.v)+'"></i></span><b>'+fmtN(r.v)+'</b></div>').join('')+'<div class="hb-ax"><span>6</span><span>4</span><span>2</span><span>1</span></div></div>'; }
+  const el3 = document.getElementById('ex-pie'); if(el3){ const cnt = [1,2,3,4,5,6].map(n=>g.filter(e=>Math.round(gradeNum(e.note))===n).length); const tot = g.length; const cols = ['#12A594','#30A46C','#3E63DD','#FFB224','#FF5A4E','#E54666'];
+    const host = el3.parentElement; host.classList.add('hb-host');
+    host.innerHTML = '<div class="dist"><div class="dist-bar">'+cnt.map((c,i)=>c?'<i style="flex:'+c+';background:'+cols[i]+'" title="Note '+(i+1)+': '+c+'"></i>':'').join('')+'</div>'+
+      '<div class="dist-cols">'+cnt.map((c,i)=>'<div class="dist-c"><span class="dist-v">'+c+'</span><span class="dist-k"><i style="height:'+(tot?Math.max(4,c/Math.max(...cnt)*100):4)+'%;background:'+(c?cols[i]:'var(--md-sc-high)')+'"></i></span><span class="dist-n">'+(i+1)+'</span></div>').join('')+'</div>'+
+      '<div class="dist-f"><span><b>'+Math.round((cnt[0]+cnt[1])/Math.max(1,tot)*100)+' %</b> sehr gut oder gut</span><span><b>'+(cnt[4]+cnt[5])+'</b> unter 4</span></div></div>'; }
+}
 
 boot();
 })();
