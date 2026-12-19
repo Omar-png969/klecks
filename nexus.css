@@ -2804,3 +2804,25 @@ html[data-sb=mini] .sb-me .ava{display:block!important;width:36px!important;heig
 .skl-v{display:flex;gap:14px;align-items:flex-start}.skl-v b{display:block;font:700 16px var(--nx-font)}.skl-v p{margin:8px 0 0}
 .skl-st{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;font:700 12px var(--nx-font)}
 .skl-st.ok{background:color-mix(in srgb,#12A594 14%,transparent);color:#0B7F70}.skl-st.new{background:color-mix(in srgb,#E54666 14%,transparent);color:#C4364F}
+/* Apple-Icons: Kacheln brauchen keinen eigenen Hintergrund mehr */
+html body .ss-apps .st-app .st-tile{background:none!important;box-shadow:none!important;width:72px!important;height:72px!important;border-radius:0!important}
+html body .ss-apps .st-app .st-tile .sx{width:72px!important;height:72px!important;filter:drop-shadow(0 6px 14px rgba(28,32,36,.14))}
+html body .ss-apps .st-app:hover .st-tile{box-shadow:none!important}
+.ac-ic.sx-t{background:none!important;box-shadow:none!important}.ac-ic.sx-t .sx{width:100%!important;height:100%!important}
+.sb-ic{border-radius:6px}
+.gc-sx{width:22px;height:22px;flex:none}
+.nx-empty-sx{width:64px;height:64px}
+.u-hic,.st-tile,.tile,.np-ic,.lg-ic{background:none!important;box-shadow:none!important}
+.u-hic .sx,.tile .sx{width:100%!important;height:100%!important}
+.lgb-tag .sx,.lgb-h .sx,.ss-w header .sx,.ss-qb .sx{border-radius:5px}
+/* Notes: Vorlagen wie bei Dokumente */
+.nbt .nbn-pv{width:100%;height:auto;aspect-ratio:3/4;border-radius:6px;box-shadow:0 0 0 1px var(--md-div);background:#fff}
+.nbt-pdf{aspect-ratio:3/4;width:100%;display:grid;place-content:center;justify-items:center;gap:4px;border-radius:6px;box-shadow:0 0 0 1px var(--md-div);background:var(--md-sc-low);color:var(--md-on)}
+.nbt-pdf b{font:800 13px var(--nx-font);color:#E54666}
+.nb-th2{aspect-ratio:3/4!important;height:auto!important;overflow:hidden;border-radius:6px 12px 12px 6px!important;padding:0!important;background:none!important}
+.nb-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))!important}
+/* Neues Notizbuch: kompakt */
+.nbn-cv{grid-template-columns:repeat(8,44px)!important;gap:8px!important}
+.nbn-c{width:44px}
+.nbn-tp{grid-template-columns:repeat(5,64px)!important;gap:10px!important}
+.nbn-t span{font-size:11px}

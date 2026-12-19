@@ -19,7 +19,7 @@
       case 'groups': return { readers: arr(d.memberIds), public_read: false };
       case 'chats': return { readers: arr(d.members), public_read: false };
       case 'msgs': return { readers: [], public_read: false }; // Server setzt die Leser
-      case 'drive': return { readers: arr(d.shared), public_read: false };
+      case 'drive': return { readers: arr([...(d.shared||[]), d.owner]), public_read: false };
       case 'board': return { readers: arr(d.studentIds), public_read: false };
       case 'reacts': return { readers: arr(d.readers), public_read: false };
       case 'skl': return { readers: arr([d.studentId]), public_read: false };
