@@ -1560,7 +1560,6 @@ function vStart(){
 function dvList(){
   const dv = S.ui.dv; const all = drive();
   let list;
-  if(!isTeacher() && dv.sec==='unterricht') dv.sec = 'ablage';
   if(dv.sec==='unterricht') list = legacyFiles();
   else if(dv.sec==='papierkorb') list = all.filter(x=>x.trashed && isMine(x));
   else if(dv.sec==='markiert') list = all.filter(x=>!x.trashed && (x.starredBy||[]).includes(myUid()));
@@ -3198,7 +3197,7 @@ vFortschritt = vFortschrittG;
 /* ---------- Dateien im Google-Aufbau (wie Google Drive) ---------- */
 { const _vd = vDateien; vDateien = function(){ const t = isTeacher(); const dv = S.ui.dv;
   let html = _vd(); html = html.replace(/<div class="dv-tabs"[\s\S]*?<\/div>/, '');
-  const items = [['ablage','Meine Ablage','folder'],['freigegeben', t?'Geteilt':'Für mich freigegeben','group'],...(t?[['unterricht','Aus dem Unterricht','school']]:[]),['zuletzt','Zuletzt verwendet','schedule'],['markiert','Markiert','star'],['papierkorb','Papierkorb','delete']];
+  const items = [['ablage','Meine Ablage','folder'],['freigegeben', t?'Geteilt':'Für mich freigegeben','group'],['unterricht','Aus dem Unterricht','school'],['zuletzt','Zuletzt verwendet','schedule'],['markiert','Markiert','star'],['papierkorb','Papierkorb','delete']];
   const mine = drive().filter(x=>!x.trashed && x.kind!=='folder' && isMine(x)); const used = mine.reduce((a,x)=>a+(x.size||0),0);
   const left = '<aside class="gc-l"><div class="gc-lh"><h1>Dateien</h1></div><div class="gcal-cr"><button class="gcal-new" data-a="newMenu">'+mi('add')+'<span>Neu</span></button></div><div class="gc-ls">'+
     items.map(([k,n,i])=>'<button class="gc-i gdv-n'+(dv.sec===k?' on':'')+'" data-a="dvSec" data-s="'+k+'">'+mi(i)+'<span class="gc-t"><span class="gc-n"><b>'+n+'</b></span></span></button>').join('')+
@@ -3591,6 +3590,32 @@ function loginView(){
         '<div class="lgb-t t6" style="--c:#12A594">'+udSvg('Science')+'<b class="lgb-tag">'+sxSvg('kurse')+'Biologie</b></div>'+
         '<div class="lgb-t t7"><div class="lgb-h">'+sxSvg('kalender')+'<b>Lernzeit pro Woche</b></div>'+bars+'</div>'+
       '</div></section></div>'; }
+
+
+/* ---------- nx56: Datei in einen Chat senden ---------- */
+{ const _dm = dvMenuHtml; dvMenuHtml = function(){ const x = dItem(S.ui.dvMenu.id) || legacyFiles().find(l=>l.id===S.ui.dvMenu.id); if(!x) return '';
+    if(S.ui.dvMenu.chat){ const cs = chatList(); return '<div class="nx-ctx" style="left:'+S.ui.dvMenu.x+'px;top:'+S.ui.dvMenu.y+'px" role="menu"><div class="mn-h">An Chat senden</div>'+(cs.length?cs.map(c=>'<button class="mn-i" data-a="dvSendTo" data-id="'+esc(x.id)+'" data-c="'+esc(c.id)+'">'+chatAva(c)+'<span>'+esc(c.name)+'</span></button>').join(''):'<div class="mn-h">Noch keine Chats</div>')+'</div>'; }
+    const h = _dm(); if(!x.path || x.kind==='folder' || x.trashed) return h;
+    return h.replace(/(<button class="mn-i [^"]*" data-a="dvOpen"[^>]*>[\s\S]*?<\/button>)/, '$1<button class="mn-i " data-a="dvToChat" data-id="'+esc(x.id)+'">'+mi('chat')+'<span>In Chat senden</span></button>'); }; }
+A.dvToChat = () => { S.ui.dvMenu = {...S.ui.dvMenu, chat:true}; render(); };
+A.dvSendTo = async el => { const x = dItem(el.dataset.id) || legacyFiles().find(l=>l.id===el.dataset.id); const c = el.dataset.c; S.ui.dvMenu = null;
+  if(!x || !x.path){ render(); return; }
+  const ok = await save('msgs', uid(), {chat:c, from:myId(), text:'', files:[{path:x.path, name:x.name, type:x.mime||''}], at:Date.now()});
+  if(ok){ toast('„'+x.name+'“ wurde gesendet'); } render(); };
+
+
+/* ---------- nx57: Startseite als SaaS-Dashboard (Banner + Widgets) ---------- */
+{ const _vs = vStart; vStart = function(){ const html = _vs(); const tp = document.createElement('template'); tp.innerHTML = html;
+    const q = sel => tp.content.querySelector(sel);
+    const hero = q('.st-hero'), alerts = q('.st-alerts'), apps = q('.st-panel'), kpis = q('.w-kpis'), grid = q('.w-grid2'), ls = q('.gc-ls'), date = q('.gst-d');
+    if(!hero || !ls) return html;
+    const icons = {'Heute':'kalender', 'Demnächst':'aufgaben', 'Ungelesene Nachrichten':'nachrichten', 'Nachrichten':'nachrichten'};
+    let cards = [], cur = null;
+    [...ls.children].forEach(el => { if(el.classList.contains('gc-sec')){ const t = el.textContent.trim().replace(/\s*·.*$/,''); cur = {t, items:[]}; cards.push(cur); } else if(cur) cur.items.push(el.outerHTML); else { cur = {t:'Überblick', items:[el.outerHTML]}; cards.push(cur); } });
+    const side = cards.map(c=>'<section class="ss-w"><header>'+sxSvg(icons[c.t]||'start')+'<b>'+esc(c.t)+'</b>'+(c.items.length?'<span class="ss-n">'+c.items.filter(x=>!/gc-empty|nichts|Keine/.test(x)).length+'</span>':'')+'</header><div class="ss-wl">'+(c.items.join('')||'<p class="ss-e">Nichts geplant.</p>')+'</div></section>').join('');
+    const hb = hero.querySelector('.sh-b'), hi = hero.querySelector('.sh-ill');
+    const banner = '<section class="ss-hero"><div class="ss-hb">'+(hb?hb.innerHTML:'')+'</div><div class="ss-art"><span class="ss-blk b1"></span><span class="ss-blk b2"></span><span class="ss-blk b3"></span>'+(hi?hi.innerHTML:'')+'</div></section>';
+    return '<div class="ss">'+banner+'<div class="ss-grid"><aside class="ss-side">'+side+'</aside><div class="ss-main">'+(alerts?alerts.outerHTML:'')+(apps?'<section class="ss-apps"><header><b>Apps</b></header>'+apps.innerHTML+'</section>':'')+(kpis?kpis.outerHTML:'')+(grid?grid.outerHTML:'')+'</div></div></div>'; }; }
 
 boot();
 })();
