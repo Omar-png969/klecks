@@ -3440,7 +3440,8 @@ const ACCT = () => { const t = isTeacher(); return [
   [['profil','Persönliche Daten','person','#0A84FF'],['sicherheit','Anmeldung & Sicherheit','lock' in MS?'lock':'key','#8E8E93']],
   [['darstellung','Darstellung','palette' in MS?'palette':'settings','#5E5CE6'],['bedienung','Bedienungshilfen','visibility' in MS?'visibility':'person','#0A84FF'],['mitteilungen','Mitteilungen','notifications','#FF3B30']],
   t?[['benutzer','Benutzer verwalten','group','#34C759'],['daten','Daten & Datenschutz','shield' in MS?'shield':'lock','#8E8E93']]:[['lernstand','Mein Lernstand','monitoring','#34C759'],['daten','Daten & Datenschutz','shield' in MS?'shield':'lock','#8E8E93']] ]; };
-const aIc = (i,c) => '<span class="ac-ic" style="background:'+c+'">'+mi(i)+'</span>';
+const AIC_MAP = {person:'profil', key:'sicherheit', lock:'sicherheit', palette:'darstellung', settings:'darstellung', visibility:'bedienung', notifications:'mitteilungen', group:'schueler', monitoring:'fortschritt', shield:'daten', download:'daten', assignment:'aufgaben', quiz:'klausuren', chat:'nachrichten', folder:'dateien', description:'dokumente'};
+const aIc = (i,c) => '<span class="ac-ic sx-t">'+sxSvg(AIC_MAP[i]||'start')+'</span>';
 A.acSel = el => { const k = el.dataset.k; if(k==='benutzer'){ location.hash = 'schueler'; return; } S.ui.acct = k; if(S.route!=='profil') location.hash = 'profil'; else render(); };
 function acRow(label, val, opts={}){ return '<'+(opts.a?'button data-a="'+opts.a+'"'+(opts.k?' data-k="'+opts.k+'"':''):'div')+' class="ac-r'+(opts.a?' tap':'')+'">'+(opts.ic?aIc(opts.ic[0],opts.ic[1]):'')+'<span class="ac-l">'+label+(opts.sub?'<small>'+opts.sub+'</small>':'')+'</span><span class="ac-v">'+(val||'')+'</span>'+(opts.a&&!opts.noChev?mi('chevron_right','sm ac-ch'):'')+(opts.ctl||'')+'</'+(opts.a?'button':'div')+'>'; }
 const acGroup = (rows, head, foot) => (head?'<div class="ac-gh">'+head+'</div>':'')+'<div class="ac-g">'+rows.join('')+'</div>'+(foot?'<div class="ac-gf">'+foot+'</div>':'');
@@ -3464,11 +3465,38 @@ document.addEventListener('change', e => { if(e.target.dataset?.a==='acMotion'){
 function vKonto(defSec){ const t = isTeacher(); const who = t ? {id:'teacher', name:set().teacherName||'Lehrkraft'} : me();
   const sec = S.ui.acct || defSec; const all = ACCT().flat(); const cur = all.find(x=>x[0]===sec) || all[0];
   const left = '<aside class="gc-l ac-side"><div class="gc-lh"><h1>Konto</h1></div><button class="ac-me'+(cur[0]==='profil'?' on':'')+'" data-a="acSel" data-k="profil">'+ava(who)+'<span><b>'+esc(who.name)+'</b><small>teachIO-Konto · '+(t?'Lehrkraft':'Schüler')+'</small></span></button>'+
-    ACCT().map(g=>'<div class="ac-sg">'+g.map(([k,l,i,c])=>'<button class="ac-si'+(cur[0]===k?' on':'')+'" data-a="acSel" data-k="'+k+'">'+aIc(i,c)+'<span>'+l+'</span></button>').join('')+'</div>').join('')+'</aside>';
+    ACCT().map(g=>'<div class="ac-sg">'+g.map(([k,l,i,c])=>'<button class="ac-si'+(cur[0]===k?' on':'')+'" data-a="acSel" data-k="'+k+'">'+'<span class="ac-ic sx-t">'+sxSvg(k)+'</span>'+'<span>'+l+'</span></button>').join('')+'</div>').join('')+'</aside>';
   return '<div class="chat gc gac ac">'+left+'<section class="gc-m"><div class="gx-b ac-b"><div class="ac-in"><h1 class="ac-t">'+cur[1]+'</h1>'+acctSection(cur[0])+'</div></div></section></div>'; }
 vProfil = () => vKonto('profil');
 vEinstellungen = () => vKonto('darstellung');
 
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if(h==='einstellungen') S.ui.acct = null; }, true);
+/* ---------- nx50: SaaS-Icons (eigene geometrische Zeichen) ---------- */
+const SXC = {co:'#FF5A4E',am:'#FFB224',te:'#12A594',bl:'#3E63DD',vi:'#8E4EC6',pk:'#E54666',gr:'#30A46C',sk:'#0EA5E9'};
+const SX = (() => { const c = SXC, I = 'class="sx-ink"', MB = 'class="sx-mb"';
+  const r = {
+  start:'<rect x="8" y="8" width="22" height="22" rx="7" '+I+'/><rect x="34" y="8" width="22" height="22" rx="11" fill="'+c.co+'"/><rect x="8" y="34" width="22" height="22" rx="11" fill="'+c.am+'"/><path d="M34 41a7 7 0 0 1 7-7h15v15a7 7 0 0 1-7 7H34z" fill="'+c.bl+'"/>',
+  kurse:'<path d="M32 6 58 19 32 32 6 19z" fill="'+c.bl+'"/><path d="M6 31l26 13 26-13" fill="none" stroke="'+c.te+'" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" '+MB+'/><path d="M6 44l26 13 26-13" fill="none" stroke="'+c.am+'" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" '+MB+'/>',
+  kursmappe:'<path d="M32 14C24 6 12 6 6 8v42c6-2 18-2 26 6z" fill="'+c.co+'"/><path d="M32 14c8-8 20-8 26-6v42c-6-2-18-2-26 6z" fill="'+c.am+'" '+MB+'/><rect x="40" y="4" width="8" height="22" rx="2" '+I+'/>',
+  klausuren:'<circle cx="32" cy="32" r="26" fill="'+c.gr+'"/><path d="M19 33l9 9 18-20" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="14" r="8" fill="'+c.am+'" '+MB+'/>',
+  fortschritt:'<rect x="7" y="36" width="13" height="21" rx="6.5" fill="'+c.sk+'"/><rect x="25.5" y="24" width="13" height="33" rx="6.5" fill="'+c.bl+'"/><rect x="44" y="10" width="13" height="47" rx="6.5" '+I+'/><circle cx="50.5" cy="16.5" r="5" fill="'+c.co+'"/>',
+  kalender:'<rect x="6" y="10" width="52" height="48" rx="12" '+I+'/><path d="M6 22a12 12 0 0 1 12-12h28a12 12 0 0 1 12 12v2H6z" fill="'+c.co+'"/>'+[[18,36],[30,36],[42,36],[18,46],[30,46]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3.6" class="sx-dot"/>').join('')+'<circle cx="42" cy="46" r="6" fill="'+c.am+'"/>',
+  nachrichten:'<path d="M6 26a20 18 0 1 1 10 15.6L8 46l2-9A18 18 0 0 1 6 26z" fill="'+c.vi+'"/><path d="M58 38a18 16 0 1 0-8 13.4L57 55l-2-8a16 16 0 0 0 3-9z" fill="'+c.pk+'" '+MB+'/>',
+  dateien:'<path d="M6 18a8 8 0 0 1 8-8h12l6 7h18a8 8 0 0 1 8 8v4H6z" '+I+'/><rect x="6" y="24" width="52" height="32" rx="9" fill="'+c.am+'"/><rect x="14" y="44" width="18" height="5" rx="2.5" fill="#1C2024" opacity=".85"/>',
+  dokumente:'<path d="M14 6h24l16 16v28a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8z" fill="'+c.bl+'"/><path d="M38 6l16 16H44a6 6 0 0 1-6-6z" fill="'+c.sk+'"/><rect x="15" y="32" width="26" height="5" rx="2.5" fill="#fff"/><rect x="15" y="42" width="18" height="5" rx="2.5" fill="#fff" opacity=".7"/>',
+  schueler:'<circle cx="20" cy="24" r="12" fill="'+c.te+'"/><circle cx="44" cy="24" r="12" fill="'+c.co+'" '+MB+'/><path d="M6 56a14 14 0 0 1 28 0z" fill="'+c.te+'"/><path d="M30 56a14 14 0 0 1 28 0z" fill="'+c.co+'" '+MB+'/>',
+  profil:'<circle cx="32" cy="22" r="12" fill="'+c.bl+'"/><path d="M10 58a22 20 0 0 1 44 0z" '+I+'/>',
+  sicherheit:'<rect x="10" y="26" width="44" height="32" rx="10" '+I+'/><path d="M20 28V20a12 12 0 0 1 24 0v8" fill="none" stroke="'+c.gr+'" stroke-width="7"/><circle cx="32" cy="42" r="5" fill="'+c.am+'"/>',
+  darstellung:'<circle cx="24" cy="26" r="16" fill="'+c.co+'"/><circle cx="40" cy="26" r="16" fill="'+c.am+'" '+MB+'/><circle cx="32" cy="40" r="16" fill="'+c.bl+'" '+MB+'/>',
+  bedienung:'<rect x="6" y="14" width="52" height="10" rx="5" class="sx-trk"/><circle cx="40" cy="19" r="9" fill="'+c.vi+'"/><rect x="6" y="40" width="52" height="10" rx="5" class="sx-trk"/><circle cx="20" cy="45" r="9" fill="'+c.te+'"/>',
+  mitteilungen:'<path d="M32 6a18 18 0 0 1 18 18v14l6 8H8l6-8V24A18 18 0 0 1 32 6z" fill="'+c.am+'"/><circle cx="32" cy="54" r="6" '+I+'/><circle cx="50" cy="12" r="7" fill="'+c.co+'"/>',
+  daten:'<ellipse cx="32" cy="14" rx="24" ry="8" fill="'+c.sk+'"/><path d="M8 14v12c0 4.4 10.7 8 24 8s24-3.6 24-8V14c0 4.4-10.7 8-24 8S8 18.4 8 14z" fill="'+c.bl+'"/><path d="M8 32v16c0 4.4 10.7 8 24 8s24-3.6 24-8V32c0 4.4-10.7 8-24 8S8 36.4 8 32z" '+I+'/>'
+  };
+  r.aufgaben = '<rect x="8" y="6" width="48" height="52" rx="12" fill="'+c.te+'"/><path d="M20 24l5 5 10-11" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="38" width="24" height="6" rx="3" fill="#fff" opacity=".75"/><circle cx="50" cy="12" r="7" fill="'+c.am+'" '+MB+'/>';
+  r.einstellungen = r.bedienung; r.lernstand = r.fortschritt; r.benutzer = r.schueler;
+  return r; })();
+const sxSvg = (k, cls='') => '<svg class="sx '+cls+'" viewBox="0 0 64 64" aria-hidden="true">'+(SX[k]||SX.start)+'</svg>';
+appIcon = function(k){ return sxSvg(k, 'ai app-ic'); };
+
 boot();
 })();

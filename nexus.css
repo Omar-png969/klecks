@@ -2245,3 +2245,89 @@ body,button,input,textarea,select{font-family:var(--nx-font)!important;-webkit-f
 .gcal-t{font-weight:700!important;letter-spacing:-.02em}
 .gm-bub{background:var(--md-primary)!important;color:#fff!important}.gm-bub .gm-t a{color:#fff;text-decoration:underline}
 .gm.me .gm-bub .gm-fc{color:var(--md-on)}
+
+/* =====================================================================
+   SAAS-ERSCHEINUNGSBILD (teachIO 2.0) – Plus Jakarta Sans, warme Neutrale,
+   eigene geometrische App-Zeichen
+   ===================================================================== */
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400;font-display:swap;src:url(fonts/PlusJakartaSans-400.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:500;font-display:swap;src:url(fonts/PlusJakartaSans-500.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:600;font-display:swap;src:url(fonts/PlusJakartaSans-600.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;font-display:swap;src:url(fonts/PlusJakartaSans-700.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:800;font-display:swap;src:url(fonts/PlusJakartaSans-800.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400;font-display:swap;src:url(fonts/PlusJakartaSans-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:600;font-display:swap;src:url(fonts/PlusJakartaSans-ext-600.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  --nx-font:"Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif;
+  --tio-ink:light-dark(#1C2024,#EDEEF0);
+  --md-bg:light-dark(#F4F4F2,#111113);
+  --md-surface:light-dark(#FFFFFF,#18191B);
+  --md-sc-low:light-dark(#FAFAF9,#18191B);
+  --md-sc:light-dark(#F0F0EE,#212225);
+  --md-sc-high:light-dark(#E8E8E5,#2B2D31);
+  --md-primary:light-dark(#3E63DD,#7B9BFF);
+  --md-on-primary:#FFFFFF;
+  --md-sec-c:light-dark(#F0F0EE,#2B2D31);
+  --md-on-sec-c:var(--tio-ink);
+  --md-on:var(--tio-ink);
+  --md-on-var:light-dark(#60646C,#B0B4BA);
+  --md-outline:light-dark(#CDCED6,#43484E);
+  --md-outline-var:light-dark(#E4E4E0,#2E3135);
+  --md-div:light-dark(#E8E8E4,#26282B);
+  --md-hover:light-dark(#F0F0EE,#212225);
+  --ap-shadow:0 0 0 1px light-dark(rgba(0,0,0,.05),rgba(255,255,255,.06)),0 4px 14px light-dark(rgba(28,32,36,.06),rgba(0,0,0,.3));
+}
+body{background:var(--md-bg)!important;color:var(--md-on)}
+h1,h2,h3,.gc-lh h1,.ac-t,.st-hero h1{letter-spacing:-.02em!important}
+/* Zeichen */
+.sx{display:block;flex:none}
+.sx .sx-ink{fill:var(--tio-ink)} .sx .sx-mb{mix-blend-mode:multiply}
+.sx .sx-dot{fill:light-dark(#fff,#18191B)} .sx .sx-trk{fill:light-dark(rgba(28,32,36,.16),rgba(237,238,240,.2))}
+:root[data-theme=dark] .sx .sx-mb{mix-blend-mode:normal;opacity:.9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sx .sx-mb{mix-blend-mode:normal;opacity:.9}}
+/* Kacheln: weiß mit feinem Rand, Zeichen bunt – nie farbige Flächen */
+.st-tile,.u-hic,.app .tile,.tile,.wf-app .tile,.np-ic,.lg-ic,.ac-ic.sx-t{background:var(--md-surface)!important;box-shadow:var(--ap-shadow)!important;border:0!important;color:inherit!important;display:grid!important;place-items:center!important}
+.st-tile{border-radius:22px!important}.st-tile .sx{width:58%!important;height:58%!important}
+.u-hic{border-radius:14px!important}.u-hic .sx{width:60%!important;height:60%!important}
+.ac-ic.sx-t{width:30px!important;height:30px!important;border-radius:9px!important;flex:none}.ac-ic.sx-t .sx{width:66%;height:66%}
+.ac-si.on .ac-ic.sx-t{box-shadow:none!important}
+.rl-ic .ai,.rl-ic .sx{width:24px!important;height:24px!important}
+.rl-i.on .rl-ic{background:light-dark(#E8E8E5,#2B2D31)!important;border-radius:10px!important}
+.nx-ng .sx,.page-h > .sx,.crumb .sx,.li > .sx,.c-empty .sx{width:22px;height:22px}
+.c-empty .sx{width:56px;height:56px}
+/* Kopfzeile & Leisten */
+.tb{background:light-dark(rgba(244,244,242,.82),rgba(17,17,19,.82))!important}
+.tb-search,.gc-s{background:var(--md-surface)!important;box-shadow:0 0 0 1px var(--md-div)!important;border-radius:10px!important}
+.rl,.gc-l{background:light-dark(#FAFAF9,#141517)!important}
+.rl-i.on{color:var(--md-on)!important;font-weight:700!important}
+/* Auswahl in Listen: dezent statt blau gefüllt */
+.gc-i.on,.gdv-n.on,.ac-si.on{background:light-dark(#EBEBE8,#2B2D31)!important;color:var(--md-on)!important}
+.gc-i.on .gc-n b,.gc-i.on .gc-n small,.gc-i.on .gc-p,.gc-i.on .mi,.gc-i.on .gcal-dt small,.gc-i.on .gcal-dt b,.gdv-n.on .mi{color:inherit!important}
+.gc-i.on .gc-n small,.gc-i.on .gc-p{color:var(--md-on-var)!important;opacity:1}
+.gc-i.on .gc-n b{font-weight:700!important}
+/* Karten */
+.ds,.u-card,.w,.pg-card,.exa-c,.gk-card,.gx-hero,.dsum,.ov2,.st-hero,.st-panel,.fp,.fr-l,.cal-box,.pr-s,.exa-k,.ac-g,.pv-in{border-radius:18px!important;box-shadow:var(--ap-shadow)!important}
+/* Buttons: Tinte gefüllt, weiß mit Rand, Text */
+.nx-btn,.btn{border-radius:10px!important;font-weight:600!important;letter-spacing:-.005em}
+.nx-btn.filled,.btn.primary,.gcal-new{background:var(--tio-ink)!important;color:light-dark(#fff,#111113)!important;border-color:transparent!important;box-shadow:0 1px 2px rgba(28,32,36,.2)!important}
+.nx-btn.filled .mi,.btn.primary .mi,.gcal-new .mi{color:inherit!important}
+.nx-btn.filled:hover,.btn.primary:hover,.gcal-new:hover{opacity:.88}
+.gcal-new{border-radius:12px!important;height:42px!important}
+.nx-btn.outlined,.btn.ghost,.btn:not(.primary):not(.bad):not(.flat):not(.icon){background:var(--md-surface)!important;color:var(--md-on)!important;box-shadow:0 0 0 1px var(--md-outline-var),0 1px 2px rgba(28,32,36,.05)!important}
+.nx-btn.outlined:hover,.btn.ghost:hover,.btn:not(.primary):not(.bad):not(.flat):not(.icon):hover{background:var(--md-sc)!important}
+.btn.bad{border-radius:10px!important}
+/* Segmente, Schalter, Menüs */
+.gcal-seg,.gk-f,.ios-seg{background:var(--md-sc)!important;border-radius:10px!important}
+.gcal-seg button.on,.gk-f button.on,.ios-seg label.on{background:var(--md-surface)!important;box-shadow:0 0 0 1px var(--md-div),0 1px 2px rgba(0,0,0,.06)!important;font-weight:600!important}
+.ios-sw input:checked + i{background:var(--tio-ink)!important}
+:root[data-theme=dark] .ios-sw input:checked + i{background:#30A46C!important}
+.nx-cm button:hover,.nx-cm button:focus{background:var(--md-sc)!important;color:var(--md-on)!important}.nx-cm button:hover .mi,.nx-cm button:focus .mi{color:inherit!important}
+.pv-in .inp:focus,.pv-in .tok:focus-within,.inp:focus{box-shadow:0 0 0 3px light-dark(rgba(62,99,221,.22),rgba(123,155,255,.3))!important}
+/* Chat: eigene Nachrichten in Tinte */
+.gm.me .gm-bub{background:var(--tio-ink)!important;color:light-dark(#fff,#111113)!important}
+.gm.me .gm-bub *{color:inherit}
+html body .st-app .st-tile{width:68px!important;height:68px!important;border-radius:20px!important;background:var(--md-surface)!important;box-shadow:var(--ap-shadow)!important}
+html body .st-app .st-tile .sx{width:40px!important;height:40px!important}
+html body .ac-me,html body .ac-me.on{border:0!important;outline:0!important;box-shadow:var(--ap-shadow)!important}
+.btn.primary svg,.nx-btn.filled svg,.gcal-new svg{color:inherit!important;fill:currentColor}
+.rl-b,.gc-badge,.cnt{background:var(--sx-co,#E54666)!important}
