@@ -2102,3 +2102,9 @@ a.gc-i{text-decoration:none}
 }
 @media (max-width:900px) and (max-height:700px){ .lgg-stage{display:none} .lgg-hero p{display:none} }
 @media (max-width:900px){.lgg-dot.d1{width:150px!important;height:150px!important;left:30%!important;bottom:-30px!important}.lgg-ill.main{left:22%!important;width:56%!important}}
+/* Logo K (Graphit) und Schriftzug */
+.wm{font-weight:600!important;letter-spacing:-.03em!important;color:light-dark(#1D1D1F,#F5F5F7)!important}
+.wm b{font-weight:400!important;background:linear-gradient(90deg,#FF9F0A,#FF375F 50%,#BF5AF2);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.nx-logo{filter:drop-shadow(0 1px 2px rgba(0,0,0,.18));flex:none}
+.tb-brand .nx-logo{width:30px;height:30px}
+.lgg-top .wm{font-size:30px!important}

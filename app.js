@@ -1917,9 +1917,10 @@ function appIcon(k){
     '<svg x="10" y="10" width="28" height="28" viewBox="0 -960 960 960"><path fill="#fff" d="'+(MSR[g]||'')+'"/></svg></svg>';
 }
 /* Logo: Knotenpunkt – drei verbundene Punkte in einer Squircle-Kachel */
-const NX_LOGO = (sz) => '<svg viewBox="0 0 48 48" width="'+sz+'" height="'+sz+'" role="img" aria-label="teachIO">'+
-  '<rect x="4" y="14" width="26" height="9" rx="4.5" fill="#EA4335"/><rect x="12.5" y="5" width="9" height="38" rx="4.5" fill="#4285F4"/><path d="M12.5 33.5v5a4.5 4.5 0 0 0 4.5 4.5h4.5v-9z" fill="#1A73E8"/>'+
-  '<circle cx="36" cy="33" r="7" fill="none" stroke="#34A853" stroke-width="5"/><circle cx="36" cy="12.5" r="4.6" fill="#FBBC04"/></svg>';
+let NX_LG = 0;
+const NX_LOGO = (sz) => { const n = ++NX_LG; return '<svg class="nx-logo" viewBox="0 0 120 120" width="'+sz+'" height="'+sz+'" role="img" aria-label="teachIO"><defs><linearGradient id="lgr'+n+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A3C"/><stop offset="1" stop-color="#1C1C1E"/></linearGradient><linearGradient id="lsp'+n+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9F0A"/><stop offset=".5" stop-color="#FF375F"/><stop offset="1" stop-color="#BF5AF2"/></linearGradient></defs>'+
+  '<rect width="120" height="120" rx="27" fill="url(#lgr'+n+')"/><rect x=".75" y=".75" width="118.5" height="118.5" rx="26.3" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/>'+
+  '<path d="M50.5 30v41.5c0 10.8 6.2 17 17 17h6.2" fill="none" stroke="#fff" stroke-width="11.6" stroke-linecap="round"/><path d="M36.6 48.6h34" stroke="#fff" stroke-width="11.6" stroke-linecap="round"/><circle cx="79.3" cy="38.2" r="8.5" fill="url(#lsp'+n+')"/></svg>'; };
 
 /* ---------- Anmeldung (Aufbau wie Google-Anmeldung, Material 3) ---------- */
 function loginView(){
