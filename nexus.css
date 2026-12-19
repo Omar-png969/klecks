@@ -2231,3 +2231,17 @@ body,button,input,textarea,select{font-family:var(--nx-font)!important;-webkit-f
 .ac-pv b{position:absolute;left:34px;right:10px;height:8px;border-radius:4px;background:rgba(127,127,127,.45)}.ac-pv b:nth-of-type(1){top:14px}.ac-pv b:nth-of-type(2){top:30px;right:26px}
 .ac-th.on .ac-pv{box-shadow:0 0 0 3px var(--md-primary)}
 @media (max-width:900px){ .chat.ac{grid-template-columns:1fr!important} .chat.gc.gac:not(.gch) .gc-l{display:flex!important} .ac-b{padding:16px 12px 40px!important} .ac-sg{flex-direction:row;flex-wrap:nowrap;overflow-x:auto} .ac-si{flex:none} }
+.gc-i.on .gc-sys{background:rgba(255,255,255,.22)!important;color:#fff!important}
+.gc-i.on .ring circle:first-of-type{stroke:rgba(255,255,255,.3)}
+.gc-i.on .gc-b{background:#fff!important;color:var(--md-primary)!important}
+.gc-i.on .u-grade{background:rgba(255,255,255,.22)!important;color:#fff!important}
+.gc-i.on .km-hd{box-shadow:0 0 0 2px #fff}
+.gku-b .nc-top .nx-btn,.gku-b .nc-top .btn{display:none!important}
+@media (max-width:900px){.gku-b .nc-top .nx-btn,.gku-b .nc-top .btn{display:inline-flex!important}}
+/* große Titel im Inhalt wie bei Apple */
+.nc-sec,.gku-b h2.nc-sec{font:700 24px var(--nx-font)!important;letter-spacing:-.02em}
+.dh-h,.dv-title{font-weight:700!important;letter-spacing:-.02em}
+.u-head h1{font-weight:700!important;letter-spacing:-.02em!important}
+.gcal-t{font-weight:700!important;letter-spacing:-.02em}
+.gm-bub{background:var(--md-primary)!important;color:#fff!important}.gm-bub .gm-t a{color:#fff;text-decoration:underline}
+.gm.me .gm-bub .gm-fc{color:var(--md-on)}
