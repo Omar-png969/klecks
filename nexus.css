@@ -2863,3 +2863,22 @@ html body .ss-apps .st-app:hover .st-tile{box-shadow:none!important}
 .nb-empty .nb-ill{width:min(280px,70%);height:180px;margin:0 auto 14px;color:#F2621C}
 .nb-doc .dh-sub span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .nb-doc .dh-meta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+/* Unterricht: übersichtlicher, gleiches Format */
+.gkm .gx-b{padding:20px 24px!important;display:flex;flex-direction:column;gap:14px}
+.gkm .gx-b > *{max-width:980px;width:100%}
+.gk-card{padding:18px 22px!important;margin:0!important}
+.gk-who{display:flex;flex-wrap:wrap;gap:6px!important;padding:0 0 4px!important}
+.gk-who > *{display:inline-flex!important;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--md-sc-low);box-shadow:0 0 0 1px var(--md-div);font:600 13px var(--nx-font)!important;color:var(--md-on)!important}
+.gk-who .ava{width:24px!important;height:24px!important}
+.gk-h{margin:14px 0 6px!important;font-size:11px!important}
+.gk-in{font-size:15px!important;line-height:1.65!important}
+.km-files a,.km-files > *{font-size:12.5px!important;padding:6px 11px 6px 8px!important}
+.gk-hw{padding:16px 20px!important;margin:0!important}
+.gk-hwh{display:flex;align-items:center;gap:8px}
+.gk-hwh b{font-size:14px!important}
+.gk-hwh .nx-ib{margin-left:auto}
+.gk-hwt{font-size:15px!important;line-height:1.65!important;margin:8px 0 4px}
+.km-act{margin-top:8px}
+.km-st{height:32px;font-size:12.5px!important;padding:0 14px!important}
+.gkm .gc-h{min-height:64px}
+.gkm .gc-ht small{font-size:12.5px}
