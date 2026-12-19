@@ -3372,5 +3372,33 @@ const GS = {
 GS.aufgaben = GS.klausuren;
 function appIcon(k){ return '<svg class="ai app-ic ms365 gg" viewBox="0 0 48 48" aria-hidden="true">'+(GS[k]||GS.start)+'</svg>'; }
 
+
+/* ---------- App-Symbole: schlicht und professionell (Material Symbols, je eine Google-Farbe) ---------- */
+const GM = {start:['home','#1A73E8'], kurse:['school','#1A73E8'], kursmappe:['menu_book','#F29900'], klausuren:['quiz','#D93025'], fortschritt:['monitoring','#1E8E3E'], kalender:['calendar_month','#1967D2'], nachrichten:['chat','#188038'], dateien:['folder','#F9AB00'], dokumente:['description','#4285F4'], schueler:['group','#5F6368'], aufgaben:['task_alt','#1E8E3E'], einstellungen:['settings','#5F6368']};
+function appIcon(k){ const [g,c] = GM[k] || GM.start; return '<svg class="ai app-ic ms365 gmi" viewBox="0 0 48 48" aria-hidden="true"><svg x="2" y="2" width="44" height="44" viewBox="0 -960 960 960"><path fill="'+c+'" d="'+(MSR[g]||'')+'"/></svg></svg>'; }
+
+
+/* ---------- Anmeldung: dunkel, leuchtende Farbflächen, Vorschau der echten Funktionen ---------- */
+function loginView(){
+  const card = (cls, head, body) => '<div class="lgx-c '+cls+'"><div class="lgx-ch">'+head+'</div>'+body+'</div>';
+  const chart = '<svg viewBox="0 0 220 70" class="lgx-ln" aria-hidden="true"><defs><linearGradient id="lgxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8AB4F8" stop-opacity=".45"/><stop offset="1" stop-color="#8AB4F8" stop-opacity="0"/></linearGradient></defs><path d="M0 52 C30 48 40 30 70 34 S110 50 140 28 S190 10 220 14 L220 70 L0 70Z" fill="url(#lgxg)"/><path d="M0 52 C30 48 40 30 70 34 S110 50 140 28 S190 10 220 14" fill="none" stroke="#8AB4F8" stroke-width="3" stroke-linecap="round"/></svg>';
+  return '<div class="lg2 lgx"><section class="lgx-l"><div class="lgx-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div><div class="lgx-grid" aria-hidden="true"></div>'+
+    '<div class="lgx-top">'+logo(52)+'<span class="wm">teach<b>IO</b></span></div>'+
+    '<div class="lgx-hero"><h1>Unterricht,<br>der <span>mitdenkt.</span></h1><p>Kurse, Hausaufgaben, Klausuren, Kalender und Nachrichten – an einem Ort, für Lehrkräfte und Schüler.</p></div>'+
+    '<div class="lgx-cards" aria-hidden="true">'+
+      card('c1', mi('monitoring','sm')+'<span>Notenverlauf</span><b>1,8</b>', chart+'<div class="lgx-tr">'+mi('trending_up' in MS?'trending_up':'monitoring','sm')+'besser als im Vormonat</div>')+
+      card('c2', mi('calendar_month','sm')+'<span>Heute</span>', '<div class="lgx-ev"><i style="background:#4285F4"></i><span><b>Mathe – Brüche</b><small>16:00 · Raum 2</small></span></div><div class="lgx-ev"><i style="background:#EA4335"></i><span><b>Deutsch-Klausur</b><small>Freitag</small></span></div>')+
+      card('c3', mi('assignment','sm')+'<span>Hausaufgaben</span>', '<div class="lgx-hw"><span class="lgx-ring" style="--p:78"></span><span><b>7 von 9</b><small>erledigt</small></span></div>')+
+      card('c4', mi('chat','sm')+'<span>Nachricht</span>', '<p class="lgx-msg">„Danke, Aufgabe 3 habe ich jetzt verstanden.“</p>')+
+    '</div></section>'+
+    '<form id="loginForm" class="lgx-r" autocomplete="on" novalidate><div class="lgx-fh"><div class="lgx-ml">'+logo(40)+'</div><h2>Anmelden</h2><p>Mit dem Zugang deiner Lehrkraft</p></div>'+
+      '<div class="of"><input id="lg-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder=" " required><label for="lg-user">Benutzername</label></div>'+
+      '<div class="of"><input id="lg-pw" name="password" type="password" autocomplete="current-password" placeholder=" " required><label for="lg-pw">Passwort</label></div>'+
+      '<label class="lg-show"><input type="checkbox" data-a="pwToggle"> Passwort anzeigen</label>'+
+      '<div class="auth-err" id="auth-err" role="alert"></div>'+
+      '<button class="nx-btn filled lg2-btn" type="submit" id="lg-btn">Anmelden</button>'+
+      '<p class="lg-hint">Passwort vergessen? Deine Lehrkraft setzt es in der Benutzerverwaltung zurück.</p></form></div>';
+}
+
 boot();
 })();
