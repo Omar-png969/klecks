@@ -97,7 +97,11 @@ const avSvg = s => { const h = avHash(s), bg = AV_BG[h%8], sh = AV_SHIRT[(h>>>3)
     '<circle cx="20" cy="11.4" r="5" fill="'+hr+'"/><path d="M12.6 17.6c-.2-5 3.2-8.4 7.4-8.4s7.6 3.4 7.4 8.4c-1.4-2.2-3.8-3.4-7.4-3.4s-6 1.2-7.4 3.4z" fill="'+hr+'"/>'][st];
   return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="'+bg+'"/><path d="M6.5 36.5c1.6-6.2 7-9.6 13.5-9.6s11.9 3.4 13.5 9.6A19.9 19.9 0 0 1 20 40a19.9 19.9 0 0 1-13.5-3.5z" fill="'+sh+'"/><path d="M17.2 24.6h5.6v3.6a2.8 2.8 0 0 1-5.6 0z" fill="'+sk+'" opacity=".9"/><ellipse cx="20" cy="18.4" rx="7.2" ry="7.8" fill="'+sk+'"/>'+hair+'</svg>'; };
 const AV_CACHE = new Map(), AV_PASTEL = ['#C7D4FF','#FFCFC8','#E2CCF7','#BDEBDF','#FFE3A3','#FBC6D4','#BDE6FA','#C6EBCF'];
-const avNew = s => { const seed = String(s?.id||s?.name||'x'); if(AV_CACHE.has(seed)) return AV_CACHE.get(seed); let v = ''; try{ v = window.NX_AV ? window.NX_AV(seed, AV_PASTEL[avHash(s)%8]).replace(/<metadata[\s\S]*?<\/metadata>/,'').replace(/viewboxMask/g,'vm'+avHash(s)) : ''; }catch(e){} if(v) AV_CACHE.set(seed, v); return v || avSvg(s); };
+const avSeed = s => { const id = s?.id, tn = (typeof set==='function' ? set().teacherName : '');
+  if(id==='teacher' || (!id && s?.name && (s.name===tn || s.name==='Lehrkraft'))) return (set().avatarSeed || 'teacher');
+  if(id){ const p = (S.d?.progress||[]).find(x=>x.id===id); if(p?.avatarSeed) return p.avatarSeed; }
+  return String(id||s?.name||'x'); };
+const avNew = s => { const seed = avSeed(s); if(AV_CACHE.has(seed)) return AV_CACHE.get(seed); let v = ''; try{ v = window.NX_AV ? window.NX_AV(seed, AV_PASTEL[avHash({id:seed})%8]).replace(/<metadata[\s\S]*?<\/metadata>/,'').replace(/viewboxMask/g,'vm'+avHash({id:seed})) : ''; }catch(e){} if(v) AV_CACHE.set(seed, v); return v || avSvg(s); };
 const ava = (s,cls='') => '<span class="ava av2 av3 '+cls+'" title="'+esc(s?.name||'')+'">'+avNew(s)+'</span>';
 
 /* ---------- 3D-App-Symbole ---------- */
@@ -1040,7 +1044,7 @@ async function finishLesson(){
     const sid = S.session.id, old = prog(sid), key = lessonKey(p.c,p.l);
     const prev = old.stars?.[key]||0; if(st===3 && prev<3) p.xp += 20;
     const wk = weekKey(), t = today(); const days = [...new Set([...(old.days||[]), t])].sort().slice(-40);
-    const body = { xp:(old.xp||0)+p.xp, stars:{...(old.stars||{}), [key]:Math.max(prev,st)}, best:{...(old.best||{}), [key]:Math.max(old.best?.[key]||0, p.pct)}, plays:(old.plays||0)+1, lastActive:Date.now(), weekKey:wk, weekXp:(old.weekKey===wk?(old.weekXp||0):0)+p.xp, days };
+    const body = { avatarSeed:byId('progress',sid)?.avatarSeed, xp:(old.xp||0)+p.xp, stars:{...(old.stars||{}), [key]:Math.max(prev,st)}, best:{...(old.best||{}), [key]:Math.max(old.best?.[key]||0, p.pct)}, plays:(old.plays||0)+1, lastActive:Date.now(), weekKey:wk, weekXp:(old.weekKey===wk?(old.weekXp||0):0)+p.xp, days };
     await save('progress', sid, body);
     if(p.l.test || st===3 && prev<3) notify('teacher', me().name+(p.l.test?' hat den Test „'+p.c.title+'“ mit '+p.pct+'% abgeschlossen':' hat „'+p.l.title+'“ mit 3 Sternen geschafft'), 'fortschritt', 'course');
   }
@@ -3604,6 +3608,9 @@ A.dvSendTo = async el => { const x = dItem(el.dataset.id) || legacyFiles().find(
   if(ok){ toast('„'+x.name+'“ wurde gesendet'); } render(); };
 
 
+function ssQuick(){ const t = isTeacher(); const q = t ? [['newEntry','kursmappe','Stunde eintragen'],['newHw','aufgaben','Hausaufgabe'],['newExam','klausuren','Klausur'],['newChat','nachrichten','Nachricht']] : [['go:kursmappe','kursmappe','Mein Unterricht'],['go:klausuren','klausuren','Klausuren'],['go:fortschritt','fortschritt','Fortschritt'],['newChat','nachrichten','Nachricht']];
+  return '<section class="ss-w ss-q"><header>'+sxSvg('start')+'<b>Schnellzugriff</b></header><div class="ss-ql">'+q.map(([a,k,l])=>a.startsWith('go:')?'<a class="ss-qb" href="#'+a.slice(3)+'">'+sxSvg(k)+'<span>'+l+'</span></a>':'<button class="ss-qb" data-a="'+a+'">'+sxSvg(k)+'<span>'+l+'</span></button>').join('')+'</div></section>'; }
+const APP_TINT = {start:'#3E63DD', kurse:'#3E63DD', kursmappe:'#FF5A4E', aufgaben:'#12A594', klausuren:'#30A46C', fortschritt:'#0EA5E9', kalender:'#FF5A4E', nachrichten:'#8E4EC6', dateien:'#FFB224', dokumente:'#3E63DD', schueler:'#12A594'};
 /* ---------- nx57: Startseite als SaaS-Dashboard (Banner + Widgets) ---------- */
 { const _vs = vStart; vStart = function(){ const html = _vs(); const tp = document.createElement('template'); tp.innerHTML = html;
     const q = sel => tp.content.querySelector(sel);
@@ -3614,8 +3621,21 @@ A.dvSendTo = async el => { const x = dItem(el.dataset.id) || legacyFiles().find(
     [...ls.children].forEach(el => { if(el.classList.contains('gc-sec')){ const t = el.textContent.trim().replace(/\s*·.*$/,''); cur = {t, items:[]}; cards.push(cur); } else if(cur) cur.items.push(el.outerHTML); else { cur = {t:'Überblick', items:[el.outerHTML]}; cards.push(cur); } });
     const side = cards.map(c=>'<section class="ss-w"><header>'+sxSvg(icons[c.t]||'start')+'<b>'+esc(c.t)+'</b>'+(c.items.length?'<span class="ss-n">'+c.items.filter(x=>!/gc-empty|nichts|Keine/.test(x)).length+'</span>':'')+'</header><div class="ss-wl">'+(c.items.join('')||'<p class="ss-e">Nichts geplant.</p>')+'</div></section>').join('');
     const hb = hero.querySelector('.sh-b'), hi = hero.querySelector('.sh-ill');
-    const banner = '<section class="ss-hero"><div class="ss-hb">'+(hb?hb.innerHTML:'')+'</div><div class="ss-art"><span class="ss-blk b1"></span><span class="ss-blk b2"></span><span class="ss-blk b3"></span>'+(hi?hi.innerHTML:'')+'</div></section>';
-    return '<div class="ss">'+banner+'<div class="ss-grid"><aside class="ss-side">'+side+'</aside><div class="ss-main">'+(alerts?alerts.outerHTML:'')+(apps?'<section class="ss-apps"><header><b>Apps</b></header>'+apps.innerHTML+'</section>':'')+(kpis?kpis.outerHTML:'')+(grid?grid.outerHTML:'')+'</div></div></div>'; }; }
+    const greet = '<section class="ss-w ss-greet"><div class="ss-gt">'+(hb?hb.innerHTML:'')+'</div><div class="ss-gi">'+(hi?hi.innerHTML:'')+'</div></section>';
+    const appsHtml = apps ? apps.innerHTML.replace(/<a class="st-app" href="#([a-z]+)">/g, (m,k)=>'<a class="st-app" href="#'+k+'" style="--t:'+(APP_TINT[k]||'#3E63DD')+'">') : '';
+    return '<div class="ss"><div class="ss-grid"><aside class="ss-side">'+greet+side+ssQuick()+'</aside><div class="ss-main">'+(alerts?alerts.outerHTML:'')+(apps?'<section class="ss-apps">'+appsHtml+'</section>':'')+(kpis?kpis.outerHTML:'')+(grid?grid.outerHTML:'')+'</div></div></div>'; }; }
+
+
+/* ---------- nx58: eigenes Profilbild wählen ---------- */
+const AV_CHOICES = who => Array.from({length:15}, (_,i) => (who.id||'teacher')+'-v'+i);
+function avPicker(){ const t = isTeacher(); const who = t ? {id:'teacher', name:set().teacherName||'Lehrkraft'} : me(); const cur = avSeed(who);
+  const opts = [String(who.id||'teacher'), ...AV_CHOICES(who)];
+  return '<div class="ac-gh">Profilbild</div><div class="ac-g av-pick">'+opts.map(sd=>'<button class="av-o'+(sd===cur?' on':'')+'" data-a="avPick" data-s="'+esc(sd)+'" aria-label="Profilbild wählen">'+(()=>{ let v=''; try{ v = window.NX_AV(sd, AV_PASTEL[avHash({id:sd})%8]).replace(/<metadata[\s\S]*?<\/metadata>/,'').replace(/viewboxMask/g,'vp'+avHash({id:sd})); }catch(e){} return v; })()+'</button>').join('')+'</div><div class="ac-gf">Wähle ein Bild – es wird überall in teachIO angezeigt.</div>'; }
+A.avPick = async el => { const sd = el.dataset.s; AV_CACHE.clear();
+  if(isTeacher()){ if(await save('settings','main',{...strip(set()), avatarSeed:sd})) toast('Profilbild gespeichert'); }
+  else { const id = S.session.id; const cur = byId('progress', id) || {}; if(await save('progress', id, {...strip(cur), avatarSeed:sd})) toast('Profilbild gespeichert'); }
+  render(); };
+{ const _as = acctSection; acctSection = function(k){ const h = _as(k); return k==='profil' ? h + avPicker() : h; }; }
 
 boot();
 })();
