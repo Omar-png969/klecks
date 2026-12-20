@@ -3691,3 +3691,6 @@ html body .ov2::before,html body .ov2::after,html body .w-kpis::before,html body
 html body .ov2 > .ov2-m{border:0!important}
 html body .chat.gc .gx-b .w-kpis.ov2,html body .gfp .gx-b .ov2,html body .gx-b .ov2{background:transparent!important;box-shadow:none!important}
 .sxl{overflow:visible}.ip-ic .sx.sxl{filter:drop-shadow(0 4px 8px rgba(28,32,36,.10))!important}
+.gc-sysl{background:none!important;padding:0!important}.gc-sysl .sx{width:100%;height:100%}
+.ss-greet3 .ss-gi{background:linear-gradient(180deg,#EEF1F8,#F7F3EC)!important;padding:12px 10px 0!important}
+.ss-greet3 .ss-gi .gs-scene{width:100%!important;height:126px!important;display:block;max-width:none!important}
