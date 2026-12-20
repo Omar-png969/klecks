@@ -116,5 +116,9 @@
   }
   async function fileUrl(path){ const { data, error } = await sb.storage.from('files').createSignedUrl(path, 3600); if(error) throw err(error); return data.signedUrl; }
 
-  window.KlecksData = { db, signIn, whoami, roleOf, signOut, changeOwnPassword, manageUser, uploadFile, fileUrl, reset };
+  async function submitRequest(r){ const { error } = await sb.from('requests').insert(r); if(error) throw err(error); return true; }
+  async function listRequests(){ const { data, error } = await sb.from('requests').select('*').order('created_at', { ascending:false }).limit(200); if(error) throw err(error); return data||[]; }
+  async function updateRequest(id, patch){ const { error } = await sb.from('requests').update(patch).eq('id', id); if(error) throw err(error); return true; }
+  async function deleteRequest(id){ const { error } = await sb.from('requests').delete().eq('id', id); if(error) throw err(error); return true; }
+  window.KlecksData = { db, signIn, whoami, roleOf, signOut, changeOwnPassword, manageUser, uploadFile, fileUrl, reset, submitRequest, listRequests, updateRequest, deleteRequest };
 })();
