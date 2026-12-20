@@ -3745,3 +3745,4 @@ html body .gx-hero .gx-hb{display:flex;flex-direction:column;justify-content:cen
 html body .gx-grade{display:flex!important;align-items:center!important;gap:10px;height:auto!important}
 html body .gx-grade .u-grade.big{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:40px!important;min-width:48px!important;padding:0 14px!important;line-height:1!important;font-size:22px!important;border-radius:12px!important;box-sizing:border-box}
 @media (max-width:640px){ html body .gx-hero{grid-template-columns:1fr!important} html body .gx-hero > .ncc-img{height:150px!important;min-height:0!important} }
+.ncc-draft{margin-left:auto;padding:2px 9px;border-radius:999px;background:light-dark(#FFF4DD,#2A2414);color:light-dark(#8A5A00,#FFCF70);font:700 11.5px var(--nx-font)}

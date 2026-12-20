@@ -1754,7 +1754,7 @@ function cCover(c, big){ const col = fcov(c.fach); return '<div class="ncc-img'+
 function cCard(c){
   const pr = courseProg(c); const n = (c.lessons||[]).length; const q = (c.lessons||[]).reduce((a,l)=>a+(l.questions||[]).length,0);
   return '<article class="ncc"><button class="ncc-hit" data-a="openCourse" data-id="'+esc(c.id)+'" aria-label="'+esc(c.title)+' öffnen"></button>'+cCover(c)+
-    '<div class="ncc-body"><div class="ncc-type">'+mi('menu_book','sm')+'<span>Kurs · '+esc(c.fach||'')+'</span></div><h3 class="ncc-t">'+esc(c.title)+'</h3><p class="ncc-d">'+esc(c.desc||'')+'</p>'+
+    '<div class="ncc-body"><div class="ncc-type">'+mi('menu_book','sm')+'<span>Kurs · '+esc(c.fach||'')+'</span>'+(c.draft&&isTeacher()?'<span class="ncc-draft">Entwurf</span>':'')+'</div><h3 class="ncc-t">'+esc(c.title)+'</h3><p class="ncc-d">'+esc(c.desc||'')+'</p>'+
     '<div class="ncc-f"><span>'+mi('schedule','sm')+n+' Blätter</span><span>'+mi('quiz','sm')+q+' Aufgaben</span>'+(pr?'<span class="ncc-pr">'+(pr.done===pr.total&&pr.total?mif('check_circle','sm ok'):'')+pr.done+'/'+pr.total+'</span>':(c.studentIds?.length?'<span>'+mi('group','sm')+c.studentIds.length+'</span>':'<span>'+mi('lock','sm')+'Frei</span>'))+'</div>'+
     (pr&&pr.total?'<div class="ncc-bar"><i style="width:'+(pr.done/pr.total*100)+'%"></i></div>':'')+'</div></article>';
 }
