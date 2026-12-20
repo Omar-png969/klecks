@@ -3690,3 +3690,4 @@ html body .w-kpis.ov2,html body .ov2,html body .dsum,html body .w-kpis{backgroun
 html body .ov2::before,html body .ov2::after,html body .w-kpis::before,html body .w-kpis::after{display:none!important}
 html body .ov2 > .ov2-m{border:0!important}
 html body .chat.gc .gx-b .w-kpis.ov2,html body .gfp .gx-b .ov2,html body .gx-b .ov2{background:transparent!important;box-shadow:none!important}
+.sxl{overflow:visible}.ip-ic .sx.sxl{filter:drop-shadow(0 4px 8px rgba(28,32,36,.10))!important}
