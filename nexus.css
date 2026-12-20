@@ -3669,3 +3669,19 @@ html body .chat.gc.gl-off > .gc-m > .gl-h ~ *{flex:1;min-height:0}
 .l5-p:first-child{margin-left:0}
 @media (max-width:900px){ .l5-crowd{display:none} }
 .lgs.lg5 .wm b{color:#4A55B5!important}.l5-p{width:62px!important;height:62px!important}
+/* Anmeldung: drei Motive nebeneinander + Menschen auf allen Geräten */
+.l5-trio{display:flex!important;align-items:flex-end!important;justify-content:center!important;gap:0}
+.l5-trio .l5-main{flex:0 1 62%;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.l5-trio .l5-side{flex:0 1 26%;height:58%;display:flex;align-items:flex-end;justify-content:center}
+.l5-trio .l5-s1{margin-right:-4%}.l5-trio .l5-s2{margin-left:-4%}
+.l5-trio .udi,.l5-trio svg{width:100%!important;height:100%!important;display:block}
+.lg5 .l5-ill.l5-trio{max-height:100%}
+.l5-mcrowd{display:none}
+@media (max-width:900px){
+  .l5-mcrowd{display:flex;justify-content:center;margin:10px 0 2px}
+  .l5-mcrowd .l5-p{width:44px!important;height:44px!important;margin-left:-10px;box-shadow:0 0 0 2.5px #fff,0 4px 10px rgba(28,32,36,.10);border-radius:50%;overflow:hidden;display:block}
+  .l5-mcrowd .l5-p:first-child{margin-left:0}
+  .l5-mcrowd .l5-p svg{width:100%;height:100%;display:block}
+  html body .lg5 .l5-mill{display:flex!important;width:100%!important;max-width:460px!important;height:clamp(130px,22vh,210px)!important}
+  html body .lg5[data-m="access"] .l5-mill,html body .lg5[data-m="pw"] .l5-mill{display:flex!important;height:clamp(100px,15vh,150px)!important}
+}
