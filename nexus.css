@@ -3289,3 +3289,38 @@ html,body{overscroll-behavior:none}
 :root[data-theme=dark] .ss-apps,.dark .ss-apps{background:linear-gradient(135deg,#1A1D2B 0%,#211D1A 55%,#18201C 100%)!important}
 @media (prefers-color-scheme:dark){ :root:not([data-theme=light]) .ss-apps{background:linear-gradient(135deg,#1A1D2B 0%,#211D1A 55%,#18201C 100%)!important} }
 .fd-ed2 .fd-cols{display:flex!important;justify-content:flex-start!important;grid-template-columns:none!important}.fd-ed2 .fd-mots{grid-template-columns:repeat(6,1fr)!important;height:auto!important;max-height:none!important;overflow:visible!important}@media (max-width:700px){.fd-ed2 .fd-mots{grid-template-columns:repeat(4,1fr)!important}}
+
+/* ===================== ANFRAGEN v2 (Seitenformat) ===================== */
+.rq-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.rq-seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--md-sc);gap:2px}
+.rq-seg button{border:0;background:transparent;height:34px;padding:0 14px;border-radius:9px;font:600 13.5px var(--nx-font);color:var(--md-on-var);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.rq-seg button small{font-size:11.5px;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;background:var(--md-div);color:var(--md-on-var);padding:0 6px}
+.rq-seg button.on{background:var(--md-surface);color:var(--md-on);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.rq-seg button.on small{background:#4A5BC4;color:#fff}
+.rq-types{display:flex;gap:6px;flex-wrap:wrap}
+.rq-list{display:flex;flex-direction:column;gap:10px}
+.rq-it{position:relative;display:flex;align-items:flex-start;gap:14px;padding:16px 16px 16px 18px;border-radius:18px;background:var(--md-surface);box-shadow:0 0 0 1px var(--md-div);transition:box-shadow .15s}
+.rq-it:hover{box-shadow:0 0 0 1px var(--md-div),0 8px 22px rgba(28,32,36,.07)}
+.rq-it.new::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:#4A5BC4}
+.rq-it .rq-ic{width:42px;height:42px;flex:none}
+.rq-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rq-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rq-t b{font:700 15px var(--nx-font)}
+.rq-k{font-size:13px;color:var(--md-on-var)}.rq-k::before{content:"·";margin-right:8px}
+.rq-tm{font-size:12px;color:var(--md-on-var);opacity:.8}
+.rq-chs{display:flex;flex-wrap:wrap;gap:6px}
+.rq-ch{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:8px;background:var(--md-sc-low,#F4F4F2);box-shadow:0 0 0 1px var(--md-div);font-size:12.5px;color:var(--md-on)}
+.rq-ch .mi{width:15px;height:15px;color:var(--md-on-var)}
+.rq-m{margin:0;font-size:13.5px;color:var(--md-on-var);line-height:1.5}
+.rq-note{margin:0;font-size:12.5px;color:var(--md-on-var)}.rq-note.warn{color:light-dark(#8A5A00,#FFCF70)}
+.rq-a{display:flex;align-items:center;gap:6px;flex:none}
+.rq-a .nx-btn{height:36px;padding:0 14px;font-size:13px}
+.rq-a .nx-btn.filled{background:#4A5BC4!important;color:#fff!important}
+.rq-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:40px 20px;border-radius:20px;background:var(--md-surface);box-shadow:0 0 0 1px var(--md-div)}
+.rq-empty .rq-eill{width:220px;height:150px;color:#4A5BC4;margin-bottom:8px}
+.rq-empty b{font:800 18px var(--nx-font)}.rq-empty span{font-size:13.5px;color:var(--md-on-var);max-width:420px}
+@media (max-width:760px){ .rq-it{flex-wrap:wrap;padding:14px} .rq-a{width:100%;padding-left:56px;flex-wrap:wrap} .rq-a .nx-btn{flex:1} .rq-bar{flex-direction:column;align-items:stretch} .rq-seg{width:100%} .rq-seg button{flex:1;justify-content:center} .rq-types{overflow:auto;flex-wrap:nowrap} }
+.rq-types .dh-chip{height:32px;padding:0 14px;border:0;border-radius:999px;background:var(--md-surface);box-shadow:0 0 0 1px var(--md-div);font:600 13px var(--nx-font);color:var(--md-on-var);cursor:pointer;white-space:nowrap}
+.rq-types .dh-chip:hover{color:var(--md-on)}
+.rq-types .dh-chip.on{background:#2B3786;color:#fff;box-shadow:none}
+.rq-page > *{max-width:1000px}
