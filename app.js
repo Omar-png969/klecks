@@ -1923,9 +1923,7 @@ function appIcon(k){
 }
 /* Logo: Knotenpunkt – drei verbundene Punkte in einer Squircle-Kachel */
 let NX_LG = 0;
-const NX_LOGO = (sz) => { const n = ++NX_LG; return '<svg class="nx-logo" viewBox="0 0 120 120" width="'+sz+'" height="'+sz+'" role="img" aria-label="teachIO"><defs><linearGradient id="lgr'+n+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A3C"/><stop offset="1" stop-color="#1C1C1E"/></linearGradient><linearGradient id="lsp'+n+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9F0A"/><stop offset=".5" stop-color="#FF375F"/><stop offset="1" stop-color="#BF5AF2"/></linearGradient></defs>'+
-  '<rect width="120" height="120" rx="27" fill="url(#lgr'+n+')"/><rect x=".75" y=".75" width="118.5" height="118.5" rx="26.3" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/>'+
-  '<path d="M50.5 30v41.5c0 10.8 6.2 17 17 17h6.2" fill="none" stroke="#fff" stroke-width="11.6" stroke-linecap="round"/><path d="M36.6 48.6h34" stroke="#fff" stroke-width="11.6" stroke-linecap="round"/><circle cx="79.3" cy="38.2" r="8.5" fill="url(#lsp'+n+')"/></svg>'; };
+const NX_LOGO = (sz) => { const n = ++NX_LG; return '<svg class="nx-logo" viewBox="0 0 64 64" width="'+(sz||32)+'" height="'+(sz||32)+'" role="img" aria-label="teachIO"><defs><linearGradient id="lgb'+n+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EB1FF"/><stop offset="1" stop-color="#4C4BE0"/></linearGradient><radialGradient id="lgh'+n+'" cx=".25" cy=".1" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="lgp'+n+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lgb'+n+')"/><rect width="64" height="64" rx="16" fill="url(#lgh'+n+')"/><rect x="9" y="9" width="46" height="46" rx="14" fill="url(#lgp'+n+')" stroke="#fff" stroke-opacity=".3"/><g transform="translate(1.5 2) scale(.95)" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="8.5" stroke-linecap="round"><path d="M27 15v24.5c0 6 3.4 9.5 9.5 9.5h4.5"/><path d="M18.5 27h22"/></g><g transform="translate(1.5 .5) scale(.95)" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round"><path d="M27 15v24.5c0 6 3.4 9.5 9.5 9.5h4.5"/><path d="M18.5 27h22"/></g><rect x=".5" y=".5" width="63" height="63" rx="15.5" fill="none" stroke="#fff" stroke-opacity=".2"/></svg>'; };
 
 /* ---------- Anmeldung (Aufbau wie Google-Anmeldung, Material 3) ---------- */
 function loginView(){
@@ -3466,10 +3464,10 @@ function acctSection(k){ const t = isTeacher(); const who = t ? {id:'teacher', n
   if(k==='sicherheit') return acGroup([acRow('Passwort ändern','', {a:'pfPw', ic:['key' in MS?'key':'lock','#8E8E93']}), acRow('Anmeldeverfahren','Benutzername + Passwort', {ic:['person','#0A84FF']})], 'Anmeldung', 'Wähle ein Passwort mit mindestens 8 Zeichen. Gib es nie weiter.')+acGroup([acRow('<span class="ac-bad">Abmelden</span>','', {a:'logout', noChev:true})]);
   if(k==='darstellung'){ const th = pref('theme')||'system'; const tile = (v,l) => '<label class="ac-th'+(th===v?' on':'')+'"><input type="radio" name="theme" data-a="stSet" data-k="theme" value="'+v+'"'+(th===v?' checked':'')+'><span class="ac-pv '+v+'"><i></i><b></b><b></b></span><span>'+l+'</span></label>';
     return acGroup(['<div class="ac-thr">'+tile('light','Hell')+tile('dark','Dunkel')+tile('system','Automatisch')+'</div>'], 'Erscheinungsbild', '„Automatisch“ folgt dem hellen oder dunklen Modus deines Geräts.'); }
-  if(k==='bedienung'){ const fs = pref('fsize')||'normal'; const seg = '<div class="ios-seg">'+[['normal','Normal'],['gross','Groß'],['sehrgross','Sehr groß']].map(([v,l])=>'<label class="'+(fs===v?'on':'')+'"><input type="radio" name="fsize" data-a="stSet" data-k="fsize" value="'+v+'"'+(fs===v?' checked':'')+'>'+l+'</label>').join('')+'</div>';
+  if(k==='bedienung'){ const fs = pref('fsize')||'normal'; const seg = '<div class="ios-seg">'+[['klein','Klein'],['normal','Mittel'],['gross','Groß'],['sehrgross','Sehr groß']].map(([v,l])=>'<label class="'+(fs===v?'on':'')+'"><input type="radio" name="fsize" data-a="stSet" data-k="fsize" value="'+v+'"'+(fs===v?' checked':'')+'>'+l+'</label>').join('')+'</div>';
     return acGroup([acRow('Schriftgröße', seg)], 'Text')+acGroup([acRow('Bewegung reduzieren','', {ctl:'<label class="ios-sw"><input type="checkbox" role="switch" data-a="acMotion"'+(pref('motion')==='reduce'?' checked':'')+'><i></i></label>'})], 'Bewegung', 'Weniger Animationen und Übergänge.'); }
   if(k==='mitteilungen') return acGroup([acRow('Hausaufgaben','', {sub:'Neue Aufgaben und Erinnerungen', ic:['assignment','#FF9500'], ctl:acSw('n-hw')}), acRow('Klausuren','', {sub:'Erinnerungen in der Woche davor', ic:['quiz','#FF3B30'], ctl:acSw('n-exam')}), acRow('Nachrichten','', {sub:'Neue Chat-Nachrichten', ic:['chat','#34C759'], ctl:acSw('n-msg')}), acRow('Dateien','', {sub:'Neu freigegebene Dateien', ic:['folder','#0A84FF'], ctl:acSw('n-file')})], 'In der Glocke anzeigen');
-  if(k==='lernstand' && !t){ const hs = hwStats(who.id), p = prog(who.id); return acGroup([acRow('Hausaufgaben', hs.done+' von '+hs.total+' erledigt', {a:'ctxGo', k:''}), acRow('Punkte', String(p.xp||0)+' · Level '+level(p.xp).lv), acRow('Lernserie', streak(p)+' Tage')], 'Überblick')+acGroup([acRow('Fortschritt öffnen','', {a:'acGoProg'})]); }
+  if(k==='lernstand' && !t){ const hs = hwStats(who.id), p = prog(who.id); return acGroup([acRow('Hausaufgaben', hs.done+' von '+hs.total+' erledigt', {a:'ctxGo', k:''}), acRow('Punkte', String(p.xp||0)+' · Level '+level(p.xp).lv), acRow('Lernserie', streak(p)+' Tage'), acRow('Hausaufgaben-Striche', String(striche(who.id).length))], 'Überblick')+acGroup([acRow('Fortschritt öffnen','', {a:'acGoProg'})]); }
   if(k==='daten') return acGroup([acRow('Meine Daten herunterladen','', {a:'pfExport', sub:'Alles, was über dich gespeichert ist, als Datei', ic:['download','#0A84FF']})], 'Deine Daten', 'Gespeichert in einem Rechenzentrum in Frankfurt am Main (EU). Keine Werbung, kein Tracking.');
   return '';
 }
@@ -3590,7 +3588,7 @@ function loginView(){
       '<button class="nx-btn filled lgs-btn" type="submit" id="lg-btn">Anmelden</button>'+
       '<p class="lgs-hint">Passwort vergessen? Deine Lehrkraft setzt es in der Benutzerverwaltung zurück.</p></form>'+
     '<div class="lgs-foot">© '+new Date().getFullYear()+' teachIO</div></section>'+
-    '<section class="lgb-r" aria-hidden="true"><h2>Lernen, das man <span>sieht.</span></h2>'+
+    '<section class="lgb-r" aria-hidden="true"><div class="lgb-brand">'+logo(30)+'<span class="wm">teach<b>IO</b></span></div><h2>Lernen, das man <span>sieht.</span></h2>'+
       '<div class="lgb-grid">'+
         '<div class="lgb-t t1" style="--c:#3E63DD">'+udSvg('Studying')+'<b class="lgb-tag">'+sxSvg('kursmappe')+'Mein Unterricht</b></div>'+
         '<div class="lgb-t t2 dark"><small>Notenschnitt</small><strong>1,8</strong><span class="lgb-up">▲ 0,4 seit September</span></div>'+
@@ -3725,7 +3723,8 @@ function examCharts(graded, by){
    lassen sich teilen, als PDF exportieren, in Chats senden und an Hausaufgaben hängen.
    ===================================================================== */
 SX.notizen = '<rect x="12" y="6" width="42" height="52" rx="9" fill="#FFB224"/><rect x="12" y="6" width="12" height="52" rx="6" class="sx-ink"/>'+[16,26,36,46].map(y=>'<rect x="8" y="'+y+'" width="10" height="4" rx="2" fill="#FFB224"/>').join('')+'<path d="M48 22 30 40l-3 9 9-3 18-18z" fill="#3E63DD"/><path d="M27 49l3-9 6 6z" class="sx-ink"/>';
-APPS.push({id:'notizen', name:'Notes', d:'Handschriftliche Notizbücher'});
+APPS.push({id:'notizen', name:'Notes', d:'Handschriftliche Notizbücher', teacher:true});
+{ const dk = APPS.find(a=>a.id==='dokumente'); if(dk) dk.teacher = true; }
 SB_GROUPS[1][1].push('notizen');
 APP_TINT.notizen = '#E5A000';
 KINDS.notebook = {n:'Notizbuch', ic:'menu_book' in MS ? 'menu_book' : 'description', col:'#E5A000'};
@@ -3741,6 +3740,7 @@ const NB_COVERS = [
   {id:'p1', bg:'#3E63DD', fg:'#fff', pat:'dots'}, {id:'p2', bg:'#12A594', fg:'#fff', pat:'stripes'}, {id:'p3', bg:'#FFB224', fg:'#1C2024', pat:'grid'}, {id:'p4', bg:'#1C2024', fg:'#fff', pat:'circles'},
   {id:'p5', bg:'#FF5A4E', fg:'#fff', pat:'waves'}, {id:'p6', bg:'#8E4EC6', fg:'#fff', pat:'blocks'}, {id:'p7', bg:'#F4F4F2', fg:'#1C2024', pat:'blocks2'}, {id:'p8', bg:'#30A46C', fg:'#fff', pat:'dots'}
 ];
+NB_COVERS.push(...[['Studying','#E9EEFF','#3E63DD'],['BookLover','#FFEDE8','#E5484D'],['Science','#E3F7F2','#12A594'],['Calculator','#EEF0FF','#4C4BE0'],['Hello','#F3EBFF','#8E4EC6'],['Gardening','#E8F6EA','#30A46C'],['Music','#FFF4DD','#E5A000'],['ArtLover','#FFE9F0','#E54666'],['Programming','#E6F4FE','#0EA5E9'],['Trip','#FFF0E6','#F2621C'],['TakingNotes','#F4F4F2','#1C2024'],['Presentation','#EAF2FF','#2A5FD6']].map(([u,bg,col])=>({id:'u-'+u, ud:u, bg, col})));
 const NB_COLORS = ['#1C2024','#3E63DD','#E54666','#12A594','#FFB224','#8E4EC6','#0EA5E9','#FFFFFF'];
 const NB_HL = ['#FFE14D','#7CF0A9','#8BD3FF','#FF9EC4','#FFB774'];
 const NB_PENS = [['fountain','Füller'],['ball','Kugelschreiber'],['brush','Pinsel'],['pencil','Bleistift']];
@@ -3751,6 +3751,8 @@ function nbCoverImg(path){ if(COVER_URL[path]) return COVER_URL[path]==='…' ? 
 function nbCoverArt(cv, title, big){ if(String(cv||'').startsWith('img:')){ const u = nbCoverImg(cv.slice(4));
     return '<svg class="nb-cv" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="160" fill="#E9E4D8"/>'+(u?'<image href="'+esc(u)+'" x="0" y="0" width="120" height="160" preserveAspectRatio="xMidYMid slice"/>':'')+'<rect x="0" y="0" width="8" height="160" fill="#000" opacity=".15"/><rect x="20" y="118" width="80" height="26" rx="8" fill="#fff" opacity=".95"/><text x="60" y="135" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="700" font-size="9" fill="#1C2024">'+esc(String(title).slice(0,18))+'</text></svg>'; }
   const c = NB_COVERS.find(x=>x.id===cv) || NB_COVERS[1]; let pat = '';
+  if(c.ud){ const raw = (window.NX_UD||{})[c.ud]||''; const inner = raw.replace(/^<svg/, '<svg x="10" y="14" width="100" height="84" preserveAspectRatio="xMidYMid meet"');
+    return '<svg class="nb-cv" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="160" fill="'+c.bg+'"/><circle cx="96" cy="22" r="30" fill="'+c.col+'" opacity=".14"/><g style="color:'+c.col+'">'+inner+'</g><rect x="0" y="0" width="8" height="160" fill="#000" opacity=".08"/><rect x="16" y="112" width="88" height="30" rx="9" fill="#fff"/><text x="60" y="131" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="700" font-size="9.5" fill="#1C2024">'+esc(String(title).slice(0,18))+'</text></svg>'; }
   if(c.pat==='dots') pat = '<pattern id="pd'+c.id+'" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#fff" opacity=".22"/></pattern><rect width="120" height="160" fill="url(#pd'+c.id+')"/>';
   if(c.pat==='stripes') pat = '<pattern id="ps'+c.id+'" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="14" fill="#fff" opacity=".14"/></pattern><rect width="120" height="160" fill="url(#ps'+c.id+')"/>';
   if(c.pat==='grid') pat = '<pattern id="pg'+c.id+'" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#1C2024" stroke-opacity=".12"/></pattern><rect width="120" height="160" fill="url(#pg'+c.id+')"/>';
@@ -3779,14 +3781,14 @@ function vNotizen(){ const t = isTeacher(); const f = S.ui.nbF || 'alle';
   const html = '<div class="dh">'+strip+'<section class="dh-list"><div class="dh-row"><h2>Meine Notizbücher</h2></div>'+grid+'</section>'+(S.ui.dvMenu?dvMenuHtml():'')+'</div>';
   setTimeout(nbPreviews, 0);
   return '<div class="chat gc gdo gnb">'+left+'<section class="gc-m"><div class="gx-b gdo-b">'+html+'</div></section></div>'; }
-A.nbQuick = el => openM('nbNew', {name:'', cover:'c2', tpl:el.dataset.t, paper:'#FFFFFF', size:'a4'});
+A.nbQuick = el => openM('nbNew', {name:'', cover:'u-Studying', tpl:el.dataset.t, paper:'#FFFFFF', size:'a4'});
 A.nbF = el => { S.ui.nbF = el.dataset.f; render(); };
 { const _v = view; view = function(){ return S.route==='notizen' ? vNotizen() : _v(); }; }
 
 /* Neues Notizbuch */
 M.nbNew = d => ({ title:'Neues Notizbuch', body:
   '<div class="fld"><label>Titel</label><input class="inp" data-k="name" value="'+esc(d.name)+'" placeholder="z. B. Mathe Klasse 5"></div>'+
-  '<div class="fld"><label>Umschlag</label><div class="nbn-cv">'+NB_COVERS.slice(0,7).concat(NB_COVERS.slice(7).filter(c=>c.id===d.cover)).map(c=>'<button type="button" class="nbn-c'+(d.cover===c.id?' on':'')+'" data-a="nbNewSet" data-k="cover" data-v="'+c.id+'">'+nbCoverArt(c.id, d.name||'Titel')+'</button>').join('')+
+  '<div class="fld"><label>Umschlag</label><div class="nbn-cv">'+NB_COVERS.filter(c=>c.ud).slice(0,8).concat(NB_COVERS.slice(0,7)).concat(NB_COVERS.filter((c,i)=>!c.ud && i>=7 && c.id===d.cover)).map(c=>'<button type="button" class="nbn-c'+(d.cover===c.id?' on':'')+'" data-a="nbNewSet" data-k="cover" data-v="'+c.id+'">'+nbCoverArt(c.id, d.name||'Titel')+'</button>').join('')+
     (String(d.cover).startsWith('img:')?'<button type="button" class="nbn-c on">'+nbCoverArt(d.cover, d.name||'Titel')+'</button>':'')+
     '<label class="nbn-c nbn-up" title="Eigenes Bild als Umschlag">'+mi('image' in MS?'image':'add')+'<span>Bild</span><input type="file" accept="image/*" data-a="nbCoverUp" hidden></label></div></div>'+
   '<div class="fld"><label>Papier</label><div class="nbn-tp">'+NB_TPL.slice(0,5).map(([k,l])=>'<button type="button" class="nbn-t'+(d.tpl===k?' on':'')+'" data-a="nbNewSet" data-k="tpl" data-v="'+k+'"><canvas class="nbn-pv" data-tpl="'+k+'" data-paper="'+esc(d.paper)+'" width="90" height="120"></canvas><span>'+l+'</span></button>').join('')+'</div></div>'+
@@ -3795,7 +3797,7 @@ M.nbNew = d => ({ title:'Neues Notizbuch', body:
   foot:'<button class="btn ghost" data-a="closeM">Abbrechen</button><button class="btn primary" data-a="nbNewOk">Erstellen</button>', wide:true });
 A.nbNewOk = async () => { const d = S.m.d; const s = NB_SIZES[d.size]||NB_SIZES.a4; const nb = {kind:'notebook', name:(d.name||'').trim()||'Neues Notizbuch', cover:d.cover, paper:d.paper, size:d.size, pages:[{id:uid(), tpl:d.tpl, paper:d.paper, w:s.w, h:s.h, items:[]}]};
   const id = await dSave(nb); if(id){ closeM(); nbOpenId(id); } };
-A.nbNewOpen = () => openM('nbNew', {name:'', cover:'c2', tpl:'liniert', paper:'#FFFFFF', size:'a4'});
+A.nbNewOpen = () => openM('nbNew', {name:'', cover:'u-Studying', tpl:'liniert', paper:'#FFFFFF', size:'a4'});
 A.nbNewSet = el => { S.m.d[el.dataset.k] = el.dataset.v; rerenderM(); };
 { const _rM = renderM; renderM = function(){ const r = _rM.apply(this, arguments); setTimeout(nbPreviews, 0); return r; }; }
 function nbPreviews(){ document.querySelectorAll('canvas.nbn-pv').forEach(c=>{ const ctx = c.getContext('2d'); ctx.save(); ctx.scale(90/794, 120/1123); nbPaint(ctx, {tpl:c.dataset.tpl, paper:c.dataset.paper||'#fff', w:794, h:1123, lw:5}); ctx.restore(); }); }
@@ -4165,6 +4167,64 @@ function nbPanStart(e){ const sc = document.getElementById('nb-scroll'); if(!sc)
 
 document.addEventListener('change', async e => { const a = e.target.dataset?.a; if((a!=='nbCoverUp' && a!=='nbCoverUp2') || !e.target.files?.[0]) return; const f = e.target.files[0]; if(f.size>10*1024*1024) return toast('Bild ist größer als 10 MB.');
   toast('Bild wird hochgeladen …'); try{ const up = await KD.uploadFile(f); const v = 'img:'+up.path; if(a==='nbCoverUp' && S.m){ S.m.d.cover = v; rerenderM(); } else if(NB.doc){ NB.doc.cover = v; nbDirty(); nbPopRender(); } toast('Umschlag gesetzt'); }catch(err){ toast('Upload fehlgeschlagen.'); } });
+
+
+/* ---------- nx67: Handy – Tab-Leiste, Liste/Detail, Zurück-Knopf ---------- */
+const isMob = () => innerWidth <= 900;
+const MOB_LD = ['kursmappe','klausuren','fortschritt','schueler','profil','einstellungen'];
+{ const _r = render; render = function(){ _r.apply(this, arguments); try{ mobileAfter(); }catch(e){ console.error(e); } }; }
+function mobileAfter(){ const nx = document.querySelector('#app .nx2'); if(!nx) return;
+  document.querySelector('#app .m-tabs')?.remove();
+  const b = badges(); const nb = unread();
+  const tabs = [['start','Start'],['kursmappe', isTeacher()?'Unterricht':'Unterricht'],['kalender','Kalender'],['nachrichten','Chat']];
+  nx.insertAdjacentHTML('beforeend', '<nav class="m-tabs" aria-label="Hauptnavigation">'+tabs.map(([k,l])=>'<a href="#'+k+'" class="m-tab'+(S.route===k?' on':'')+'">'+sxSvg(k,'m-ic')+'<span>'+l+'</span>'+((k==='nachrichten'&&nb)||(k==='kursmappe'&&b.kursmappe)?'<i>'+(k==='nachrichten'?nb:b.kursmappe)+'</i>':'')+'</a>').join('')+
+    '<button class="m-tab'+(S.ui.drawer?' on':'')+'" data-a="drawer"><span class="m-more">'+mi('menu')+'</span><span>Mehr</span></button></nav>');
+  const g = document.querySelector('#app .chat.gc'); if(!g) return;
+  const ld = MOB_LD.includes(S.route) || g.classList.contains('gac');
+  g.classList.toggle('m-ld', ld); g.classList.toggle('m-det', ld && !!S.ui.mDet);
+  if(ld && S.ui.mDet){ const m = g.querySelector('.gc-m, .ac-in'); if(m && !m.querySelector('.m-back')) m.insertAdjacentHTML('afterbegin', '<button class="m-back" data-a="mBack">'+mi('arrow_back','sm')+'<span>Zurück</span></button>'); } }
+A.mBack = () => { S.ui.mDet = false; render(); document.querySelector('#app .gc-l')?.scrollTo?.(0,0); };
+document.addEventListener('click', e => { if(!isMob()) return; const g = e.target.closest('#app .chat.gc'); if(!g) return; if(!(MOB_LD.includes(S.route) || g.classList.contains('gac'))) return;
+  const it = e.target.closest('.gc-l .gc-i, .ac-side .ac-si, .ac-side .ac-me, .gc-l .tabulator-row'); if(it && !it.closest('.m-back')) S.ui.mDet = true; }, true);
+window.addEventListener('hashchange', () => { S.ui.mDet = false; S.ui.drawer = false; });
+{ let lw = innerWidth; window.addEventListener('resize', () => { if((lw<=900) !== (innerWidth<=900)){ lw = innerWidth; render(); } }); }
+
+
+/* ---------- nx68: Scroll-Position bei jedem Neuzeichnen behalten (kein Springen) ---------- */
+const SCROLL_SEL = ['.mn','.gc-l','.gc-ls','.gc-m','.gx-b','.ss','.ss-side','.ac-in','.ac-side','.gc-msgs','.dh','.nbl','.tabulator-tableholder','.fc-scroller','.ss-wl','.rl'];
+{ const _r2 = render; render = function(){ const app = document.getElementById('app'); const saved = []; let chatBottom = false, route = S.route;
+    if(app && app.firstElementChild){ SCROLL_SEL.forEach(sel => app.querySelectorAll(sel).forEach((el,i) => { if(el.scrollTop || el.scrollLeft) saved.push([sel, i, el.scrollTop, el.scrollLeft]); }));
+      const cm = app.querySelector('.gc-msgs'); if(cm) chatBottom = cm.scrollHeight - cm.scrollTop - cm.clientHeight < 40; }
+    const prevRoute = render.__route; render.__route = route; const prevKey = render.__key; const key = route+'|'+(S.ui.course||'')+'|'+(S.ui.chat||'')+'|'+(S.ui.mDet?1:0);
+    _r2.apply(this, arguments); render.__key = key;
+    if(!app || prevRoute!==route) return;
+    const sameView = prevKey===key;
+    saved.forEach(([sel,i,t,l]) => { const el = app.querySelectorAll(sel)[i]; if(!el) return; if(!sameView && /gc-m|gx-b|ac-in/.test(sel)) return; el.scrollTop = t; el.scrollLeft = l; });
+    const cm = app.querySelector('.gc-msgs'); if(cm && (chatBottom || !sameView)) cm.scrollTop = cm.scrollHeight; }; }
+
+
+/* ---------- nx69: Hausaufgaben-Striche ---------- */
+const striche = sid => (byId('students', sid)?.striche || []).slice().sort((a,b)=>b.at-a.at);
+async function strichAdd(sid, note, hwId){ const st = byId('students', sid); if(!st) return; const list = [...(st.striche||[]), {id:uid(), at:Date.now(), note:note||'', hwId:hwId||null}];
+  if(await save('students', sid, {...strip(st), striche:list})){ notify(sid, 'Du hast einen Hausaufgaben-Strich bekommen'+(note?': '+note:''), 'fortschritt', 'hw'); toast('Strich für '+st.name+' vergeben ('+list.length+')'); } }
+A.strichAdd = el => { const sid = el.dataset.s, hw = el.dataset.hw ? byId('homework', el.dataset.hw) : null; openM('strich', {sid, hwId:hw?.id||'', note: hw ? 'Hausaufgabe '+(hw.fach||'')+' vom '+fmt(hw.due)+' nicht gemacht' : 'Hausaufgabe nicht gemacht'}); };
+M.strich = d => { const st = byId('students', d.sid); return { title:'Hausaufgaben-Strich für '+esc(st?.name||''), body:
+  '<p class="muted small" style="margin:0 0 12px">Bisher '+striche(d.sid).length+' Strich'+(striche(d.sid).length===1?'':'e')+'. '+esc(st?.name||'')+' wird benachrichtigt und sieht den Strich im Fortschritt.</p>'+
+  fld('Grund', '<input class="inp" data-k="note" value="'+esc(d.note)+'">'),
+  foot:'<button class="btn ghost" data-a="closeM">Abbrechen</button><button class="btn primary" data-a="strichSave">Strich vergeben</button>' }; };
+A.strichSave = async () => { const d = S.m.d; closeM(); await strichAdd(d.sid, d.note, d.hwId); };
+A.strichDel = el => { const sid = el.dataset.s, id = el.dataset.id; ask('Strich entfernen?', 'Der Hausaufgaben-Strich wird gelöscht.', async () => { const st = byId('students', sid); if(await save('students', sid, {...strip(st), striche:(st.striche||[]).filter(x=>x.id!==id)})) toast('Strich entfernt'); }, 'Entfernen'); };
+function strichCard(s){ const l = striche(s.id), t = isTeacher();
+  return '<section class="u-card st-card"><div class="st-hd"><b>Hausaufgaben-Striche</b><span class="st-n'+(l.length>=3?' warn':'')+'">'+l.length+'</span>'+(t?'<button class="nx-btn outlined sm" data-a="strichAdd" data-s="'+esc(s.id)+'">'+mi('add','sm')+'Strich</button>':'')+'</div>'+
+    '<div class="st-bar">'+Array.from({length:Math.max(5,l.length)},(_,i)=>'<i class="'+(i<l.length?'on':'')+'"></i>').join('')+'</div>'+
+    (l.length?'<div class="st-l">'+l.slice(0,8).map(x=>'<div class="st-r"><span>'+fmt(new Date(x.at).toISOString().slice(0,10))+'</span><em>'+esc(x.note||'Hausaufgabe nicht gemacht')+'</em>'+(t?'<button class="nx-ib sm" data-a="strichDel" data-s="'+esc(s.id)+'" data-id="'+esc(x.id)+'" aria-label="Strich entfernen">'+mi('close','sm')+'</button>':'')+'</div>').join('')+'</div>':'<p class="muted small" style="margin:6px 0 0">Keine Striche – super!</p>')+'</section>'; }
+{ const _pd = progDetail; progDetail = function(s){ const h = _pd(s); return h.replace(/(<\/div>\s*)$/, strichCard(s)+'$1'); }; }
+{ const _mr = M.review; M.review = d => { const r = _mr(d); const h = byId('homework', d.id); if(!isTeacher() || !h) return r;
+    r.body += '<div class="st-rev"><div class="st-hd"><b>Hausaufgaben-Striche</b></div>'+(h.studentIds||[]).map(id=>{ const st = byId('students', id); if(!st) return ''; const done = isDone(h.id, id);
+      return '<div class="st-rr">'+ava(st,'sm')+'<span><b>'+esc(st.name)+'</b><small>'+(done?'erledigt':'nicht erledigt')+' · '+striche(id).length+' Striche</small></span>'+(done?'':'<button class="nx-btn outlined sm" data-a="strichAdd" data-s="'+esc(id)+'" data-hw="'+esc(h.id)+'">'+mi('add','sm')+'Strich</button>')+'</div>'; }).join('')+'</div>';
+    return r; }; }
+{ const _ci3 = ctxItems; ctxItems = function(el){ const r = _ci3(el); if(!isTeacher() || !r.length) return r; const u = el.closest?.('[data-uid],[data-a=goUser],[data-a=pgSel],[data-a=clSel]'); const sid = u?.dataset.uid || u?.dataset.id || u?.dataset.s;
+    if(sid && byId('students', sid)) r.push({a:'-'}, {icon:'remove' in MS?'remove':'add', label:'Hausaufgaben-Strich geben', a:'strichAdd', data:{s:sid}}); return r; }; }
 
 boot();
 })();
