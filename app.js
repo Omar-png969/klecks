@@ -4545,5 +4545,16 @@ A.rqMenu = (el, ev) => { ev?.stopPropagation?.(); const r = el.getBoundingClient
     else { if(r.status==='open'){ add('check','Als erledigt markieren','rqDone',{id}); add('block' in MS?'block':'close','Ablehnen','rqReject',{id}); } else add('history','Wieder öffnen','rqReopen',{id}); it.push({a:'-'}); add('delete','Löschen','rqDel',{id},'bad'); }
     return it; }; }
 
+
+/* ---------- nx78: Startseite – Begrüßung ohne Motiv, Apps als klare Kacheln ---------- */
+const APP_DESC = {kurse:'Lernen mit Arbeitsblättern', kursmappe:'Klassenbücher, Stunden, Material', aufgaben:'Hausaufgaben & Abgaben', klausuren:'Klausuren & Noten', fortschritt:'Lernstand & Statistiken', kalender:'Termine & Fristen', nachrichten:'Chats & Mitteilungen', dateien:'Ordner & Materialien', dokumente:'Texte & Arbeitsblätter', schueler:'Schüler, Gruppen, Zugänge', notizen:'Handschrift & Notizbücher', anfragen:'Zugänge, Passwörter, Klausuren'};
+{ const _vs2 = vStart; vStart = function(){ const html = _vs2(); if(!html.includes('class="ss"')) return html; const tp = document.createElement('template'); tp.innerHTML = html;
+    const g = tp.content.querySelector('.ss-greet'); if(g){ g.querySelector('.ss-gi')?.remove(); g.classList.add('ss-greet2'); g.insertAdjacentHTML('afterbegin','<span class="sg-pat"></span>'); }
+    const ap = tp.content.querySelector('.ss-apps');
+    if(ap){ const items = [...ap.querySelectorAll('a.st-app')].map(a=>{ const id = (a.getAttribute('href')||'').slice(1); const cnt = a.querySelector('.st-cnt')?.textContent||''; const name = a.querySelector('.st-an')?.textContent||id;
+        return '<a class="sa-it" href="#'+id+'">'+sxSvg(id,'sa-ic')+'<span class="sa-tx"><b>'+esc(name)+'</b><small>'+esc(APP_DESC[id]||'')+'</small></span>'+(cnt?'<span class="sa-n">'+esc(cnt)+'</span>':mi('chevron_right','sa-go'))+'</a>'; }).join('');
+      ap.className = 'ss-apps2'; ap.innerHTML = '<header class="sa-h"><b>Apps</b><small>Alle Bereiche von teachIO</small></header><div class="sa-grid">'+items+'</div>'; }
+    return tp.innerHTML; }; }
+
 boot();
 })();
