@@ -3685,3 +3685,8 @@ html body .chat.gc.gl-off > .gc-m > .gl-h ~ *{flex:1;min-height:0}
   html body .lg5 .l5-mill{display:flex!important;width:100%!important;max-width:460px!important;height:clamp(130px,22vh,210px)!important}
   html body .lg5[data-m="access"] .l5-mill,html body .lg5[data-m="pw"] .l5-mill{display:flex!important;height:clamp(100px,15vh,150px)!important}
 }
+/* Kennzahl-Reihen: kein weißer Kasten hinter den Einzelkarten */
+html body .w-kpis.ov2,html body .ov2,html body .dsum,html body .w-kpis{background:transparent!important;box-shadow:none!important;border:0!important;outline:0!important}
+html body .ov2::before,html body .ov2::after,html body .w-kpis::before,html body .w-kpis::after{display:none!important}
+html body .ov2 > .ov2-m{border:0!important}
+html body .chat.gc .gx-b .w-kpis.ov2,html body .gfp .gx-b .ov2,html body .gx-b .ov2{background:transparent!important;box-shadow:none!important}
