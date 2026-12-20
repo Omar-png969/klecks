@@ -2250,9 +2250,9 @@ M.examView = d => { const e = byId('exams', d.id); const g = gradeNum(e.note);
 
 
 /* ---------- Illustrationen statt Farbklecksen (Kurse & Lernmodus) ---------- */
-const UD_PAGE = {start:'BackToSchool', nachrichten:'Messaging', kursmappe:'ToDoList', aufgaben:'ToDoList', klausuren:'DataReport', fortschritt:'Report', kalender:'Events', dateien:'FileSearching', dokumente:'TakingNotes', schueler:'Together', kurse:'Studying', profil:'Welcome', einstellungen:'Welcome'};
+const UD_PAGE = {start:'BackToSchool', nachrichten:'Messaging', kursmappe:'ToDoList', aufgaben:'ToDoList', klausuren:'DataReport', fortschritt:'Report', kalender:'Events', dateien:'FileSearching', dokumente:'TakingNotes', schueler:'Together', kurse:'Studying', profil:'Hello', einstellungen:'Hello', anfragen:'HighFive', notizen:'TakingNotes'};
 const udSvg = (n, cls='') => { const v = (window.NX_UD||{})[n]; return v ? '<span class="udi '+cls+'">'+v+'</span>' : ''; };
-const ill = k => { const n = ({start:'BackToSchool', right:'HighFive', wrong:'Thoughts', part:'Thoughts', end:'Celebration'})[k] || UD_PAGE[S.route] || 'Welcome'; return udSvg(n) || ''; };
+const ill = k => { const n = ({start:'BackToSchool', right:'HighFive', wrong:'Thoughts', part:'Thoughts', end:'Celebration'})[k] || UD_PAGE[S.route] || 'BackToSchool'; return udSvg(n) || ''; };
 function cCover(c, big){ const pool = Object.keys(window.NX_ILL||{}).filter(k=>/^p\d+$/.test(k)); let h = 0; for(const ch of String(c.id||c.title)) h = (h*31 + ch.charCodeAt(0))>>>0; const k = pool.length ? pool[h % pool.length] : '_'; return '<div class="ncc-img ill-cov'+(big?' big':'')+'" style="--cc:'+fColor(c.fach)+'">'+ill(k)+'</div>'; }
 const _renderP = renderP;
 renderP = function(){
@@ -2816,7 +2816,7 @@ function pollCard(pid){ const p = byId('board', pid); if(!p) return '<div class=
       return show ? '<div class="po-r'+(mine&&mine.opt===i?' me':'')+'"><div class="po-l"><span>'+esc(o)+(mine&&mine.opt===i?' <small>(deine Wahl)</small>':'')+'</span><b>'+n+'</b></div><div class="po-bar"><i style="width:'+pct+'%"></i></div>'+(voters?'<small class="po-v">'+esc(voters)+'</small>':'')+'</div>'
         : '<button class="po-o" data-a="vote" data-id="'+esc(p.id)+'" data-i="'+i+'"><span class="po-rad"></span>'+esc(o)+'</button>'; }).join('')+
     '<div class="cp-f"><span>'+total+' Stimme'+(total===1?'':'n')+'</span>'+(mine&&!p.closed?'<button class="lnk" data-a="unvote" data-id="'+esc(mine.id)+'">Stimme ändern</button>':'')+(t?'<button class="lnk" data-a="boardClose" data-id="'+esc(p.id)+'">'+(p.closed?'Wieder öffnen':'Beenden')+'</button>':'')+'</div></div>'; }
-A.chatPoll = () => { const c = (data('chats')||[]).find(x=>x.id===S.ui.chat); if(!c) return; openM('chatpoll', {chat:c.id, title:'', opts:['',''], anon:false}); };
+A.chatPoll = () => { S.ui.chatPlus = false; const cid = String(S.ui.chat||'').replace(/^c:/,''); const c = (data('chats')||[]).find(x=>x.id===cid); if(!c) return; openM('chatpoll', {chat:c.id, title:'', opts:['',''], anon:false}); };
 M.chatpoll = d => ({ title:'Abstimmung im Chat',
   body: fld('Frage', inp('title', d.title, 'autofocus placeholder="z. B. Wann passt der nächste Termin?"'))+
     '<div class="fld"><span>Antwortmöglichkeiten</span>'+(d.opts||[]).map((o,i)=>inp('opts.'+i, o, 'placeholder="Möglichkeit '+(i+1)+'"')).join('')+'<button class="nx-btn outlined sm" data-a="optAdd" style="align-self:flex-start">'+mi('add','sm')+'Möglichkeit hinzufügen</button></div>'+
@@ -2825,7 +2825,7 @@ M.chatpoll = d => ({ title:'Abstimmung im Chat',
 A.chatPollSend = async () => { const d = S.m.d; const c = byId('chats', d.chat); const opts = (d.opts||[]).map(o=>String(o).trim()).filter(Boolean);
   if(!String(d.title||'').trim()) return toast('Bitte eine Frage eingeben.'); if(opts.length<2) return toast('Bitte mindestens zwei Antwortmöglichkeiten eintragen.');
   const pid = uid(); if(!await save('board', pid, {type:'poll', title:d.title.trim(), opts, anon:!!d.anon, studentIds:c.members||[], chat:c.id, at:Date.now(), closed:false})) return;
-  if(await save('msgs', uid(), {chat:c.id, from:myId(), text:'', pollId:pid, at:Date.now()})){ closeM(); S.chat.stick = true; } };
+  if(await save('msgs', uid(), {chat:'c:'+c.id, from:myId(), text:'', pollId:pid, at:Date.now()})){ closeM(); S.chat.stick = true; toast('Abstimmung gesendet'); render(); } };
 
 
 /* ---------- Kalender im Aufbau des Kurskatalogs ---------- */
@@ -3744,10 +3744,10 @@ const NB_SIZES = { a4:{n:'A4 hoch', w:794, h:1123}, a4q:{n:'A4 quer', w:1123, h:
 const NB_TPL = [['leer','Blanko'],['liniert','Liniert'],['kariert','Kariert'],['punkte','Gepunktet'],['cornell','Cornell'],['schmal','Liniert eng'],['noten','Notenlinien'],['check','Checkliste'],['wochen','Wochenplan'],['millimeter','Millimeter']];
 const NB_PAPER = [['#FFFFFF','Weiß'],['#FBF7EE','Creme'],['#F2F3F5','Grau'],['#1F2126','Dunkel']];
 const NB_COVERS = [
-  {id:'c1', bg:'#1C2024', fg:'#fff'}, {id:'c2', bg:'#4A5BC4', fg:'#fff'}, {id:'c3', bg:'#2E8D88', fg:'#fff'}, {id:'c4', bg:'#D9645A', fg:'#fff'},
-  {id:'c5', bg:'#DDA23A', fg:'#1C2024'}, {id:'c6', bg:'#7454C9', fg:'#fff'}, {id:'c7', bg:'#E9E4D8', fg:'#1C2024'}, {id:'c8', bg:'#3B8CC9', fg:'#fff'},
-  {id:'p1', bg:'#4A5BC4', fg:'#fff', pat:'dots'}, {id:'p2', bg:'#2E8D88', fg:'#fff', pat:'stripes'}, {id:'p3', bg:'#DDA23A', fg:'#1C2024', pat:'grid'}, {id:'p4', bg:'#1C2024', fg:'#fff', pat:'circles'},
-  {id:'p5', bg:'#D9645A', fg:'#fff', pat:'waves'}, {id:'p6', bg:'#7454C9', fg:'#fff', pat:'blocks'}, {id:'p7', bg:'#F4F4F2', fg:'#1C2024', pat:'blocks2'}, {id:'p8', bg:'#3F9468', fg:'#fff', pat:'dots'}
+  {id:'c1', bg:'#2B2F36', fg:'#fff'}, {id:'c2', bg:'#3C4A8F', fg:'#fff'}, {id:'c3', bg:'#2D6E6A', fg:'#fff'}, {id:'c4', bg:'#A9493F', fg:'#fff'},
+  {id:'c5', bg:'#C9923A', fg:'#1C2024'}, {id:'c6', bg:'#5B4599', fg:'#fff'}, {id:'c7', bg:'#E9E4D8', fg:'#1C2024'}, {id:'c8', bg:'#3A6E9E', fg:'#fff'},
+  {id:'p1', bg:'#3C4A8F', fg:'#fff', pat:'dots'}, {id:'p2', bg:'#2D6E6A', fg:'#fff', pat:'stripes'}, {id:'p3', bg:'#C9923A', fg:'#1C2024', pat:'grid'}, {id:'p4', bg:'#2B2F36', fg:'#fff', pat:'circles'},
+  {id:'p5', bg:'#A9493F', fg:'#fff', pat:'waves'}, {id:'p6', bg:'#5B4599', fg:'#fff', pat:'blocks'}, {id:'p7', bg:'#F4F4F2', fg:'#1C2024', pat:'blocks2'}, {id:'p8', bg:'#3F9468', fg:'#fff', pat:'dots'}
 ];
 NB_COVERS.push(...[['Studying','#E9EEFF','#4A5BC4'],['BookLover','#FFEDE8','#E5484D'],['Science','#E3F7F2','#2E8D88'],['Calculator','#EEF0FF','#4A5BC4'],['Hello','#F3EBFF','#7454C9'],['Gardening','#E8F6EA','#3F9468'],['Music','#FFF4DD','#C99227'],['ArtLover','#FFE9F0','#C24A62'],['Programming','#E6F4FE','#3B8CC9'],['Trip','#FFF0E6','#CC6B3A'],['TakingNotes','#F4F4F2','#1C2024'],['Presentation','#EAF2FF','#2A5FD6']].map(([u,bg,col])=>({id:'u-'+u, ud:u, bg, col})));
 const NB_COLORS = ['#1C2024','#4A5BC4','#C24A62','#2E8D88','#DDA23A','#7454C9','#3B8CC9','#FFFFFF'];
@@ -3761,7 +3761,7 @@ function nbCoverArt(cv, title, big){ if(String(cv||'').startsWith('img:')){ cons
     return '<svg class="nb-cv" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="160" fill="#E9E4D8"/>'+(u?'<image href="'+esc(u)+'" x="0" y="0" width="120" height="160" preserveAspectRatio="xMidYMid slice"/>':'')+'<rect x="0" y="0" width="8" height="160" fill="#000" opacity=".15"/><rect x="20" y="118" width="80" height="26" rx="8" fill="#fff" opacity=".95"/><text x="60" y="135" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="700" font-size="9" fill="#1C2024">'+esc(String(title).slice(0,18))+'</text></svg>'; }
   const c = NB_COVERS.find(x=>x.id===cv) || NB_COVERS[1]; let pat = '';
   if(c.ud){ const raw = (window.NX_UD||{})[c.ud]||''; const inner = raw.replace(/^<svg/, '<svg x="10" y="14" width="100" height="84" preserveAspectRatio="xMidYMid meet"');
-    return '<svg class="nb-cv" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="160" fill="'+c.bg+'"/><circle cx="96" cy="22" r="30" fill="'+c.col+'" opacity=".14"/><g style="color:'+c.col+'">'+inner+'</g><rect x="0" y="0" width="8" height="160" fill="#000" opacity=".08"/><rect x="16" y="112" width="88" height="30" rx="9" fill="#fff"/><text x="60" y="131" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="700" font-size="9.5" fill="#1C2024">'+esc(String(title).slice(0,18))+'</text></svg>'; }
+    return '<svg class="nb-cv" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="160" fill="'+c.bg+'"/><circle cx="96" cy="22" r="30" fill="'+c.col+'" opacity=".14"/><g style="color:'+c.col+'">'+inner+'</g><rect x="0" y="0" width="8" height="160" fill="#000" opacity=".08"/><rect x="22" y="122" width="76" height="22" rx="5" fill="#FBFAF7"/><text x="60" y="136.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="600" font-size="7.6" fill="#2B2F36">'+esc(String(title).slice(0,18))+'</text></svg>'; }
   if(c.pat==='dots') pat = '<pattern id="pd'+c.id+'" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#fff" opacity=".22"/></pattern><rect width="120" height="160" fill="url(#pd'+c.id+')"/>';
   if(c.pat==='stripes') pat = '<pattern id="ps'+c.id+'" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="14" fill="#fff" opacity=".14"/></pattern><rect width="120" height="160" fill="url(#ps'+c.id+')"/>';
   if(c.pat==='grid') pat = '<pattern id="pg'+c.id+'" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#1C2024" stroke-opacity=".12"/></pattern><rect width="120" height="160" fill="url(#pg'+c.id+')"/>';
@@ -3769,8 +3769,13 @@ function nbCoverArt(cv, title, big){ if(String(cv||'').startsWith('img:')){ cons
   if(c.pat==='waves') pat = [0,1,2,3,4,5].map(i=>'<path d="M-10 '+(30+i*24)+' q15 -10 30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5"/>').join('');
   if(c.pat==='blocks') pat = '<rect x="64" y="-10" width="70" height="70" rx="20" fill="#DDA23A"/><rect x="-14" y="110" width="70" height="70" rx="35" fill="#2E8D88"/>';
   if(c.pat==='blocks2') pat = '<rect x="70" y="0" width="50" height="50" fill="#4A5BC4"/><circle cx="95" cy="75" r="25" fill="#D9645A"/><rect x="0" y="120" width="60" height="40" rx="20" fill="#DDA23A"/>';
-  return '<svg class="nb-cv" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="160" fill="'+c.bg+'"/>'+pat+'<rect x="0" y="0" width="8" height="160" fill="#000" opacity=".12"/>'+
-    '<rect x="20" y="58" width="80" height="34" rx="8" fill="#fff" opacity=".95"/><text x="60" y="'+(title.length>14?72:79)+'" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="700" font-size="'+(title.length>14?8:10)+'" fill="#1C2024">'+esc(title.slice(0,18))+'</text>'+(title.length>14?'<text x="60" y="84" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="700" font-size="8" fill="#1C2024">'+esc(title.slice(18,36))+'</text>':'')+'</svg>'; }
+  const gid = 'nbg'+c.id+(big?'b':''); const t1 = esc(title.slice(0,20));
+  return '<svg class="nb-cv" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></linearGradient></defs>'+
+    '<rect width="120" height="160" fill="'+c.bg+'"/>'+pat+'<rect width="120" height="160" fill="url(#'+gid+')"/>'+
+    '<rect x="0" y="0" width="11" height="160" fill="#000" opacity=".10"/><line x1="11.5" y1="0" x2="11.5" y2="160" stroke="#fff" stroke-opacity=".18"/><line x1="7" y1="6" x2="7" y2="154" stroke="#fff" stroke-opacity=".28" stroke-dasharray="2.5 3"/>'+
+    '<rect x="100" y="0" width="6" height="160" fill="#000" opacity=".16"/><rect x="100" y="0" width="1.4" height="160" fill="#fff" opacity=".12"/>'+
+    '<rect x="22" y="20" width="66" height="24" rx="5" fill="#FBFAF7"/><rect x="25" y="23" width="60" height="18" rx="3.5" fill="none" stroke="#1C2024" stroke-opacity=".12"/>'+
+    '<text x="55" y="35.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="600" font-size="'+(title.length>12?6.4:8)+'" fill="#2B2F36">'+t1+'</text></svg>'; }
 
 /* ---------- Bibliothek ---------- */
 const notebooks = () => drive().filter(x=>x.kind==='notebook' && !x.trashed && (isTeacher() || isMine(x) || (x.shared||[]).includes(S.session?.id)));
@@ -3785,7 +3790,7 @@ function vNotizen(){ const t = isTeacher(); const f = S.ui.nbF || 'alle';
   const strip = '<section class="dh-tpl"><div class="dh-tpl-in"><div class="dh-row"><h2>Neues Notizbuch erstellen</h2></div><div class="tpl-strip">'+
     tpls.map(([k,l])=>'<button class="tpl nbt" data-a="nbQuick" data-t="'+k+'"><canvas class="nbn-pv" data-tpl="'+k+'" data-paper="#FFFFFF" width="90" height="120"></canvas><span>'+l+'</span></button>').join('')+
     '<button class="tpl nbt" data-a="nbImportPick"><span class="nbt-pdf">'+mi('upload' in MS?'upload':'add')+'<b>PDF</b></span><span>PDF importieren</span></button></div></div></section>';
-  const grid = list.length ? '<div class="dh-grid nb-grid">'+list.map(x=>'<div class="dh-doc nb-doc" tabindex="0" data-a="nbOpen" data-id="'+esc(x.id)+'"><div class="dh-th nb-th2">'+nbCoverArt(x.cover, x.name||'Notizbuch')+'</div><div class="dh-meta"><b>'+esc(x.name||'Notizbuch')+'</b><div class="dh-sub">'+sxSvg('notizen','gc-sx')+((x.shared||[]).length?mi('group','sm'):'')+'<span>'+((x.pages||[]).length)+' S. · '+(isMine(x)?'Geändert ':'Geteilt · ')+fdate(x.updatedAt)+'</span><button class="nx-ib sm" data-a="dvMenu" data-id="'+esc(x.id)+'" aria-label="Weitere Aktionen">'+mi('more_vert')+'</button></div></div></div>').join('')+'</div>'
+  const grid = list.length ? '<div class="dh-grid nb-grid">'+list.map(x=>'<div class="nb-it" tabindex="0" data-a="nbOpen" data-id="'+esc(x.id)+'"><div class="nb-book">'+nbCoverArt(x.cover, x.name||'Notizbuch')+'</div><div class="nb-m"><span class="nb-mt"><b>'+esc(x.name||'Notizbuch')+'</b><small>'+((x.shared||[]).length?'Geteilt · ':'')+fdate(x.updatedAt)+' · '+((x.pages||[]).length)+' S.</small></span><button class="nx-ib sm" data-a="dvMenu" data-id="'+esc(x.id)+'" aria-label="Weitere Aktionen">'+mi('expand_more' in MS?'expand_more':'more_vert','sm')+'</button></div></div>').join('')+'</div>'
     : '<div class="nx-empty big nb-empty">'+udSvg('TakingNotes','nb-ill')+'<b>Noch keine Notizbücher</b><span>Wähle oben eine Vorlage oder importiere ein PDF, um darauf zu schreiben.</span></div>';
   const html = '<div class="dh">'+strip+'<section class="dh-list"><div class="dh-row"><h2>Meine Notizbücher</h2></div>'+grid+'</section>'+(S.ui.dvMenu?dvMenuHtml():'')+'</div>';
   setTimeout(nbPreviews, 0);
@@ -4180,7 +4185,7 @@ document.addEventListener('change', async e => { const a = e.target.dataset?.a; 
 
 /* ---------- nx67: Handy – Tab-Leiste, Liste/Detail, Zurück-Knopf ---------- */
 const isMob = () => innerWidth <= 900;
-const MOB_LD = ['kursmappe','klausuren','fortschritt','schueler','profil','einstellungen','anfragen'];
+const MOB_LD = ['kursmappe','klausuren','fortschritt','schueler','profil','einstellungen'];
 { const _r = render; render = function(){ _r.apply(this, arguments); try{ mobileAfter(); }catch(e){ console.error(e); } }; }
 function mobileAfter(){ const nx = document.querySelector('#app .nx2'); if(!nx) return;
   document.querySelector('#app .m-tabs')?.remove();
@@ -4364,7 +4369,7 @@ document.addEventListener('submit', async e => { const f = e.target; if(f.id!=='
 
 /* ---------- nx73: Anfragen (Zugang / Passwort) für die Lehrkraft ---------- */
 APPS.push({id:'anfragen', name:'Anfragen', d:'Zugangs- und Passwort-Anfragen', teacher:true});
-SB_GROUPS[2][1].push('anfragen'); APP_TINT.anfragen = '#D29A2E'; UD_PAGE.anfragen = 'Welcome';
+SB_GROUPS[2][1].push('anfragen'); APP_TINT.anfragen = '#D29A2E'; UD_PAGE.anfragen = 'HighFive';
 S.rq = []; let rqTimer = null;
 async function rqLoad(){ if(!isTeacher() || !KD.listRequests) return; try{ S.rq = await KD.listRequests(); render(); }catch(e){} }
 { const _b = badges; badges = function(){ const b = _b(); if(isTeacher()) b.anfragen = rqAll().filter(r=>r.status==='open').length; return b; }; }
@@ -4549,12 +4554,57 @@ A.rqMenu = (el, ev) => { ev?.stopPropagation?.(); const r = el.getBoundingClient
 /* ---------- nx78: Startseite – Begrüßung ohne Motiv, Apps als klare Kacheln ---------- */
 const APP_DESC = {kurse:'Lernen mit Arbeitsblättern', kursmappe:'Klassenbücher, Stunden, Material', aufgaben:'Hausaufgaben & Abgaben', klausuren:'Klausuren & Noten', fortschritt:'Lernstand & Statistiken', kalender:'Termine & Fristen', nachrichten:'Chats & Mitteilungen', dateien:'Ordner & Materialien', dokumente:'Texte & Arbeitsblätter', schueler:'Schüler, Gruppen, Zugänge', notizen:'Handschrift & Notizbücher', anfragen:'Zugänge, Passwörter, Klausuren'};
 { const _vs2 = vStart; vStart = function(){ const html = _vs2(); if(!html.includes('class="ss"')) return html; const tp = document.createElement('template'); tp.innerHTML = html;
-    const g = tp.content.querySelector('.ss-greet'); if(g){ g.querySelector('.ss-gi')?.remove(); g.classList.add('ss-greet2'); g.insertAdjacentHTML('afterbegin','<span class="sg-pat"></span>'); }
+    const g = tp.content.querySelector('.ss-greet'); if(g) g.classList.add('ss-greet3');
     const ap = tp.content.querySelector('.ss-apps');
     if(ap){ const items = [...ap.querySelectorAll('a.st-app')].map(a=>{ const id = (a.getAttribute('href')||'').slice(1); const cnt = a.querySelector('.st-cnt')?.textContent||''; const name = a.querySelector('.st-an')?.textContent||id;
-        return '<a class="sa-it" href="#'+id+'">'+sxSvg(id,'sa-ic')+'<span class="sa-tx"><b>'+esc(name)+'</b><small>'+esc(APP_DESC[id]||'')+'</small></span>'+(cnt?'<span class="sa-n">'+esc(cnt)+'</span>':mi('chevron_right','sa-go'))+'</a>'; }).join('');
-      ap.className = 'ss-apps2'; ap.innerHTML = '<header class="sa-h"><b>Apps</b><small>Alle Bereiche von teachIO</small></header><div class="sa-grid">'+items+'</div>'; }
+        return '<a class="ip-app" href="#'+id+'" title="'+esc(APP_DESC[id]||name)+'"><span class="ip-ic">'+sxSvg(id)+(cnt?'<span class="ip-n">'+esc(cnt)+'</span>':'')+'</span><span class="ip-l">'+esc(name)+'</span></a>'; }).join('');
+      ap.className = 'ss-ipad'; ap.innerHTML = '<div class="ip-grid">'+items+'</div>'; }
     return tp.innerHTML; }; }
+
+
+/* ---------- nx79: Anfragen exakt im Chat-Aufbau ---------- */
+function rqPerson(r){ if(r.kind==='skl'){ const x = byId('skl', r.sid); const st = x && byId('students', x.studentId); if(st) return st; } const st = students().find(s=>(r.username && s.username===r.username) || s.name.toLowerCase()===String(r.name).toLowerCase()); return st || {id:'rq-'+r.name, name:r.name}; }
+function rqText(r){ const d = r.date ? parse(r.date).toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'}) : '';
+  if(r.kind==='skl') return 'Ich schreibe am '+d+' eine '+(r.fach||'')+'-Klausur in der Schule'+(r.title?' – Thema: '+r.title:'')+'.'+(r.message?'\n'+r.message:'');
+  if(r.kind==='password') return 'Ich habe mein Passwort vergessen.'+(r.username?' Mein Benutzername ist „'+r.username+'“.':'')+(r.message?'\n'+r.message:'');
+  return 'Ich möchte einen Zugang als '+(r.role==='teacher'?'Lehrkraft':'Schüler')+'.'+(r.klasse?' Klasse '+r.klasse+'.':'')+(r.schule?' Schule: '+r.schule+'.':'')+(r.message?'\n'+r.message:''); }
+const rqLbl = r => r.kind==='skl' ? 'Schulklausur' : r.kind==='password' ? 'Passwort vergessen' : (r.role==='teacher' ? 'Zugang · Lehrkraft' : 'Zugang · Schüler');
+function vAnfragen3(){ const t = isTeacher(); const q = (S.ui.rqQ||'').toLowerCase(); const all = rqAll().filter(r=>!q || (r.name+' '+rqLbl(r)+' '+(r.fach||'')+' '+(r.message||'')).toLowerCase().includes(q));
+  const open = all.filter(r=>r.status==='open'), done = all.filter(r=>r.status!=='open');
+  const sel = all.find(r=>r.id===S.ui.rqSel);
+  const item = r => '<button class="gc-i'+(r.status==='open'?' un':'')+(sel&&sel.id===r.id?' on':'')+'" data-a="rqSel" data-id="'+esc(r.id)+'">'+ava(rqPerson(r))+'<span class="gc-t"><span class="gc-n"><b>'+esc(r.name)+'</b><small>'+agoSafe(new Date(r.created_at).getTime())+'</small></span><span class="gc-p">'+esc(rqLbl(r))+(r.kind==='skl'&&r.fach?' · '+esc(r.fach):'')+'</span></span>'+(r.status==='open'?'<span class="gc-b">1</span>':'')+'</button>';
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Anfragen</h1><button class="nx-btn filled gc-new" data-a="rqReload">'+mi('refresh' in MS?'refresh':'sync','sm')+'Aktualisieren</button></div>'+
+    '<label class="gc-s">'+mi('search','sm')+'<input id="rq-q" placeholder="In Anfragen suchen" value="'+esc(S.ui.rqQ||'')+'" autocomplete="off"></label><div class="gc-ls">'+
+    '<div class="gc-sec">Offen</div>'+(open.length?open.map(item).join(''):'<p class="gc-hint">Keine offenen Anfragen.</p>')+
+    (done.length?'<div class="gc-sec">Erledigt</div>'+done.map(item).join(''):'')+'</div></aside>';
+  let mid;
+  if(!sel) mid = '<section class="gc-m gc-none"><div class="gc-empty">'+ill('intro')+'<b>Wähle eine Anfrage</b><span>Zugangs- und Passwort-Anfragen von der Anmeldeseite und gemeldete Schulklausuren landen hier.</span><button class="nx-btn filled" data-a="rqReload">'+mi('refresh' in MS?'refresh':'sync','sm')+'Aktualisieren</button></div></section>';
+  else { const p = rqPerson(sel); const at = new Date(sel.created_at).getTime(); const me = {id:'teacher', name:set().teacherName||'Lehrkraft'};
+    const msg = (who, mine, time, html) => '<div class="gm sl'+(mine?' mine':'')+'">'+ava(who)+'<div class="gm-b"><div class="gm-h"><b>'+esc(mine?(set().teacherName||'Du'):who.name)+(mine?' <span class="gm-you">Du</span>':'')+'</b><small>'+timeOf(time)+'</small></div><div class="gm-t">'+html+'</div></div></div>';
+    let body = '<div class="gc-day"><span>'+fmt(ymd(new Date(at)))+'</span></div>'+msg(p, false, at, esc(rqText(sel)).replace(/\n/g,'<br>'));
+    if(sel.status!=='open'){ const ht = sel.handled_at ? new Date(sel.handled_at).getTime() : (byId('skl', sel.sid)?.ackAt || at);
+      body += msg(me, true, ht, sel.kind==='skl' ? 'Zur Kenntnis genommen – der Termin steht im Kalender. ✓' : sel.status==='done' ? 'Erledigt. ✓' : 'Abgelehnt.'); }
+    const match = sel.kind==='password' ? students().find(s=>(sel.username && s.username===sel.username) || s.name.toLowerCase()===String(sel.name).toLowerCase()) : null;
+    let acts = '';
+    if(sel.kind==='skl') acts = sel.status==='open' ? '<button class="nx-btn filled" data-a="rqSklAck" data-id="'+esc(sel.sid)+'">'+mi('check','sm')+'Zur Kenntnis nehmen</button>' : '<button class="nx-btn outlined" data-a="rqSklCal" data-d="'+esc(sel.date)+'">'+mi('event','sm')+'Im Kalender ansehen</button>';
+    else if(sel.status==='open'){ if(sel.kind==='access' && sel.role==='student') acts += '<button class="nx-btn filled" data-a="rqCreate" data-id="'+esc(sel.id)+'">'+mi('person_add','sm')+'Schüler anlegen</button>';
+      if(match) acts += '<button class="nx-btn filled" data-a="rqPw" data-id="'+esc(sel.id)+'" data-s="'+esc(match.id)+'">'+mi('key' in MS?'key':'lock','sm')+'Neues Passwort für '+esc(match.name)+'</button>';
+      acts += '<button class="nx-btn outlined" data-a="rqDone" data-id="'+esc(sel.id)+'">'+mi('check','sm')+'Erledigt</button><button class="nx-btn outlined" data-a="rqReject" data-id="'+esc(sel.id)+'">Ablehnen</button>'; }
+    else acts = '<button class="nx-btn outlined" data-a="rqReopen" data-id="'+esc(sel.id)+'">Wieder öffnen</button>';
+    const hint = sel.kind==='password' && sel.status==='open' ? (match ? 'Kein E-Mail-Versand: Sag dem Schüler das neue Passwort persönlich.' : 'Kein passendes Konto gefunden – prüfe den Namen unter „Klassen“.') : sel.kind==='access' && sel.role==='teacher' && sel.status==='open' ? 'Lehrkraft-Zugänge legst du außerhalb von teachIO an.' : sel.kind==='skl' && sel.status==='open' ? 'Nach dem Bestätigen steht die Klausur im Kalender und der Schüler wird benachrichtigt.' : '';
+    mid = '<section class="gc-m"><header class="gc-h"><button class="nx-ib gc-back" data-a="rqBack" aria-label="Zurück">'+mi('arrow_back')+'</button>'+ava(p)+'<div class="gc-ht"><b>'+esc(sel.name)+'</b><small>'+esc(rqLbl(sel))+'</small></div><div class="gc-ha"><button class="nx-ib" data-a="rqMenu2" data-id="'+esc(sel.id)+'" aria-label="Mehr" title="Mehr">'+mi('more_vert')+'</button></div></header>'+
+      '<div class="gc-msgs">'+body+'</div><div class="gc-c rq-c">'+(hint?'<span class="rq-chint">'+hint+'</span>':'')+'<div class="rq-cacts">'+acts+'</div></div></section>'; }
+  return '<div class="chat gc gch grq3'+(sel?' open':'')+'">'+left+mid+'</div>'; }
+{ const _v4 = view; view = function(){ return S.route==='anfragen' ? vAnfragen3() : _v4(); }; }
+A.rqBack = () => { S.ui.rqSel = null; render(); };
+A.rqMenu2 = (el, ev) => { ev?.stopPropagation?.(); const r = el.getBoundingClientRect(); const host = document.querySelector('.grq3 .gc-i.on'); if(host) host.dispatchEvent(new MouseEvent('contextmenu', {bubbles:true, cancelable:true, clientX:r.right-8, clientY:r.bottom+4})); };
+document.addEventListener('input', e => { if(e.target.id==='rq-q'){ S.ui.rqQ = e.target.value; clearTimeout(S.ui._rqt); S.ui._rqt = setTimeout(()=>{ render(); const q = $('#rq-q'); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } }, 200); } });
+{ const _ci6 = ctxItems; ctxItems = function(el){ const b = el.closest?.('.grq3 [data-a=rqSel]'); if(!b || !isTeacher()) return _ci6(el); const id = b.dataset.id; const r = rqAll().find(x=>x.id===id); if(!r) return [];
+    const it = []; const add = (icon, label, a, data={}, cls='') => it.push({icon, label, a, data, cls});
+    add('open_in_new','Öffnen','rqSel',{id});
+    if(r.kind==='skl'){ if(r.status==='open') add('check','Zur Kenntnis nehmen','rqSklAck',{id:r.sid}); add('event','Im Kalender ansehen','rqSklCal',{d:r.date}); it.push({a:'-'}); add('delete','Löschen','sklDel',{id:r.sid},'bad'); }
+    else { if(r.status==='open'){ add('check','Als erledigt markieren','rqDone',{id}); add('block' in MS?'block':'close','Ablehnen','rqReject',{id}); } else add('history','Wieder öffnen','rqReopen',{id}); it.push({a:'-'}); add('delete','Löschen','rqDel',{id},'bad'); }
+    return it; }; }
 
 boot();
 })();

@@ -3355,3 +3355,79 @@ html,body{overscroll-behavior:none}
 .ss-greet2 .sh-d{font-size:12.5px;font-weight:600}
 .ss-greet2 h1{font-size:26px!important;margin:6px 0 4px!important}
 @media (max-width:900px){ .ss-main .ss-apps2{order:-1} }
+
+/* Anfragen im Chat-Aufbau */
+
+.grq3 .gc-c.rq-c{display:flex!important;flex-direction:column;align-items:stretch;gap:8px}
+.rq-chint{font-size:12.5px;color:var(--md-on-var);padding:0 4px}
+.rq-cacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.rq-cacts .nx-btn{height:40px}
+.grq3 .gm-t{white-space:normal}
+@media (max-width:900px){ .rq-cacts .nx-btn{flex:1} }
+.grq3 .gc-c.rq-c{border-radius:18px!important;padding:10px!important}
+@media (max-width:900px){ .grq3 .rq-chint{display:none} .grq3 .gc-c.rq-c{margin:6px 10px 10px!important;padding:6px!important} .rq-cacts{flex-wrap:nowrap} .rq-cacts .nx-btn{height:40px;font-size:13px;padding:0 10px} }
+@media (max-width:900px){ html body main.mn > .sf{height:calc(100dvh - 118px - env(safe-area-inset-bottom))!important;min-height:0!important} html body main.mn .chat.gc,html body main.mn .chat.gc.gch,html body main.mn .chat.gc > .gc-m{height:calc(100dvh - 118px - env(safe-area-inset-bottom))!important;min-height:0!important} }
+
+/* ===================== START v4: Begrüßung mit Motiv + Apps wie auf dem Tablet ===================== */
+.ss-greet.ss-greet3{position:relative;display:grid!important;grid-template-columns:1fr 150px;align-items:center;gap:8px;background:var(--md-surface)!important;box-shadow:var(--ap-shadow)!important;padding:22px 20px 20px 22px!important;overflow:hidden}
+.ss-greet3 .ss-gt{min-width:0}
+.ss-greet3 .sh-d{font:500 12.5px var(--nx-font);color:var(--md-on-var)}
+.ss-greet3 h1{font:600 24px/1.2 var(--nx-font)!important;letter-spacing:-.015em!important;margin:6px 0 4px!important;color:var(--md-on)!important}
+.ss-greet3 p{font:400 13.5px/1.45 var(--nx-font)!important;color:var(--md-on-var)!important;margin:0!important}
+.ss-greet3 .sh-a{display:flex!important;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ss-greet3 .sh-a .nx-btn{height:36px!important;padding:0 14px!important;font:500 13px var(--nx-font)!important;width:auto!important;border-radius:10px!important}
+.ss-greet3 .ss-gi{display:block!important;align-self:end;width:150px;height:120px;margin:0 -6px -8px 0}
+.ss-greet3 .ss-gi .udi,.ss-greet3 .ss-gi svg{width:100%!important;height:100%!important;display:block}
+@media (max-width:420px){ .ss-greet.ss-greet3{grid-template-columns:1fr 110px} .ss-greet3 .ss-gi{width:110px;height:90px} }
+.ss-ipad{position:relative;border-radius:24px;padding:26px 22px 20px;overflow:hidden;
+  background:radial-gradient(120% 140% at 0% 0%,#E9ECF5 0%,transparent 55%),radial-gradient(120% 140% at 100% 100%,#F3EADF 0%,transparent 55%),linear-gradient(135deg,#EEF1F6,#F5F1EA);
+  box-shadow:inset 0 0 0 1px rgba(28,32,36,.05)}
+:root[data-theme=dark] .ss-ipad{background:radial-gradient(120% 140% at 0% 0%,#20253A 0%,transparent 55%),radial-gradient(120% 140% at 100% 100%,#2A241C 0%,transparent 55%),#17191E}
+.ip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:22px 8px}
+.ip-app{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--md-on);-webkit-tap-highlight-color:transparent}
+.ip-ic{position:relative;width:66px;height:66px;transition:transform .15s}
+.ip-ic .sx{width:66px!important;height:66px!important;filter:drop-shadow(0 6px 14px rgba(28,32,40,.16))}
+.ip-app:hover .ip-ic{transform:translateY(-2px)}.ip-app:active .ip-ic{transform:scale(.94)}
+.ip-n{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#D1453B;color:#fff;font:600 12px var(--nx-font);display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.ip-l{font:500 12.5px/1.25 var(--nx-font);text-align:center;color:var(--md-on);max-width:92px}
+@media (max-width:900px){ .ss-main .ss-ipad{order:-1} .ss-ipad{padding:20px 12px 16px} .ip-grid{grid-template-columns:repeat(4,1fr);gap:18px 4px} .ip-ic,.ip-ic .sx{width:58px!important;height:58px!important} .ip-l{font-size:11.5px} }
+/* klare Kanten statt verschwommener Schatten */
+:root{--ap-shadow:0 0 0 1px light-dark(rgba(28,32,36,.07),rgba(255,255,255,.07)),0 1px 2px light-dark(rgba(28,32,36,.04),rgba(0,0,0,.3))!important}
+.u-card,.ss-w,.w-kpi,.kpi,.ov2 > *,.exa-k > *,.dsum > *{box-shadow:var(--ap-shadow)!important}
+/* Begrüßung: Motiv als Kopfbild, Text darunter */
+.ss-greet.ss-greet3{display:flex!important;flex-direction:column;gap:0;padding:0!important}
+.ss-greet3 .ss-gi{order:-1;width:auto!important;height:132px!important;margin:0!important;background:linear-gradient(180deg,#EEF1F8,#F6F2EC);display:flex!important;justify-content:center;align-items:flex-end;padding:10px 0 0}
+:root[data-theme=dark] .ss-greet3 .ss-gi{background:linear-gradient(180deg,#1E2230,#221F1B)}
+.ss-greet3 .ss-gi .udi,.ss-greet3 .ss-gi svg{width:auto!important;height:122px!important;max-width:90%}
+.ss-greet3 .ss-gt{padding:16px 20px 18px}
+.ss-greet3 h1{font-size:22px!important}
+.ss-greet3 .sh-a{flex-wrap:nowrap!important}
+.ss-greet3 .sh-a .nx-btn{flex:1;justify-content:center;white-space:nowrap}
+.ss-greet.ss-greet3 .ss-gi{position:static!important;inset:auto!important;opacity:1!important;transform:none!important}.ss-greet.ss-greet3 .ss-gt{position:static!important;max-width:none!important;width:auto!important}
+.ss-greet.ss-greet3 .ss-gi{align-self:stretch!important;width:100%!important;max-width:none!important;border-radius:0!important}.ss-greet3 .ss-gi > *{margin:0 auto!important;display:block}
+.ss-greet.ss-greet3 .ss-gt{margin:0!important;padding:16px 20px 18px!important;flex:none!important}
+.ss-greet.ss-greet3 .ss-gt h1{max-width:none!important}
+@media (max-width:900px){ .ss-grid{display:flex!important;flex-direction:column!important;gap:12px!important} .ss-side,.ss-main{display:contents!important} .ss-grid .ss-greet{order:0} .ss-grid .ss-ipad{order:1} .ss-grid .ss-side > *:not(.ss-greet),.ss-grid .ss-main > *:not(.ss-ipad){order:2} }
+@media (max-width:900px){ html body .ss-grid .ss-greet{order:0!important;width:auto!important} html body .ss-grid .ss-ipad{order:1!important} html body .ss-grid .ss-side > *:not(.ss-greet),html body .ss-grid .ss-main > *:not(.ss-ipad){order:2!important} html body .ss-grid > * > *{width:auto!important;max-width:none!important;align-self:stretch!important} }
+
+/* Notes-Bibliothek wie GoodNotes: Cover ohne Kasten */
+.nb-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,170px))!important;gap:28px 26px!important;align-items:start}
+.nb-it{display:flex;flex-direction:column;gap:10px;cursor:pointer;outline:none;background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+.nb-book{aspect-ratio:3/4;border-radius:4px 12px 12px 4px;overflow:hidden;box-shadow:0 1px 2px rgba(28,32,36,.12),0 8px 18px rgba(28,32,36,.12);transition:transform .15s,box-shadow .15s}
+.nb-book .nb-cv{width:100%;height:100%;display:block}
+.nb-it:hover .nb-book,.nb-it:focus-visible .nb-book{transform:translateY(-3px);box-shadow:0 1px 2px rgba(28,32,36,.12),0 14px 28px rgba(28,32,36,.16)}
+.nb-m{display:flex;align-items:flex-start;gap:4px;padding:0 2px}
+.nb-mt{display:flex;flex-direction:column;min-width:0;flex:1}
+.nb-mt b{font:600 14px var(--nx-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-mt small{font-size:12px;color:var(--md-on-var)}
+.nb-m .nx-ib{margin-top:-4px;color:var(--md-on-var)}
+@media (max-width:900px){ .nb-grid{grid-template-columns:1fr 1fr!important;gap:22px 16px!important} }
+/* Klassenbuch-Cover im Stil der Seiten-Illustrationen (natürliche Farben) */
+.kb-cv{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 20%,#fff),color-mix(in srgb,var(--a) 8%,#fff))!important}
+.kb-cv .kb-ill{color:var(--b)!important;right:4%!important;top:6%!important;width:62%!important;height:66%!important}
+.kb-spine{background:var(--b)!important;opacity:1!important;width:8px!important}
+.kb-lab{color:#1C2024!important;text-shadow:none!important}.kb-lab small{color:var(--b)!important;opacity:1!important}
+.kb-mini{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 30%,#fff),color-mix(in srgb,var(--a) 14%,#fff))!important;box-shadow:inset 4px 0 0 var(--b)!important}
+.kbe-i{background:color-mix(in srgb,var(--a) 14%,#fff)!important;color:var(--b)!important}
+:root[data-theme=dark] .kb-cv{background:linear-gradient(180deg,color-mix(in srgb,var(--b) 30%,#15171B),color-mix(in srgb,var(--b) 14%,#15171B))!important}
+:root[data-theme=dark] .kb-lab{color:#fff!important}
