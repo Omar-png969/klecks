@@ -1925,14 +1925,7 @@ function appIcon(k){
 }
 /* Logo: Knotenpunkt – drei verbundene Punkte in einer Squircle-Kachel */
 let NX_LG = 0;
-const NX_LOGO = (sz) => { const n = ++NX_LG; return '<svg class="nx-logo" viewBox="0 0 64 64" width="'+(sz||32)+'" height="'+(sz||32)+'" role="img" aria-label="teachIO"><defs><linearGradient id="lgb'+n+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8496F0"/><stop offset=".55" stop-color="#4A5BC4"/><stop offset="1" stop-color="#2F3C93"/></linearGradient><radialGradient id="lgh'+n+'" cx=".2" cy=".05" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="lgo'+n+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F1CF7A"/><stop offset="1" stop-color="#EE9A7C"/></linearGradient></defs>'+
-  '<rect width="64" height="64" rx="17" fill="url(#lgb'+n+')"/><rect width="64" height="64" rx="17" fill="url(#lgh'+n+')"/>'+
-  '<ellipse cx="32" cy="34" rx="25" ry="10.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.2" transform="rotate(-24 32 34)"/>'+
-  '<g fill="none" stroke="#000" stroke-opacity=".22" stroke-width="8" stroke-linecap="round" transform="translate(0 1.6)"><path d="M28 13.5v25c0 6 3.4 9.5 9.5 9.5h4"/><path d="M19.5 25.5h21"/></g>'+
-  '<g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M28 13.5v25c0 6 3.4 9.5 9.5 9.5h4"/><path d="M19.5 25.5h21"/></g>'+
-  '<path d="M9.3 44.2C14 49 22 51.5 32 50" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round" transform="rotate(-24 32 34)"/>'+
-  '<circle cx="50.5" cy="17.5" r="5.6" fill="url(#lgo'+n+')"/><circle cx="49.2" cy="16.2" r="1.8" fill="#fff" opacity=".7"/>'+
-  '<rect x=".5" y=".5" width="63" height="63" rx="16.5" fill="none" stroke="#fff" stroke-opacity=".18"/></svg>'; };
+const NX_LOGO = (sz) => { const n = String(++NX_LG); return '<svg class="nx-logo" viewBox="0 0 64 64" width="'+(sz||32)+'" height="'+(sz||32)+'" role="img" aria-label="teachIO"><defs><linearGradient id="lgb'+n+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5A6CD6"/><stop offset="1" stop-color="#26317E"/></linearGradient></defs><path d="M15 4h29l16 16v29a11 11 0 0 1-11 11H15A11 11 0 0 1 4 49V15A11 11 0 0 1 15 4z" fill="url(#lgb'+n+')"/><path d="M44 4v10a6 6 0 0 0 6 6h10z" fill="#A9B5F5"/><path d="M44 14a6 6 0 0 0 6 6h10l-3 0a13 13 0 0 1-13-13z" fill="#000" opacity=".08"/><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M27 17v21.5a8.5 8.5 0 0 0 8.5 8.5H39"/><path d="M18.5 27H36"/></g><circle cx="45.5" cy="27" r="4.4" fill="#F1CF7A"/></svg>'; };
 
 /* ---------- Anmeldung (Aufbau wie Google-Anmeldung, Material 3) ---------- */
 function loginView(){
@@ -3710,9 +3703,9 @@ function examCharts(graded, by){
   const fmtN = v => String(Math.round(v*10)/10).replace('.',',');
   const el1 = document.getElementById('ex-line'); if(el1){ const d = nums.length>1 ? nums[0]-nums[nums.length-1] : 0;
     chHead(el1, fmtN(nums[nums.length-1]), 'Letzte Note', d ? fmtN(Math.abs(d))+' seit '+parse(g[0].date).toLocaleDateString('de-DE',{month:'short'}) : '', d>0);
-    new Chart(el1, { type:'line', data:{ datasets:[{ label:'Noten', data:g.map(e=>({x:parse(e.date).getTime(), y:gradeNum(e.note), n:e.note, f:examName(e)})), borderColor:'#4A5BC4', backgroundColor:c=>areaFill(c,'#4A5BC4'), fill:'start', tension:.4, borderWidth:2.5, pointRadius:0, pointHoverRadius:6, pointHoverBackgroundColor:'#fff', pointHoverBorderColor:'#4A5BC4', pointHoverBorderWidth:3 }] },
+    new Chart(el1, { type:'line', data:{ datasets:[{ label:'Noten', data:g.map(e=>({x:parse(e.date).getTime(), y:gradeNum(e.note), n:e.note, f:examName(e)})), borderColor:'#4A5BC4', backgroundColor:c=>areaFill(c,'#4A5BC4'), fill:'start', tension:.3, cubicInterpolationMode:'monotone', borderWidth:2.5, pointRadius:g.length<=10?3.5:0, pointBackgroundColor:'#fff', pointBorderColor:'#4A5BC4', pointBorderWidth:2, pointHoverRadius:6, pointHoverBackgroundColor:'#fff', pointHoverBorderColor:'#4A5BC4', pointHoverBorderWidth:3 }] },
       options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:34,right:12,left:4}}, interaction:{mode:'index', intersect:false}, plugins:{legend:{display:false}, tooltip:{...chTip2, callbacks:{title:i=>i[0].raw.f, label:i=>new Date(i.parsed.x).toLocaleDateString('de-DE',{day:'numeric',month:'long'})+' · Note '+i.raw.n}}},
-        scales:{ y:{...yGrade(), position:'right'}, x:{type:'linear', ticks:{color:chInk(), font:chF2, maxTicksLimit:6, padding:8, callback:v=>new Date(v).toLocaleDateString('de-DE',{month:'short'})}, grid:{display:false}, border:{display:false}} } },
+        scales:{ y:{...yGrade(), position:'right'}, x:{type:'linear', ticks:{color:chInk(), font:chF2, maxTicksLimit:6, padding:8, callback:v=>{ const span = g.length>1 ? parse(g[g.length-1].date)-parse(g[0].date) : 0; return new Date(v).toLocaleDateString('de-DE', span < 75*864e5 ? {day:'numeric', month:'short'} : {month:'short'}); }}, grid:{display:false}, border:{display:false}} } },
       plugins:[crosshair, refLine(av, 'Ø '+fmtN(av)), lastPill] }); }
   const fs = [...new Set(g.map(e=>e.fach||'Sonstiges'))];
   const el2 = document.getElementById('ex-bar'); if(el2){ const rows = fs.map(f=>{ const gs = g.filter(e=>(e.fach||'Sonstiges')===f).map(e=>gradeNum(e.note)); return {f, v:gs.reduce((a,b)=>a+b,0)/gs.length, n:gs.length}; }).sort((a,b)=>a.v-b.v);
@@ -4573,7 +4566,7 @@ function vAnfragen3(){ const t = isTeacher(); const q = (S.ui.rqQ||'').toLowerCa
   const open = all.filter(r=>r.status==='open'), done = all.filter(r=>r.status!=='open');
   const sel = all.find(r=>r.id===S.ui.rqSel);
   const item = r => '<button class="gc-i'+(r.status==='open'?' un':'')+(sel&&sel.id===r.id?' on':'')+'" data-a="rqSel" data-id="'+esc(r.id)+'">'+ava(rqPerson(r))+'<span class="gc-t"><span class="gc-n"><b>'+esc(r.name)+'</b><small>'+agoSafe(new Date(r.created_at).getTime())+'</small></span><span class="gc-p">'+esc(rqLbl(r))+(r.kind==='skl'&&r.fach?' · '+esc(r.fach):'')+'</span></span>'+(r.status==='open'?'<span class="gc-b">1</span>':'')+'</button>';
-  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Anfragen</h1><button class="nx-btn filled gc-new" data-a="rqReload">'+mi('refresh' in MS?'refresh':'sync','sm')+'Aktualisieren</button></div>'+
+  const left = '<aside class="gc-l"><div class="gc-lh"><h1>Anfragen</h1><button class="nx-ib" data-a="rqReload" aria-label="Aktualisieren" title="Aktualisieren">'+mi('refresh' in MS?'refresh':'sync')+'</button></div>'+
     '<label class="gc-s">'+mi('search','sm')+'<input id="rq-q" placeholder="In Anfragen suchen" value="'+esc(S.ui.rqQ||'')+'" autocomplete="off"></label><div class="gc-ls">'+
     '<div class="gc-sec">Offen</div>'+(open.length?open.map(item).join(''):'<p class="gc-hint">Keine offenen Anfragen.</p>')+
     (done.length?'<div class="gc-sec">Erledigt</div>'+done.map(item).join(''):'')+'</div></aside>';
@@ -4605,6 +4598,18 @@ document.addEventListener('input', e => { if(e.target.id==='rq-q'){ S.ui.rqQ = e
     if(r.kind==='skl'){ if(r.status==='open') add('check','Zur Kenntnis nehmen','rqSklAck',{id:r.sid}); add('event','Im Kalender ansehen','rqSklCal',{d:r.date}); it.push({a:'-'}); add('delete','Löschen','sklDel',{id:r.sid},'bad'); }
     else { if(r.status==='open'){ add('check','Als erledigt markieren','rqDone',{id}); add('block' in MS?'block':'close','Ablehnen','rqReject',{id}); } else add('history','Wieder öffnen','rqReopen',{id}); it.push({a:'-'}); add('delete','Löschen','rqDel',{id},'bad'); }
     return it; }; }
+
+
+/* ---------- nx80: Seitenleisten der Apps ein- und ausklappen (pro Seite) ---------- */
+const GL_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>';
+{ const _r9 = render; render = function(){ _r9.apply(this, arguments); const g = document.querySelector('#app .chat.gc'); if(!g) return;
+    const has = g.querySelector(':scope > .gc-l'); if(!has) return;
+    const off = !isMob() && pref('gl-'+S.route)==='1'; g.classList.toggle('gl-off', off);
+    const lh = has.querySelector('.gc-lh'); if(lh && !lh.querySelector('.gl-tg')) lh.insertAdjacentHTML('beforeend','<button class="nx-ib gl-tg" data-a="glToggle" aria-label="Leiste einklappen" title="Leiste einklappen">'+GL_IC+'</button>');
+    const m = g.querySelector(':scope > .gc-m'); m?.querySelector('.gl-open')?.remove();
+    if(off && m){ const h = m.querySelector(':scope > .gc-h, :scope > .gcal-h, :scope > header'); const btn = '<button class="nx-ib gl-open" data-a="glToggle" aria-label="Leiste ausklappen" title="Leiste ausklappen">'+GL_IC+'</button>';
+      if(h) h.insertAdjacentHTML('afterbegin', btn); else m.insertAdjacentHTML('afterbegin', '<div class="gl-bar">'+btn+'</div>'); } }; }
+A.glToggle = () => { const k = 'gl-'+S.route; pref(k, pref(k)==='1' ? null : '1'); render(); };
 
 boot();
 })();
