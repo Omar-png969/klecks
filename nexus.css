@@ -3738,3 +3738,10 @@ html body .ss-greet.ss-greet3 > .ss-gt{padding:16px 20px 18px!important;margin:0
   html body .chat.gc:not(.m-ld):not(.gch) > .gc-l{min-width:0!important;overflow:visible!important}
   html body .chat.gc:not(.m-ld):not(.gch) > .gc-l .gc-ls{overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;max-width:100%!important;min-width:0!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 }
+/* Klausur-Kopf: Bild füllt die Karte, Note sitzt im Kasten */
+html body .gx-hero{display:grid!important;grid-template-columns:260px minmax(0,1fr)!important;align-items:stretch!important;border-radius:20px!important;overflow:hidden!important}
+html body .gx-hero > .ncc-img{height:auto!important;min-height:100%!important;width:100%!important;border-radius:0!important;aspect-ratio:auto!important;margin:0!important}
+html body .gx-hero .gx-hb{display:flex;flex-direction:column;justify-content:center;gap:8px}
+html body .gx-grade{display:flex!important;align-items:center!important;gap:10px;height:auto!important}
+html body .gx-grade .u-grade.big{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:40px!important;min-width:48px!important;padding:0 14px!important;line-height:1!important;font-size:22px!important;border-radius:12px!important;box-sizing:border-box}
+@media (max-width:640px){ html body .gx-hero{grid-template-columns:1fr!important} html body .gx-hero > .ncc-img{height:150px!important;min-height:0!important} }
